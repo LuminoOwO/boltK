@@ -80,3 +80,12 @@ html[data-boltk-page="item"] #vip-userprofile .adcounter {
 }
 html[data-boltk-page="item"] #vip-userprofile .adcounter::after, html[data-boltk-page="item"] #vip-userprofile::after { display: none !important; }
 html[data-boltk-page="item"] #vip-userprofile-activeads::after { content: " Anzeigen"; }
+
+/* buyer protection, as in the app: a band in the card under the date line */
+html[data-boltk-page="item"] #boltk-protect {
+  display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 12px 14px; border-radius: 8px;
+  background: rgb(var(--kds-sema-color-primary-container-rgb)); color: rgb(var(--kds-sema-color-on-primary-container-rgb));
+  font-size: 14px; line-height: 19px;
+}
+html[data-boltk-page="item"] #boltk-protect .t { flex: 1; }
+html[data-boltk-page="item"] #boltk-protect svg { width: 26px; height: 26px; flex-shrink: 0; }

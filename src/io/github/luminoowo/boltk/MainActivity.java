@@ -310,6 +310,7 @@ public class MainActivity extends Activity {
                         + ",save:" + jsString(getString(R.string.t_save))
                         + ",write:" + jsString(getString(R.string.t_write))
                         + ",send:" + jsString(getString(R.string.t_send))
+                        + ",protect:" + jsString(getString(R.string.t_protect))
                         + ",favads:" + jsString(getString(R.string.t_favads))
                         + ",searchall:" + jsString(getString(R.string.t_searchall))
                         + ",location:" + jsString(getString(R.string.t_location))
@@ -969,6 +970,48 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Buying facts per listing path (Bridge.listingFacts), the last 50. */
+    static final java.util.LinkedHashMap<String, String> LISTING_FACTS = new java.util.LinkedHashMap<String, String>(16, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, String> e) { return size() > 50; }
+    };
+
+    static String fetchListingFacts(String url) {
+        try {
+            java.net.HttpURLConnection con = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            con.setConnectTimeout(10000);
+            con.setReadTimeout(15000);
+            con.setUseCaches(false);
+            con.setInstanceFollowRedirects(false);
+            // the desktop page: only it carries the facts (a phone browser gets the mobile page)
+            con.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36");
+            con.setRequestProperty("Accept-Language", "de-DE,de;q=0.9");
+            try {
+                if (con.getResponseCode() != 200) return null;
+                BufferedReader r = new BufferedReader(new InputStreamReader(con.getInputStream(), "UTF-8"));
+                StringBuilder b = new StringBuilder();
+                String l;
+                while ((l = r.readLine()) != null && b.length() < 600000) {
+                    b.append(l).append('\n');
+                    if (l.contains("buyerFeeInEuroCent")) { b.append(r.readLine()); break; }
+                }
+                r.close();
+                int i = b.indexOf("window.trxVipSection");
+                if (i < 0) return null;
+                String t = b.substring(i);
+                JSONObject o = new JSONObject();
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("buyerFeeInEuroCent:\\s*(\\d+)").matcher(t);
+                if (m.find()) o.put("fee", Integer.parseInt(m.group(1)));
+                o.put("buy", t.matches("(?s).*isBuyNowEnabled:\\s*true.*"));
+                o.put("offer", t.matches("(?s).*isOfferEnabled:\\s*true.*"));
+                return o.toString();
+            } finally {
+                con.disconnect();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** Each WebView's page, for the request thread (WebView.getUrl() is main-thread only). */
     final java.util.Map<WebView, String> pageUrls =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<WebView, String>());
@@ -1061,7 +1104,7 @@ public class MainActivity extends Activity {
             if (l != null) { cur = l.url; p = Uri.parse(l.url).getPath(); }
             if (p == null) p = "";
         }
-        boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
+        boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/checkout.html") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
                 || (p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId="));
         int vis = full ? View.GONE : View.VISIBLE;
         if (navBar.getVisibility() != vis) {
@@ -1208,6 +1251,31 @@ public class MainActivity extends Activity {
     final class Bridge {
         final WebView owner;
         Bridge(WebView w) { owner = w; }
+
+        /**
+         * A listing's buying facts, which the site writes only into its desktop page
+         * (window.trxVipSection): buy now, price offers, the buyer protection fee. That page is
+         * fetched once per listing, without cookies (it needs no account), and the answer goes to
+         * window.__boltkFacts(facts) on the asking page, or null.
+         */
+        @android.webkit.JavascriptInterface
+        public void listingFacts(final String url) {
+            final Uri u = Uri.parse(url);
+            if (!isSite(u) || u.getPath() == null || !u.getPath().startsWith("/s-anzeige/")) return;
+            final String key = u.getPath();
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    String facts;
+                    synchronized (LISTING_FACTS) { facts = LISTING_FACTS.get(key); }
+                    if (facts == null) {
+                        facts = fetchListingFacts("https://www.kleinanzeigen." + market + key);
+                        if (facts != null) synchronized (LISTING_FACTS) { LISTING_FACTS.put(key, facts); }
+                    }
+                    final String js = "window.__boltkFacts&&window.__boltkFacts(" + (facts == null ? "null" : facts) + ")";
+                    ui.post(new Runnable() { @Override public void run() { owner.evaluateJavascript(js, null); } });
+                }
+            }).start();
+        }
 
         @android.webkit.JavascriptInterface
         public void open(final String url) {

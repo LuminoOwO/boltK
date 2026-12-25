@@ -167,6 +167,7 @@
     <string name="t_filters">Filters</string>
     <string name="t_save">Save</string>
     <string name="t_write">Write a message</string>
+    <string name="t_protect">Buyer protection for {fee} extra</string>
     <string name="t_send">Send</string>
     <string name="t_sent">Message sent</string>
 </resources>

@@ -18,6 +18,7 @@
     <string name="t_filters">Filter</string>
     <string name="t_save">Merken</string>
     <string name="t_write">Nachricht schreiben</string>
+    <string name="t_protect">Absichern mit Käuferschutz für {fee} extra</string>
     <string name="t_send">Senden</string>
     <string name="t_sent">Nachricht gesendet</string>
     <string name="pick_photos">Fotos auswählen</string>

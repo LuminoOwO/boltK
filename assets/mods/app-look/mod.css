@@ -160,3 +160,9 @@ html[data-boltk-page="searches"] #empty-list-message {
   justify-content: center;
   box-sizing: border-box;
 }
+
+/* the web checkout (Direkt kaufen): its fixed-width column fills the screen */
+html[data-boltk-page="checkout"] #transactions-web [class*="w-[585px]"],
+html[data-boltk-page="checkout"] #transactions-web form { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+html[data-boltk-page="checkout"] #transactions-web section.items-center { padding-left: 0 !important; padding-right: 0 !important; align-items: stretch !important; }
+html[data-boltk-page="checkout"] #transactions-web [class*="min-h-[930px]"] { min-height: 0 !important; }

@@ -15,6 +15,8 @@ server.sgtm-legacy.kleinanzeigen.de
 # A/B tests and visitor tracking, app-install banner, audience data
 kameleoon.io
 kameleoon.eu
+trackjs.com
+requestmetrics.com
 adjust.com
 adj.st
 zeotap.com

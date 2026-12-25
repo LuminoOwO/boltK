@@ -3,6 +3,7 @@
 // shows the title.
 if (boltk.page === 'item') (function () {
   var d = document, h = d.documentElement, app = window.boltkApp, tx = boltk.texts || {};
+  var SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 2.2 6 2.25V11c0 3.9-2.5 7.6-6 8.9-3.5-1.3-6-5-6-8.9V6.45l6-2.25Zm1.7 4.3c-1.9 0-3.3 1.1-3.8 2.7H9v1.3h.7v.5H9v1.3h.9c.5 1.6 1.9 2.7 3.8 2.7.7 0 1.3-.1 1.8-.4l-.4-1.3c-.4.2-.9.3-1.4.3-1 0-1.9-.5-2.3-1.3h2.6V13h-2.9v-.5h2.9v-1.3h-2.6c.4-.8 1.3-1.3 2.3-1.3.5 0 1 .1 1.4.3l.4-1.3c-.5-.3-1.1-.4-1.8-.4Z" fill="currentColor"/></svg>';
   var BACK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M20 12H4.5M11 5l-7 7 7 7"/></svg>';
   var HEART = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
   var HEART_ON = '<svg viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="2" d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
@@ -42,6 +43,35 @@ if (boltk.page === 'item') (function () {
     // shipping as a chip next to the price, without the leading "+"
     var ship = d.querySelector('.ad-keydetails--shipping-header');
     if (ship) ship.textContent = ship.textContent.trim().replace(/^\+\s*/, '');
+    // "Direkt kaufen": on phones the site only offers its app there (/direkt-kaufen); its own web
+    // checkout (the one its chat opens) needs the seller's name and id, which this page has
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-href^="/direkt-kaufen"]');
+      var cfg = window.Belen && Belen.Config, who = d.querySelector('#vip-userprofile .userprofile-teaser--title');
+      if (!b || !cfg || !cfg.adId || !cfg.sellerId || !who) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      var u = '/checkout.html?adId=' + encodeURIComponent(cfg.adId) + '&sellerName=' + encodeURIComponent(who.textContent.trim())
+        + '&sellerId=' + encodeURIComponent(cfg.sellerId);
+      if (app && app.open) app.open(location.origin + u); else location.href = u;
+    }, true);
+    // The buyer protection box, as in the app: the fee comes from the site's desktop page (its
+    // mobile page leaves it out). No fee known: no box, and no space kept for one.
+    window.__boltkFacts = function (f) {
+      if (!f || !f.buy || !f.fee || d.getElementById('boltk-protect')) return;
+      var line = d.querySelector('.ad-keydetails--ad-line') || d.getElementById('vip-ad-header');
+      if (!line) return;
+      var fee = (f.fee / 100).toFixed(2).replace('.', ',') + '\u00a0€';
+      var box = d.createElement('div'); box.id = 'boltk-protect';
+      var p = d.createElement('div'); p.className = 't';
+      var parts = String(tx.protect || 'Buyer protection for {fee} extra').split('{fee}');
+      p.appendChild(d.createTextNode(parts[0]));
+      var b = d.createElement('strong'); b.textContent = fee; p.appendChild(b);
+      p.appendChild(d.createTextNode(parts[1] || ''));
+      box.appendChild(p);
+      box.insertAdjacentHTML('beforeend', SHIELD);
+      line.parentNode.insertBefore(box, line.nextSibling);
+    };
+    if (app && app.listingFacts) app.listingFacts(location.href.split('#')[0].split('?')[0]);
     h.classList.add('boltk-item-ready');
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', build); else build();

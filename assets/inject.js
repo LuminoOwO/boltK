@@ -31,6 +31,7 @@
   else if (/^\/s-anzeige\//.test(path)) page = 'item';
   else if (/^\/s-suchen\.html/.test(path)) page = 'search';
   else if (/^\/s-anbieter-kontaktiert/.test(path)) page = 'sent';
+  else if (/^\/checkout\.html/.test(path)) page = 'checkout';
   else if (/^\/s-(bestandsliste|vac-inc-get)/.test(path) || /^\/pro\//.test(path)) page = 'member';
   else if (/^\/s-/.test(path)) page = 'catalog';
   else if (/^\/m-nachrichten/.test(path)) page = /[?&]conversationId=/.test(location.search) ? 'chat' : 'inbox';

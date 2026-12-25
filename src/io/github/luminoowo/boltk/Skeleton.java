@@ -121,6 +121,7 @@ final class Skeleton extends View {
         if (p.startsWith("/s-anzeige/")) return "item";
         if (p.startsWith("/s-suchen.html")) return "search";
         if (p.startsWith("/s-anbieter-kontaktiert")) return "sent";
+        if (p.startsWith("/checkout.html")) return "checkout";
         if (p.startsWith("/s-bestandsliste") || p.startsWith("/s-vac-inc-get") || p.startsWith("/pro/")) return "member";
         if (p.startsWith("/s-")) return "catalog";
         if (p.startsWith("/m-nachrichten")) return url.contains("conversationId=") ? "chat" : "inbox";
