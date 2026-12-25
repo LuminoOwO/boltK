@@ -10,6 +10,9 @@ final class Schemes {
     static final int[] THEME = {R.style.AppTheme_boltk, R.style.AppTheme_kleinanzeigen, R.style.AppTheme_hotpink, R.style.AppTheme_rosegold, R.style.AppTheme_ruby, R.style.AppTheme_sunset, R.style.AppTheme_amber, R.style.AppTheme_gold, R.style.AppTheme_ice, R.style.AppTheme_electric, R.style.AppTheme_violet, R.style.AppTheme_pearl, R.style.AppTheme_silver};
     /** The launcher alias that shows the scheme's icon (Kleinanzeigen's green: the boltK icon). */
     static final String[] ICON = {".MainActivity", ".MainActivity", ".Icon_hotpink", ".Icon_rosegold", ".Icon_ruby", ".Icon_sunset", ".Icon_amber", ".Icon_gold", ".Icon_ice", ".Icon_electric", ".Icon_violet", ".Icon_pearl", ".Icon_silver"};
+    /** Greens in the site's SVG icons, and each scheme's colours for them (null: keep the site's). */
+    static final String[] SVG_FROM = {"#1D4B00", "#B5E941", "#E9F8C6", "#326916", "#86B817", "#609F28"};
+    static final String[][] SVG_TO = {{"#7D0E54", "#F9CBE8", "#FDEEF7", "#A72377", "#F084C8", "#D967AF"}, null, {"#830343", "#F9CBE2", "#FDEEF5", "#AF1964", "#F086BB", "#E85DA2"}, {"#68321E", "#EFD2C7", "#FAF0EC", "#93462B", "#DA9981", "#CF7859"}, {"#850B1F", "#F9CDD4", "#FDEEF1", "#B32038", "#F18B9C", "#E4677B"}, {"#7F1B07", "#F8CEC6", "#FDEFEC", "#AA3118", "#EF8F7B", "#E6684F"}, {"#633700", "#F8D2A3", "#FCF0E0", "#884F0B", "#EE9427", "#D17A11"}, {"#503F0D", "#EDD792", "#F9F1DB", "#715A18", "#CEA221", "#AC8C2B"}, {"#09446A", "#B5DDF6", "#E6F3FC", "#1D618C", "#57B2EA", "#3D96CE"}, {"#0435A6", "#C9D8F9", "#EDF1FD", "#1D52CE", "#88A7F0", "#658CE9"}, {"#4B0ABA", "#E0D2FA", "#F4EFFD", "#7036D5", "#B999F2", "#A17DDE"}, {"#5C315C", "#E6D1E6", "#F7EFF7", "#834683", "#C899C8", "#B77AB7"}, {"#3B424A", "#D4D8DE", "#F0F2F3", "#535D6A", "#A0A9B5", "#85909F"}};
 
     private Schemes() { }
 }

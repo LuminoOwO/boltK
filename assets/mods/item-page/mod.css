@@ -53,3 +53,30 @@ html[data-boltk-page="item"] #vip-ad-picture-list > li img { width: 100% !import
 /* if the site's gallery script has not started (seen once, right after an install): a plain swipeable strip */
 html[data-boltk-page="item"] .imagegallery:not(.ui-swipeslide) #vip-ad-picture-list { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 100% !important; }
 html[data-boltk-page="item"] .imagegallery:not(.ui-swipeslide) #vip-ad-picture-list > li { flex: 0 0 100% !important; width: 100% !important; scroll-snap-align: start; }
+
+/* shipping as a chip next to the price, as in the app */
+html[data-boltk-page="item"] .ad-keydetails--price-and-shipping { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 8px !important; }
+html[data-boltk-page="item"] .ad-keydetails--shipping-header {
+  display: inline-block !important; margin: 0 !important; padding: 2px 6px !important; border-radius: 4px !important;
+  font-size: 13px !important; line-height: 18px !important;
+  background: rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important;
+}
+
+/* the seller as a card, as in the app: name, kind of seller, number of ads as a chip */
+html[data-boltk-page="item"] #vip-userprofile {
+  display: grid !important; grid-template-columns: 1fr auto !important; align-items: center !important;
+  border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; border-radius: 12px !important;
+  padding: 16px !important; margin-top: 8px !important; background: transparent !important;
+}
+html[data-boltk-page="item"] #vip-userprofile > div:empty,
+html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--image { display: none !important; }
+html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--info { grid-column: 1 / -1 !important; margin: 0 !important; padding: 0 !important; }
+html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--title { font-size: 16px !important; font-weight: 600 !important; margin: 0 0 2px !important; }
+html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--adcounter { grid-column: 1 / -1 !important; position: static !important; margin: 10px 0 0 !important; padding: 0 !important; }
+html[data-boltk-page="item"] #vip-userprofile .adcounter {
+  display: inline-block !important; width: auto !important; height: auto !important; min-width: 0 !important; margin: 0 !important;
+  padding: 2px 6px !important; border-radius: 4px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important;
+  background: rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important;
+}
+html[data-boltk-page="item"] #vip-userprofile .adcounter::after, html[data-boltk-page="item"] #vip-userprofile::after { display: none !important; }
+html[data-boltk-page="item"] #vip-userprofile-activeads::after { content: " Anzeigen"; }

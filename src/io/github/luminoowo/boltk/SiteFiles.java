@@ -92,6 +92,10 @@ final class SiteFiles {
         if (type == null) return null;
         final String url = u.toString();
         final File f = new File(dir, ImageCache.key(url));
+        if (type.equals("image/svg+xml") && path.startsWith("/m/img/")) {
+            String[] to = Schemes.SVG_TO[MainActivity.scheme(c)];
+            if (to != null) return recoloured(url, req.getRequestHeaders().get("User-Agent"), f, to);
+        }
         if (f.isFile() && f.length() > 0) {
             try {
                 InputStream in = new FileInputStream(f);
@@ -112,6 +116,36 @@ final class SiteFiles {
             });
         }
         return null;
+    }
+
+    /**
+     * One of the site's icons with its greens in the scheme's colours (Schemes.SVG_TO). Icons are
+     * small: one not stored yet is fetched here (the WebView asks on a worker thread).
+     */
+    WebResourceResponse recoloured(String url, String agent, File f, String[] to) {
+        try {
+            if (!f.isFile() || f.length() == 0) fetch(url, agent, f);
+            if (!f.isFile() || f.length() > 256 * 1024) return null;
+            f.setLastModified(System.currentTimeMillis());
+            byte[] b = new byte[(int) f.length()];
+            InputStream in = new FileInputStream(f);
+            try {
+                int n = 0, r;
+                while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r;
+            } finally {
+                in.close();
+            }
+            String svg = new String(b, "UTF-8");
+            for (int i = 0; i < Schemes.SVG_FROM.length; i++)
+                svg = svg.replaceAll("(?i)" + java.util.regex.Pattern.quote(Schemes.SVG_FROM[i]) + "\\b", to[i]);
+            Map<String, String> h = new HashMap<String, String>();
+            h.put("Access-Control-Allow-Origin", "*");
+            h.put("Cache-Control", "no-store"); // the colours change with the scheme
+            return new WebResourceResponse("image/svg+xml", "utf-8", 200, "OK", h,
+                    new java.io.ByteArrayInputStream(svg.getBytes("UTF-8")));
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     void fetch(String url, String agent, File f) throws Exception {

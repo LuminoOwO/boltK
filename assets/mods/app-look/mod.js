@@ -21,7 +21,25 @@ function title() {
   var t = hd && hd.textContent.trim();
   return t && t.length < 60 ? t : d.title.replace(/\s*[|·–-]\s*kleinanzeigen(\.de)?\s*$/i, '').replace(/\s*\|.*$/, '');
 }
+// The site's older icons are fixed-colour SVG files (green "-interactive" ones): drawn as a mask
+// in the element's own text colour instead, so they follow the colour scheme like the text next to them.
+function tintIcons() {
+  [].forEach.call(d.querySelectorAll('.icon:not([data-boltk-tint]), [class*="icon-"]:not([data-boltk-tint])'), function (e) {
+    var bg = getComputedStyle(e).backgroundImage;
+    if (bg === 'none') return; // its style may not be there yet: look again on the next pass
+    e.setAttribute('data-boltk-tint', '');
+    if (!/^url\(.*-interactive[^/]*\.svg/.test(bg)) return;
+    var st = e.style;
+    st.webkitMaskImage = st.maskImage = bg;
+    st.webkitMaskSize = st.maskSize = 'contain';
+    st.webkitMaskRepeat = st.maskRepeat = 'no-repeat';
+    st.webkitMaskPosition = st.maskPosition = 'center';
+    st.setProperty('background-image', 'none', 'important');
+    st.setProperty('background-color', 'currentColor', 'important');
+  });
+}
 function run() {
+  tintIcons();
   var on = !OWN[boltk.page] && !!d.body, bar = d.getElementById('boltk-pagebar');
   h.classList.toggle('boltk-titled', on);
   h.classList.toggle('boltk-root', !!ROOT[boltk.page]);

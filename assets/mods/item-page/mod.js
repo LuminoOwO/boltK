@@ -39,6 +39,9 @@ if (boltk.page === 'item') (function () {
     // the location goes above the title, as in the app
     var head = d.getElementById('vip-ad-header'), addr = d.getElementById('vip-ad-address');
     if (head && addr && head.firstElementChild !== addr) head.insertBefore(addr, head.firstElementChild);
+    // shipping as a chip next to the price, without the leading "+"
+    var ship = d.querySelector('.ad-keydetails--shipping-header');
+    if (ship) ship.textContent = ship.textContent.trim().replace(/^\+\s*/, '');
     h.classList.add('boltk-item-ready');
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', build); else build();
