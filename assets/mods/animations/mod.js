@@ -21,9 +21,10 @@ boltk.once('animations', function () {
   // goes on to scroll (pointercancel) never presses anything.
   if (on('press')) {
     var el = null, anim = null, timer = 0, waiting = null;
-    var depth = function (t) { return t.matches('[data-testid="grid-item"]') ? 0.97 : 0.94; };
+    var CARD = '#srp-results li.adlist--item, #boltk-feed a[data-adid], #home-gallery li, #vip-ad-similar li';
+    var depth = function (t) { return t.matches(CARD) ? 0.97 : 0.94; };
     var target = function (t) {
-      var e = t && t.closest && t.closest('[data-testid="grid-item"], button, [role="button"], [class*="Chip__chip"], [data-testid="item-sticky-buttons"] a');
+      var e = t && t.closest && t.closest('.boltk-heart, ' + CARD + ', button, [role="button"], #boltk-chips > *, #home-categories li');
       if (!e) return null;
       var r = e.getBoundingClientRect();
       if (!r.width || r.width * r.height > innerWidth * innerHeight * 0.5) return null; // a whole-screen wrapper
@@ -67,9 +68,10 @@ boltk.once('animations', function () {
 
   // The heart pops when an item goes into the favourites
   if (on('heart')) d.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest && e.target.closest('button[data-testid$="favourite"], [data-testid="favourite-button"], button[data-testid$="favourite-button"]');
-    if (!b || b.getAttribute('aria-pressed') === 'true') return; // only adding
-    var ic = b.querySelector('[class*="Icon__icon"], svg') || b;
+    // a card's heart (app-look) or the listing's (item-page), before it turns on
+    var b = e.target && e.target.closest && e.target.closest('.boltk-heart, #boltk-itembar .heart');
+    if (!b || b.classList.contains('on')) return; // only adding
+    var ic = b.querySelector('svg') || b;
     ic.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)', offset: 0.35 }, { transform: 'scale(0.9)', offset: 0.7 }, { transform: 'scale(1)' }],
       { duration: 380, easing: 'ease-out' });
   }, true);
