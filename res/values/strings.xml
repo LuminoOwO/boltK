@@ -39,8 +39,6 @@
     <string name="set_mods">Mods</string>
     <string name="back">Back</string>
     <string name="s_privacy">Privacy</string>
-    <string name="s_third_party">Allow third-party cookies</string>
-    <string name="s_third_party_sub">Some payment and sign-in pages need them</string>
     <string name="s_external">Open other websites in your browser</string>
     <string name="s_swipe">Swipe between tabs</string>
     <string name="s_swipe_sub">Drag sideways to move to the next or previous tab (Post is skipped)</string>
@@ -170,4 +168,16 @@
     <string name="t_protect">Buyer protection for {fee} extra</string>
     <string name="t_send">Send</string>
     <string name="t_sent">Message sent</string>
+    <string name="s_third_party">Third-party cookies</string>
+    <string name="s_third_party_value">Blocked</string>
+    <string name="s_third_party_info">Cookies of other websites inside Kleinanzeigen pages are blocked. Kleinanzeigen and its sign-in work without them. Only a payment box of another company (PayPal, Klarna, a card check) may need them: boltK asks just before it loads, and allows only that company\'s cookies.</string>
+    <string name="tpc_ask_row">Ask when a payment box needs them</string>
+    <string name="tpc_ask_sub">When off, they stay blocked without asking</string>
+    <string name="tpc_always_section">Always allowed</string>
+    <string name="tpc_card">Card check (3-D Secure)</string>
+    <string name="tpc_title">Allow cookies for %1$s?</string>
+    <string name="tpc_msg">This page is about to show a %1$s box. It may need cookies from %2$s, which boltK blocks for other websites. Only these would be allowed.</string>
+    <string name="tpc_here">Allow here</string>
+    <string name="tpc_always">Always for %1$s</string>
+    <string name="tpc_no">No</string>
 </resources>

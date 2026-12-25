@@ -117,6 +117,7 @@ public class MainActivity extends Activity {
     PhotoViewer viewer;
     ImageCache images;
     SiteFiles site;
+    final ThirdPartyCookies cookies = new ThirdPartyCookies(this);
     final ImageView[] tabIcons = new ImageView[5];
     final TextView[] tabTexts = new TextView[5];
     TextView inboxBadge;
@@ -810,6 +811,7 @@ public class MainActivity extends Activity {
         if (l.web == null) return;
         WebView w = l.web;
         l.web = null;
+        cookies.leave(w);
         w.animate().cancel();
         content.removeView(w);
         w.stopLoading();
@@ -1224,7 +1226,7 @@ public class MainActivity extends Activity {
         // providers) fall back to algorithmic darkening.
         if (android.os.Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(true);
 
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web, prefs.getBoolean("third_party_cookies", true));
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false); // a payment box may ask: ThirdPartyCookies
 
         web.addJavascriptInterface(new Bridge(web), "boltkApp");
         web.setWebViewClient(new Client());
@@ -1571,6 +1573,7 @@ public class MainActivity extends Activity {
                 return new WebResourceResponse("text/plain", "utf-8", 204, "No Content",
                         null, new ByteArrayInputStream(new byte[0]));
             }
+            cookies.onRequest(v, req); // may ask first, for a payment box of another company
             WebResourceResponse kept = site.intercept(req);
             return kept != null ? kept : images.intercept(req);
         }
@@ -1578,6 +1581,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageStarted(WebView v, String url, Bitmap favicon) {
             pageUrls.put(v, url);
+            cookies.leave(v); // a new document: third-party cookies off again
             // the page on screen goes to a new document of its own (not a tap: those are covered already)
             if (built(v) && v == visibleWeb() && v.getAlpha() >= 1f && isSite(Uri.parse(url))) placeholder.freeze(v);
             builtWebs.remove(v); // a new document: not built yet

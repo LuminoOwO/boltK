@@ -52,8 +52,6 @@
     <string name="set_mods">Mods</string>
     <string name="back">Zurück</string>
     <string name="s_privacy">Datenschutz</string>
-    <string name="s_third_party">Drittanbieter-Cookies erlauben</string>
-    <string name="s_third_party_sub">Manche Zahlungs- und Anmeldeseiten brauchen sie</string>
     <string name="s_external">Andere Websites im Browser öffnen</string>
     <string name="s_swipe">Zwischen Tabs wischen</string>
     <string name="s_swipe_sub">Seitlich ziehen, um zum nächsten oder vorherigen Tab zu wechseln (Inserieren wird übersprungen)</string>
@@ -165,4 +163,16 @@
         <item quantity="one">Foto gespeichert in %2$s</item>
         <item quantity="other">%1$d Fotos gespeichert in %2$s</item>
     </plurals>
+    <string name="s_third_party">Drittanbieter-Cookies</string>
+    <string name="s_third_party_value">Blockiert</string>
+    <string name="s_third_party_info">Cookies anderer Websites in Kleinanzeigen-Seiten sind blockiert. Kleinanzeigen und die Anmeldung funktionieren ohne sie. Nur ein Zahlungsfeld eines anderen Unternehmens (PayPal, Klarna, eine Kartenprüfung) kann sie brauchen: boltK fragt kurz bevor es lädt und erlaubt nur die Cookies dieses Unternehmens.</string>
+    <string name="tpc_ask_row">Fragen, wenn ein Zahlungsfeld sie braucht</string>
+    <string name="tpc_ask_sub">Wenn aus, bleiben sie ohne Nachfrage blockiert</string>
+    <string name="tpc_always_section">Immer erlaubt</string>
+    <string name="tpc_card">Kartenprüfung (3-D Secure)</string>
+    <string name="tpc_title">Cookies für %1$s erlauben?</string>
+    <string name="tpc_msg">Diese Seite zeigt gleich ein Feld von %1$s. Es braucht eventuell Cookies von %2$s, die boltK für andere Websites blockiert. Nur diese würden erlaubt.</string>
+    <string name="tpc_here">Hier erlauben</string>
+    <string name="tpc_always">Immer für %1$s</string>
+    <string name="tpc_no">Nein</string>
 </resources>

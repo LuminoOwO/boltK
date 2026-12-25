@@ -288,20 +288,34 @@ final class SettingsPanel {
         info(col, a.getString(R.string.s_categories_info));
     }
 
+    /** Third-party cookies: off; which companies' payment boxes may use them (ThirdPartyCookies). */
+    void cookiesPage() {
+        info(subCol, a.getString(R.string.s_third_party_info));
+        toggle(subCol, R.string.tpc_ask_row, R.string.tpc_ask_sub, ThirdPartyCookies.ASK, true, null);
+        section(subCol, R.string.tpc_always_section, false);
+        for (final String[] p : ThirdPartyCookies.PROVIDERS) {
+            final String key = "tpc_" + p[0];
+            final Ui.Toggle sw = newToggle();
+            View r = switchRow(subCol, ThirdPartyCookies.name(a, p), ThirdPartyCookies.domains(p), sw, prefs().getBoolean(key, false));
+            r.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    boolean on = !prefs().getBoolean(key, false);
+                    prefs().edit().putBoolean(key, on).apply();
+                    sw.setChecked(on);
+                    if (!on) for (int i = 2; i < p.length; i++) ThirdPartyCookies.remove(p[i]); // no longer kept
+                }
+            });
+        }
+    }
+
     /** boltK's own settings. */
     void appSettings() {
         final SharedPreferences p = prefs();
 
         section(mainCol, R.string.s_privacy, true);
         // cookie consent and blocking: the Privacy mod (assets/mods/privacy)
-        toggle(mainCol, R.string.s_third_party, R.string.s_third_party_sub, "third_party_cookies", true, new Runnable() {
-            @Override public void run() {
-                a.forEachWeb(new android.webkit.ValueCallback<android.webkit.WebView>() {
-                    @Override public void onReceiveValue(android.webkit.WebView w) {
-                        CookieManager.getInstance().setAcceptThirdPartyCookies(w, p.getBoolean("third_party_cookies", true));
-                    }
-                });
-            }
+        nav(mainCol, a.getString(R.string.s_third_party), a.getString(R.string.s_third_party_value), new Runnable() {
+            @Override public void run() { go(a.getString(R.string.s_third_party), new Runnable() { @Override public void run() { cookiesPage(); } }); }
         });
         toggle(mainCol, R.string.s_external, R.string.s_external_sub, "external_links", true, null);
         toggle(mainCol, R.string.s_swipe, R.string.s_swipe_sub, "tab_swipe", false, new Runnable() {
