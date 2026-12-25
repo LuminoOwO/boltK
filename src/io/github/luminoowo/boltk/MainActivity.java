@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
     static final int[] TAB_LABELS = {R.string.tab_home, R.string.tab_browse, R.string.tab_sell, R.string.tab_inbox, R.string.tab_profile};
     /** Web page per tab; null = a native panel (Browse, Profile). */
     // as in the official app: Search (Home), Favourites, Post an ad, Messages, Meins (your ads)
-    static final String[] TAB_PATHS = {"/", "/m-merkliste.html", "/p-anzeige-aufgeben.html", "/m-nachrichten.html", "/m-meine-anzeigen.html"};
+    static final String[] TAB_PATHS = {"/", "/m-merkliste.html", "/p-anzeige-aufgeben-schritt2.html", "/m-nachrichten.html", "/m-meine-anzeigen.html"};
 
     /** One page on a tab's stack. web is null while it is unloaded (memory cap or restored state). */
     static final class Layer {
@@ -351,6 +351,8 @@ public class MainActivity extends Activity {
                 .replace("__TEXTS__", "{inbox:" + jsString(getString(R.string.tab_inbox))
                         + ",favourites:" + jsString(getString(R.string.tab_browse))
                         + ",myads:" + jsString(getString(R.string.t_myads))
+                        + ",post:" + jsString(getString(R.string.tab_sell))
+                        + ",save:" + jsString(getString(R.string.t_save))
                         + ",favads:" + jsString(getString(R.string.t_favads))
                         + ",searchall:" + jsString(getString(R.string.t_searchall))
                         + ",location:" + jsString(getString(R.string.t_location))
@@ -836,6 +838,8 @@ public class MainActivity extends Activity {
         String p = u.getPath() == null ? "/" : u.getPath();
         // Links to a tab's own start page switch to that tab
         if ((p.equals("/") || p.length() == 0) && u.getQuery() == null) { if (tab != 0) openTab(0); popTo(0, 1); return; }
+        // "Post an ad" anywhere is the Post tab (which opens the form at once, like the app)
+        if (p.equals("/p-anzeige-aufgeben.html") && u.getQuery() == null) { if (tab != 2) openTab(2); return; }
         // the other tabs' own pages, too (TAB_PATHS)
         for (int i = 1; i < TAB_PATHS.length; i++)
             if (p.equals(TAB_PATHS[i]) && u.getQuery() == null) { if (tab != i) openTab(i); popTo(i, 1); return; }

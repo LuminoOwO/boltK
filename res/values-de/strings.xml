@@ -16,4 +16,5 @@
     <string name="t_category">Kategorie</string>
     <string name="t_price">Preis</string>
     <string name="t_filters">Filter</string>
+    <string name="t_save">Merken</string>
 </resources>

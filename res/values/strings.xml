@@ -251,4 +251,5 @@
     <string name="t_category">Category</string>
     <string name="t_price">Price</string>
     <string name="t_filters">Filters</string>
+    <string name="t_save">Save</string>
 </resources>

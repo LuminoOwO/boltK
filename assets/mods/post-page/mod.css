@@ -1,0 +1,27 @@
+/* The site's posting form is laid out for computers: name | field | tip. The app stacks them. */
+html[data-boltk-page="sell"] form [class*="gap-[4.17%]"] { display: block !important; margin-bottom: 18px !important; }
+html[data-boltk-page="sell"] form [class*="gap-[4.17%]"] > .flex-1 { display: none !important; }
+html[data-boltk-page="sell"] form [class*="basis-formContent"] { display: flex !important; flex-direction: column !important; width: 100% !important; max-width: none !important; flex-basis: auto !important; }
+html[data-boltk-page="sell"] form [class*="basis-formContent"] > .w-1\/4 { width: 100% !important; min-height: 0 !important; margin-bottom: 6px; }
+html[data-boltk-page="sell"] form [class*="basis-formContent"] > .w-3\/4 { width: 100% !important; padding-left: 0 !important; }
+html[data-boltk-page="sell"] form [class*="basis-formContent"] > .w-3\/4 > * { width: 100% !important; max-width: none !important; }
+html[data-boltk-page="sell"] form [class*="basis-formContent"] > .w-1\/4,
+html[data-boltk-page="sell"] form [class*="basis-formContent"] > .w-1\/4 * { color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; font-size: 15px !important; font-weight: 600 !important; }
+html[data-boltk-page="sell"] form [class*="basis-formContent"] > .w-1\/4 br { display: none; }
+/* the field names were split over lines for the narrow column */
+html[data-boltk-page="sell"] form [class*="basis-formContent"] > .w-1\/4 * { hyphens: none !important; word-break: normal !important; white-space: normal !important; }
+html[data-boltk-page="sell"] form legend { font-size: 19px !important; font-weight: 700 !important; border: 0 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; margin-bottom: 12px !important; padding: 0 !important; }
+html[data-boltk-page="sell"] form legend * { color: inherit !important; }
+html[data-boltk-page="sell"] form fieldset { border: 0 !important; margin-bottom: 8px !important; }
+html[data-boltk-page="sell"] form input[type="text"], html[data-boltk-page="sell"] form input:not([type]), html[data-boltk-page="sell"] form textarea { font-size: 16px !important; }
+/* the photo box as wide as the form, like the app's "Add photos" */
+html[data-boltk-page="sell"] form [class*="h-[6.563rem]"] { width: 100% !important; }
+/* the buttons at the end: full width, the last (publish) filled */
+html[data-boltk-page="sell"] form ~ div.flex.gap-small, html[data-boltk-page="sell"] div.flex.gap-small.pb-small { flex-wrap: wrap !important; }
+html[data-boltk-page="sell"] div.flex.gap-small.pb-small > * { flex: 1 1 40% !important; }
+html[data-boltk-page="sell"] div.flex.gap-small.pb-small > *:last-child { flex-basis: 100% !important; order: -1; }
+html[data-boltk-page="sell"] div.flex.gap-small.pb-small button { width: 100% !important; border-radius: 24px !important; min-height: 48px !important; }
+/* fields as the app draws them: outlined, nothing filled in */
+html[data-boltk-page="sell"] form .box-border.flex.flex-row.border-solid { background: transparent !important; border-radius: 8px !important;
+  border-color: rgba(var(--kds-sema-color-on-surface-rgb), .45) !important; }
+html[data-boltk-page="sell"] form .box-border.flex.flex-row.border-solid input, html[data-boltk-page="sell"] form textarea { background: transparent !important; }

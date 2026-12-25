@@ -39,3 +39,5 @@ html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="
 /* Long lists: the browser skips laying out and painting the result cards far off screen */
 html[data-boltk-page="catalog"] .ad-listitem, html[data-boltk-page="catalog"] .adlist--item {
   content-visibility: auto; contain-intrinsic-size: auto 140px; }
+/* some newer pages give body the light theme's ink directly */
+html[data-theme="dark"] body { color: rgb(var(--kds-sema-color-on-surface-rgb)); }

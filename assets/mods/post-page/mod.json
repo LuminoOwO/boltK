@@ -1,0 +1,6 @@
+{
+  "name": "Post page",
+  "description": "Posting an ad like the app: one form, each field under its name and as wide as the screen, without the tips column of the computer page.",
+  "enabled": true,
+  "permanent": true
+}
