@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit;
  * unread-count request (captured by inject.js). No retries and no workarounds: a refused request
  * is reported as such and the caller stops.
  *
- * Either wraps the app's WebView while it shows a Vinted page, or (background check) a hidden
+ * Either wraps the app's WebView while it shows a Kleinanzeigen page, or (background check) a hidden
  * WebView holding an empty document on the market's www origin.
  */
 final class WebFetch {
@@ -40,7 +40,7 @@ final class WebFetch {
         this.headers = headers == null ? "{}" : headers.toString();
     }
 
-    /** Wraps a WebView that shows a Vinted page. Main thread. */
+    /** Wraps a WebView that shows a Kleinanzeigen page. Main thread. */
     static WebFetch on(WebView web, JSONObject headers) {
         return new WebFetch(web, false, headers);
     }
@@ -99,6 +99,34 @@ final class WebFetch {
                 status = r.optInt("s");
                 if (BuildConfig.DEBUG && status != 200) Log.d(MainActivity.TAG, "GET " + url.replaceAll("\\?.*", "") + " -> " + status);
                 return status == 200 ? r.optString("b") : null;
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Runs a JS expression that gives a promise (an async function call) and returns its result as
+     * JSON, or null on an error or timeout. Worker thread only.
+     */
+    String call(String asyncExpr) {
+        final int id = ++seq;
+        final String start = "(function(id){var r=window.__boltkRes||(window.__boltkRes={});"
+                + "Promise.resolve().then(function(){return " + asyncExpr + "})"
+                + ".then(function(v){r[id]={b:JSON.stringify(v)}},function(){r[id]={b:null}})})(" + id + ")";
+        final String poll = "(function(){var r=window.__boltkRes&&window.__boltkRes[" + id + "];"
+                + "if(r)delete window.__boltkRes[" + id + "];return r||null})()";
+        if (!eval(start, null)) return null;
+        long end = System.currentTimeMillis() + TIMEOUT_S * 1000;
+        final String[] out = new String[1];
+        while (System.currentTimeMillis() < end) {
+            try { Thread.sleep(250); } catch (InterruptedException e) { return null; }
+            if (!eval(poll, out)) return null;
+            if (out[0] == null || out[0].equals("null")) continue;
+            try {
+                JSONObject r = new JSONObject(out[0]);
+                return r.isNull("b") ? null : r.optString("b");
             } catch (Exception e) {
                 return null;
             }

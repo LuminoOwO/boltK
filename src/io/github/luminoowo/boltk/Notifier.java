@@ -12,70 +12,64 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
-import android.text.Html;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.util.Iterator;
-
 /**
- * Notifications without Google push (Vinted's push only reaches its own app). Kept as close to
- * normal use of the website as possible:
- *  - While the app is open, the Inbox badge comes from the site's own unread-count requests
- *    (inject.js reads them); the app sends nothing extra.
- *  - In the background, a periodic job (every 30 min by default) makes the same two unread-count
- *    requests the site makes on every page load, from a hidden WebView with the site's own headers.
- *    The conversation list is fetched only while messages are unread; the notification list only
- *    when its count changed, or at most hourly while unread.
+ * Notifications without Google push (Kleinanzeigen's push only reaches its own app). Kept as close
+ * to normal use of the website as possible: the same requests the site's own pages make.
+ *  - While the app is open, the Inbox badge is read after page loads (at most once a minute).
+ *  - In the background, a periodic job (every 30 min by default) asks once, from a hidden WebView on
+ *    the site's origin with the site's cookies, and posts a notification for each conversation
+ *    with a new unread message, and one when the count of the site's notifications goes up.
  *  - Any refusal (4xx) pauses the background check until the site works again in the app.
- * Endpoints (the website's own):
- *  - api.vinted.X/messaging/main/users/unread_count, .../inbox-notifications/v1/notifications/unread_count
- *  - api.vinted.X/inbox-notifications/v1/notifications       (favourites, price drops, orders, ...)
- *  - www.vinted.X/api/v2/inbox                                (conversations with unread messages)
+ * Requests (the website's own): www.kleinanzeigen.de/m-access-token.json (its token for the
+ * gateway), gateway.kleinanzeigen.de/messagebox/api/users/{id}/conversations (the inbox, with the
+ * unread count), www.kleinanzeigen.de/notifications-api/new-notifications-count.
  */
 final class Notifier {
     private Notifier() { }
 
     static final String CH_MESSAGES = "messages";
-    static final String CH_NOTIFICATIONS = "notifications"; // "Other" (the id of boltK's first notification channel)
-    static final String CH_FEEDBACK = "feedback", CH_REDUCED = "reduced", CH_FAVOURITED = "favourited",
-            CH_FAV_SOLD = "favourite_sold", CH_FOLLOWERS = "followers", CH_NEW_ITEMS = "new_items";
+    static final String CH_NOTIFICATIONS = "notifications";
 
-    /** The official app's notification categories, in its order: channel id, name, importance. */
+    /** Notification categories: channel id, name, importance. */
     static final Object[][] CHANNELS = {
             {CH_MESSAGES, R.string.ch_new_messages, NotificationManager.IMPORTANCE_HIGH},
-            {CH_FEEDBACK, R.string.ch_feedback, NotificationManager.IMPORTANCE_HIGH},
-            {CH_REDUCED, R.string.ch_reduced, NotificationManager.IMPORTANCE_HIGH},
-            {CH_FAVOURITED, R.string.ch_favourited, NotificationManager.IMPORTANCE_DEFAULT},
-            {CH_FAV_SOLD, R.string.ch_fav_sold, NotificationManager.IMPORTANCE_DEFAULT},
-            {CH_FOLLOWERS, R.string.ch_followers, NotificationManager.IMPORTANCE_DEFAULT},
-            {CH_NEW_ITEMS, R.string.ch_new_items, NotificationManager.IMPORTANCE_DEFAULT},
-            {CH_NOTIFICATIONS, R.string.ch_other, NotificationManager.IMPORTANCE_DEFAULT},
+            {CH_NOTIFICATIONS, R.string.ch_notifications, NotificationManager.IMPORTANCE_DEFAULT},
     };
 
-    /** The category of a site notification, by its entry_type (the site's own list of kinds). */
-    static String channelFor(int type) {
-        if (type == 20) return CH_FAVOURITED;           // someone favourited your item
-        if (type == 30) return CH_FOLLOWERS;
-        if (type == 40 || type == 41) return CH_NEW_ITEMS; // from members you follow
-        if (type == 50) return CH_REDUCED;              // a favourite got cheaper
-        if (type == 300) return CH_FAV_SOLD;
-        if (type == 200 || type == 210 || type == 290 || type == 295) return CH_FEEDBACK; // feedback and reminders
-        if (type >= 110 && type <= 185) return CH_MESSAGES; // messages, offers, order updates
-        return CH_NOTIFICATIONS;
-    }
+    /**
+     * The counts and the latest conversations, as the site's inbox asks for them. Gives {s: status}
+     * when refused, {out: true} when signed out, else {m: unread messages, n: notifications,
+     * c: [unread conversations: id, at, who, text, ad]}.
+     */
+    static final String COUNTS_JS = "(async function(){"
+            + "var t=await fetch('/m-access-token.json',{credentials:'include'});"
+            + "if(t.status>=400)return {s:t.status};"
+            + "var a=t.headers.get('authorization');if(!a)return {out:true};"
+            + "var j=a.split(' ')[1].split('.')[1].replace(/-/g,'+').replace(/_/g,'/');"
+            + "var uid=JSON.parse(decodeURIComponent(escape(atob(j))))['https://www.kleinanzeigen.de/user_id'];"
+            + "if(!uid)return {out:true};"
+            + "var r=await fetch('https://gateway.kleinanzeigen.de/messagebox/api/users/'+uid+'/conversations?page=0&size=10',{headers:{authorization:a}});"
+            + "if(r.status>=400)return {s:r.status};"
+            + "var b=await r.json(),n=0;"
+            + "try{var q=await fetch('/notifications-api/new-notifications-count?v=1',{credentials:'include'});if(q.ok)n=(await q.json()).count||0}catch(e){}"
+            + "var c=(b.conversations||[]).filter(function(x){return x.unread}).map(function(x){"
+            + "return {id:x.id,at:x.receivedDate,who:x.role==='Buyer'?x.sellerName:x.buyerName,text:x.textShortTrimmed,ad:x.adTitle}});"
+            + "return {m:b.numUnreadMessages||0,n:n,c:c}})()";
+
     static final int JOB_ID = 1;
     static final int[] MINUTES = {15, 30, 60};
     static final int DEFAULT_MINUTES = 30;
-    static final long LIST_REFRESH_MS = 60 * 60 * 1000L;
 
     /** Seen entries (pruned). */
     static SharedPreferences state(Context c) {
         return c.getSharedPreferences("notify", Context.MODE_PRIVATE);
     }
 
-    /** Counts, captured headers and the pause flag (never pruned). */
+    /** Counts, the signed-in and pause flags (never pruned). */
     static SharedPreferences meta(Context c) {
         return c.getSharedPreferences("notify_meta", Context.MODE_PRIVATE);
     }
@@ -96,15 +90,11 @@ final class Notifier {
         return settings(c).getString("market", MainActivity.defaultMarket());
     }
 
-    /** Off until the checks are rebuilt for Kleinanzeigen's own requests. */
-    static final boolean READY = false;
-
     /** Schedules, reschedules (interval changed) or cancels the periodic background check. */
     static void schedule(Context c) {
         JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (js == null) return;
-        // Not built for Kleinanzeigen yet: no background checks until it is.
-        if (!READY || !enabled(c)) { js.cancel(JOB_ID); return; }
+        if (!enabled(c)) { js.cancel(JOB_ID); return; }
         long period = minutes(c) * 60 * 1000L;
         try {
             for (JobInfo j : js.getAllPendingJobs()) if (j.getId() == JOB_ID && j.getIntervalMillis() == period) return;
@@ -125,47 +115,17 @@ final class Notifier {
                 c.getString((Integer) ch[1]), (Integer) ch[2]));
     }
 
-    // ---------- What the site's own requests told us (inject.js, while the app is open) ----------
+    // ---------- Counts ----------
 
-    /**
-     * Stores counts and headers from the site's own unread-count requests. A working request means
-     * the site accepts this session again, so a paused background check resumes.
-     */
-    static void fromSite(Context c, String market, int messages, int notifications, JSONObject headers) {
-        SharedPreferences.Editor ed = meta(c).edit()
-                .putInt("m_" + market, messages).putInt("n_" + market, notifications)
-                .putBoolean("paused", false);
-        JSONObject h = clean(headers);
-        if (h.length() > 0) ed.putString("hdr_" + market, h.toString());
-        ed.apply();
+    /** Stores the counts. A working request means the site accepts this session, so a paused check resumes. */
+    static void store(Context c, String market, int messages, int notifications) {
+        meta(c).edit().putInt("m_" + market, messages).putInt("n_" + market, notifications)
+                .putBoolean("paused", false).apply();
     }
 
     static int[] counts(Context c, String market) {
         SharedPreferences m = meta(c);
         return new int[]{m.getInt("m_" + market, 0), m.getInt("n_" + market, 0)};
-    }
-
-    /** Only plain header names and values; never cookies or anything the WebView sets itself. */
-    static JSONObject clean(JSONObject in) {
-        JSONObject out = new JSONObject();
-        if (in == null) return out;
-        Iterator<String> it = in.keys();
-        while (it.hasNext()) {
-            String k = it.next(), v = in.optString(k);
-            if (!k.matches("[A-Za-z][A-Za-z0-9-]{0,39}") || !v.matches("[\\w\\-.,:;=/*+ ]{0,200}")) continue;
-            if (k.equalsIgnoreCase("cookie") || k.equalsIgnoreCase("user-agent") || k.equalsIgnoreCase("referer")
-                    || k.equalsIgnoreCase("origin") || k.toLowerCase(java.util.Locale.ROOT).startsWith("sec-")) continue;
-            try { out.put(k, v); } catch (Exception ignored) { }
-        }
-        return out;
-    }
-
-    static JSONObject headers(Context c, String market) {
-        try {
-            return new JSONObject(meta(c).getString("hdr_" + market, "{}"));
-        } catch (Exception e) {
-            return new JSONObject();
-        }
     }
 
     // ---------- Background check ----------
@@ -178,10 +138,9 @@ final class Notifier {
         if (!enabled(c)) return false;
         SharedPreferences meta = meta(c);
         String m = market(c);
-        JSONObject hdr = headers(c, m);
-        // Paused after a refusal, or no site headers yet (the app was never opened signed in): wait for the app
-        if (meta.getBoolean("paused", false) || hdr.length() == 0) return false;
-        WebFetch f = WebFetch.blank(c, m, hdr);
+        // Paused after a refusal, or never signed in: wait for the app
+        if (meta.getBoolean("paused", false) || !meta.getBoolean("signed_in", false)) return false;
+        WebFetch f = WebFetch.blank(c, m, null);
         if (f == null) return false;
         try {
             return check(c, f, m);
@@ -190,94 +149,56 @@ final class Notifier {
         }
     }
 
-    private static boolean refused(Context c, WebFetch f) {
-        if (f.status >= 400 && f.status < 500) {
-            meta(c).edit().putBoolean("paused", true).apply();
-            return true;
-        }
-        return false;
-    }
-
     private static boolean check(Context c, WebFetch f, String m) {
-        String api = "https://api.vinted." + m, www = "https://www.kleinanzeigen." + m;
+        String www = "https://www.kleinanzeigen." + m;
         SharedPreferences meta = meta(c);
-        int[] before = counts(c, m);
-        int[] counts = new int[2];
-        String mc = f.get(api + "/messaging/main/users/unread_count");
-        if (mc == null) { refused(c, f); return false; }
-        String nc = f.get(api + "/inbox-notifications/v1/notifications/unread_count");
-        if (nc == null && refused(c, f)) return false;
+        JSONObject o;
         try {
-            counts[0] = new JSONObject(mc).optInt("unread_count");
-            counts[1] = nc == null ? before[1] : new JSONObject(nc).optInt("count");
+            String v = f.call(COUNTS_JS);
+            if (v == null) return false;
+            o = new JSONObject(v);
         } catch (Exception e) {
             return false;
         }
-        meta.edit().putInt("m_" + m, counts[0]).putInt("n_" + m, counts[1]).apply();
+        int s = o.optInt("s");
+        if (s >= 400 && s < 500) { meta.edit().putBoolean("paused", true).apply(); return false; }
+        if (o.optBoolean("out")) { meta.edit().putBoolean("signed_in", false).apply(); return false; }
+        if (!o.has("m")) return false;
+        int[] before = counts(c, m);
+        int notifications = o.optInt("n");
+        store(c, m, o.optInt("m"), notifications);
 
         SharedPreferences st = state(c);
         boolean first = !st.getBoolean("init_" + m, false); // first run: remember what exists, post nothing
         SharedPreferences.Editor ed = st.edit();
         createChannels(c);
-        long now = System.currentTimeMillis();
-
-        if (first || (counts[1] > 0 && (counts[1] != before[1] || now - meta.getLong("nl_" + m, 0) > LIST_REFRESH_MS))) {
-            String list = f.get(api + "/inbox-notifications/v1/notifications?page=1&per_page=20");
-            if (list == null && refused(c, f)) return true;
-            meta.edit().putLong("nl_" + m, now).apply();
-            try {
-                JSONArray a = list == null ? new JSONArray() : new JSONObject(list).optJSONArray("notifications");
-                for (int i = a == null ? 0 : a.length() - 1; a != null && i >= 0; i--) {
-                    JSONObject n = a.getJSONObject(i);
-                    String key = "n_" + m + "_" + n.optString("id");
-                    if (n.optBoolean("is_read") || st.contains(key)) continue;
-                    ed.putBoolean(key, true);
-                    if (first) continue;
-                    String body = Html.fromHtml(n.optString("body"), Html.FROM_HTML_MODE_LEGACY).toString().trim();
-                    post(c, channelFor(n.optInt("entry_type")), key, c.getString(R.string.app_name), body, link(www, n.optString("link")));
-                }
-            } catch (Exception ignored) { }
+        JSONArray a = o.optJSONArray("c");
+        for (int i = 0; a != null && i < a.length(); i++) {
+            JSONObject cv = a.optJSONObject(i);
+            if (cv == null) continue;
+            String key = "c_" + m + "_" + cv.optString("id"), at = cv.optString("at");
+            if (at.equals(st.getString(key, null))) continue;
+            ed.putString(key, at);
+            if (first) continue;
+            String who = cv.optString("who", "");
+            if (who.length() == 0) who = c.getString(R.string.ch_messages);
+            String text = cv.optString("text", ""), ad = cv.optString("ad", "");
+            post(c, CH_MESSAGES, key, who, ad.length() > 0 ? ad + "\n" + text : text,
+                    www + "/m-nachrichten.html?conversationId=" + Uri.encode(cv.optString("id")));
         }
-
-        // Messages matter most: the conversation list is checked on every run while something is unread
-        // (the count may not change when a second message arrives in an unread conversation).
-        if (first || counts[0] > 0) {
-            String inbox = f.get(www + "/api/v2/inbox?page=1&per_page=20");
-            if (inbox == null && refused(c, f)) return true;
-            try {
-                JSONArray a = inbox == null ? new JSONArray() : new JSONObject(inbox).optJSONArray("conversations");
-                for (int i = 0; a != null && i < a.length(); i++) {
-                    JSONObject cv = a.getJSONObject(i);
-                    if (!cv.optBoolean("unread")) continue;
-                    String key = "c_" + m + "_" + cv.optString("id");
-                    String at = cv.optString("updated_at");
-                    if (at.equals(st.getString(key, null))) continue;
-                    ed.putString(key, at);
-                    if (first) continue;
-                    JSONObject u = cv.optJSONObject("opposite_user");
-                    String who = u == null ? c.getString(R.string.ch_messages) : u.optString("login");
-                    post(c, CH_MESSAGES, key, who, cv.optString("description"), www + "/inbox/" + cv.optString("id"));
-                }
-            } catch (Exception ignored) { }
-        }
+        if (!first && notifications > before[1])
+            post(c, CH_NOTIFICATIONS, "n_" + m, c.getString(R.string.app_name),
+                    c.getString(R.string.ch_notifications) + ": " + notifications, www + "/m-benachrichtigungen.html");
         ed.putBoolean("init_" + m, true).apply();
         prune(st);
         return true;
-    }
-
-    static String link(String www, String l) {
-        if (l == null || l.length() == 0) return www + "/member/notifications";
-        if (l.startsWith("/")) return www + l;
-        Uri u = Uri.parse(l);
-        if (MainActivity.isSite(u)) return l;
-        return www + "/member/notifications";
     }
 
     static void post(Context c, String channel, String key, String title, String text, String url) {
         post(c, channel, key, title, text, url, null, 0);
     }
 
-    /** large: a picture next to the text (from the official app's notification); when: its time, or 0 for now. */
+    /** large: a picture next to the text; when: its time, or 0 for now. */
     static void post(Context c, String channel, String key, String title, String text, String url,
                      android.graphics.drawable.Icon large, long when) {
         Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(url), c, Shell.class);

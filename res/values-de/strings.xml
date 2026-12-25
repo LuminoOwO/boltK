@@ -44,13 +44,6 @@
     <string name="ch_messages">Nachrichten</string>
     <string name="ch_notifications">Benachrichtigungen</string>
     <string name="ch_new_messages">Neue Nachrichten</string>
-    <string name="ch_feedback">Neue Bewertungen</string>
-    <string name="ch_reduced">Reduzierte Anzeigen</string>
-    <string name="ch_favourited">Gemerkte Anzeigen</string>
-    <string name="ch_fav_sold">Eine gemerkte Anzeige ist verkauft</string>
-    <string name="ch_followers">Neue Follower</string>
-    <string name="ch_new_items">Neue Anzeigen</string>
-    <string name="ch_other">Sonstiges</string>
     <string name="on">An</string>
     <string name="off">Aus</string>
     <string name="s_categories">Kategorien</string>

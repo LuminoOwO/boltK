@@ -470,7 +470,7 @@ final class ModPage {
         if (text.length() < 2) return;
         final android.webkit.WebView w = a.anySiteWeb();
         if (w == null) { s.info(results, a.getString(R.string.mod_search_offline)); return; }
-        final WebFetch fetch = WebFetch.on(w, Notifier.headers(a.getApplicationContext(), a.market));
+        final WebFetch fetch = WebFetch.on(w, null);
         final String url;
         try {
             url = a.base() + "/api/v2/brands?per_page=20&keyword=" + URLEncoder.encode(text, "UTF-8");

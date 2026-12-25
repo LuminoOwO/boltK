@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
     /** True while the activity is resumed: the background check then leaves the counts to the site. */
     static volatile boolean foreground;
     final Runnable readCounts = new Runnable() {
-        @Override public void run() { readSiteCounts(); }
+        @Override public void run() { readSiteCounts(false); }
     };
     int accent, inactive;
     final Handler ui = new Handler(Looper.getMainLooper());
@@ -790,7 +790,10 @@ public class MainActivity extends Activity {
         if (under != null) { unfreeze(under.web); under.web.setVisibility(View.VISIBLE); }
         // back from a chat: the conversation list under it shows the newest message, as in the app
         if (under != null && under.web != null && "chat".equals(Skeleton.kind(l.web != null ? l.web.getUrl() : l.url))
-                && "inbox".equals(Skeleton.kind(under.web.getUrl()))) under.web.reload();
+                && "inbox".equals(Skeleton.kind(under.web.getUrl()))) {
+            under.web.reload();
+            ui.postDelayed(new Runnable() { @Override public void run() { readSiteCounts(true); } }, 1500); // now read
+        }
         else if (under == null && panelOf(tab) != null) panelOf(tab).view().setVisibility(View.VISIBLE);
         if (l.fromSettings) settings.reshow();
         if (l.web == null) { refresh(); return; }
@@ -942,6 +945,9 @@ public class MainActivity extends Activity {
                 if ("\"out\"".equals(v)) {
                     if (cached.length() == 0) return;
                     prefs.edit().remove("user_login_" + m).apply();
+                    Notifier.meta(MainActivity.this).edit().putBoolean("signed_in", false).apply();
+                    showBadge(new int[]{0, 0});
+                    Notifier.store(MainActivity.this, m, 0, 0);
                     PageShots.clearSoon(MainActivity.this); // signed out: no pictures of their chats stay
                     reloadOthers(w);
                     return;
@@ -951,8 +957,11 @@ public class MainActivity extends Activity {
                     Object o = new org.json.JSONTokener(v).nextValue();
                     if (o instanceof JSONObject) id = ((JSONObject) o).optString("id", "in");
                 } catch (Exception ignored) { }
+                Notifier.meta(MainActivity.this).edit().putBoolean("signed_in", true).apply();
                 if (id.equals(cached) || (id.equals("in") && cached.length() > 0)) return; // no change
                 prefs.edit().putString("user_login_" + m, id).apply();
+                ui.removeCallbacks(readCounts);
+                ui.postDelayed(readCounts, 1500);
                 if (cached.equals("in")) return; // the same account; now its id is known
                 if (cached.length() > 0) PageShots.clearSoon(MainActivity.this); // another account
                 reloadOthers(w);
@@ -1863,35 +1872,44 @@ public class MainActivity extends Activity {
         if (web != null) web.onResume();
         foreground = true;
         if (settings != null && settings.visible()) settings.rerender(); // e.g. back from a notification category
-        showBadge(Notifier.counts(this, market)); // the latest the site or the background check saw
-        readSiteCounts();
+        showBadge(Notifier.counts(this, market)); // the latest the app or the background check saw
+        readSiteCounts(true);
     }
 
     // ---------- Notifications and the Inbox badge ----------
-
-    long siteCountsAt;
 
     /**
      * Reads the unread counts the site itself fetched on this page (inject.js keeps them, with the
      * headers it sent); no request of its own.
      */
-    void readSiteCounts() {
-        WebView web = anySiteWeb();
-        if (web == null) return;
-        web.evaluateJavascript("(function(){var n=window.__boltkNet;return n&&n.t?{t:n.t,m:n.m,n:n.n,h:n.h}:null})()",
-                new ValueCallback<String>() {
-                    @Override public void onReceiveValue(String v) {
-                        if (v == null || v.equals("null")) return;
-                        try {
-                            JSONObject o = new JSONObject(v);
-                            if (o.optLong("t") == siteCountsAt) return;
-                            siteCountsAt = o.optLong("t");
-                            Notifier.fromSite(MainActivity.this, market, o.optInt("m"), o.optInt("n"), o.optJSONObject("h"));
-                            showBadge(Notifier.counts(MainActivity.this, market));
+    long countsAt;
+
+    /** Reads the unread counts from a site page, at most once a minute (force: now, e.g. after a chat). */
+    void readSiteCounts(boolean force) {
+        final WebView web = anySiteWeb();
+        if (web == null || prefs.getString("user_login_" + market, "").length() == 0) return;
+        long now = System.currentTimeMillis();
+        if (!force && now - countsAt < 60000) return;
+        countsAt = now;
+        final WebFetch f = WebFetch.on(web, null);
+        final String m = market;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                String v = f.call(Notifier.COUNTS_JS);
+                if (v == null) return;
+                try {
+                    final JSONObject o = new JSONObject(v);
+                    if (!o.has("m")) return;
+                    Notifier.store(MainActivity.this, m, o.optInt("m"), o.optInt("n"));
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            showBadge(Notifier.counts(MainActivity.this, m));
                             askNotificationPermission(); // signed in: now it is worth asking
-                        } catch (Exception ignored) { }
-                    }
-                });
+                        }
+                    });
+                } catch (Exception ignored) { }
+            }
+        }).start();
     }
 
     void showBadge(int[] n) {
