@@ -136,6 +136,9 @@ final class Notifier {
      */
     static boolean check(Context c) {
         if (!enabled(c)) return false;
+        // Notifications not allowed (Android's permission or settings): nothing could be shown, and
+        // what is new must not be marked as seen, so it still shows once they are allowed
+        if (!((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).areNotificationsEnabled()) return false;
         SharedPreferences meta = meta(c);
         String m = market(c);
         // Paused after a refusal, or never signed in: wait for the app
