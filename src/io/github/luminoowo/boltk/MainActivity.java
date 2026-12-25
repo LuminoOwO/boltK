@@ -921,6 +921,45 @@ public class MainActivity extends Activity {
     }
 
     /** The user signed in or out on page w: the other pages still show the old state, so reload them. */
+    /**
+     * The signed-in account as page w shows it: "out", {"id": ...} (an account id the site's own
+     * page statistics carry, on some pages only), "in" (signed in, no id on this page) or null.
+     */
+    static final String USER_JS = "(function(){var t=(window.kaGaConfig||{}).trackingAttributes||{};"
+            + "if(t.logged_in===false||t.logged_in==='false')return 'out';"
+            + "if(t.user_id)return {id:String(t.user_id)};"
+            + "if(document.querySelector('#logout-area,#logout-form-submit'))return 'in';"
+            + "if(document.querySelector('#login-area'))return 'out';"
+            + "return null})()";
+
+    /** Remembers who is signed in; a change (signed in or out on page w) reloads the other pages. */
+    void watchUser(final WebView w) {
+        final String m = market;
+        w.evaluateJavascript(USER_JS, new ValueCallback<String>() {
+            @Override public void onReceiveValue(String v) {
+                if (v == null || "null".equals(v)) return;
+                String cached = prefs.getString("user_login_" + m, "");
+                if ("\"out\"".equals(v)) {
+                    if (cached.length() == 0) return;
+                    prefs.edit().remove("user_login_" + m).apply();
+                    PageShots.clearSoon(MainActivity.this); // signed out: no pictures of their chats stay
+                    reloadOthers(w);
+                    return;
+                }
+                String id = "in";
+                try {
+                    Object o = new org.json.JSONTokener(v).nextValue();
+                    if (o instanceof JSONObject) id = ((JSONObject) o).optString("id", "in");
+                } catch (Exception ignored) { }
+                if (id.equals(cached) || (id.equals("in") && cached.length() > 0)) return; // no change
+                prefs.edit().putString("user_login_" + m, id).apply();
+                if (cached.equals("in")) return; // the same account; now its id is known
+                if (cached.length() > 0) PageShots.clearSoon(MainActivity.this); // another account
+                reloadOthers(w);
+            }
+        });
+    }
+
     void reloadOthers(final WebView w) {
         forEachWeb(new ValueCallback<WebView>() {
             @Override public void onReceiveValue(WebView o) { if (o != w && isSite(Uri.parse(String.valueOf(o.getUrl())))) o.reload(); }
@@ -1474,6 +1513,7 @@ public class MainActivity extends Activity {
             int at = hist.getCurrentIndex();
             if (at > 0 && !url.contains("/gdpr") && hist.getItemAtIndex(at - 1).getUrl().contains("/gdpr?redirectTo=")) v.clearHistory();
             if (isSite(Uri.parse(url))) {
+                watchUser(v); // a sign-in or sign-out on this page updates the others
                 if (!stacks[0].isEmpty() && stacks[0].get(0).web == v) ui.postDelayed(preloadInbox, 2000);
             }
             ui.removeCallbacks(readCounts);
