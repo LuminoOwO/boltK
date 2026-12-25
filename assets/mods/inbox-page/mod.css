@@ -16,3 +16,10 @@ html[data-boltk-page="chat"] #boltk-pagebar .t span { overflow: hidden; text-ove
 html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] { height: calc(100vh - 56px) !important; }
 /* the send button's arrow in the button's own ink (the site draws it in the accent, on the accent) */
 [data-testid="conversation-wrapper"] button.bg-primary svg { color: rgb(var(--kds-sema-color-on-primary-rgb)) !important; }
+/* "Select" sits at the right of the title bar, as in the app; no row is highlighted (nothing is open beside the list) */
+html[data-boltk-page="inbox"] #messagebox-bundle [class*="h-[32px]"] { position: fixed !important; top: 4px; right: 4px; z-index: 2147482001; min-height: 0 !important; height: 48px !important; background: none !important; }
+html[data-boltk-page="inbox"] #messagebox-bundle [class*="h-[32px]"] button { border: 0 !important; background: none !important; text-transform: uppercase; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
+html[data-boltk-page="inbox"] #messagebox-bundle > div > div > header { display: none !important; }
+html[data-boltk-page="inbox"] .ConversationListItem { background: none !important; border-left: 0 !important; box-shadow: none !important; }
+html[data-boltk-page="inbox"] .ConversationListItem.is-highlighted::before, html[data-boltk-page="inbox"] .ConversationListItem::before { display: none !important; }
+html[data-boltk-page="inbox"] #conversation-list, html[data-boltk-page="inbox"] #conversation-list * { border-color: rgba(var(--kds-sema-color-on-surface-rgb), .12) !important; }
