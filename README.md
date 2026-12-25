@@ -11,3 +11,6 @@ boltK is not affiliated with, endorsed by or connected to Kleinanzeigen or Adevi
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).
+
+The app's font is [Figtree](https://github.com/erikdkennedy/figtree), under the SIL Open Font
+License 1.1 (`assets/fonts/Figtree-LICENSE.txt`).
