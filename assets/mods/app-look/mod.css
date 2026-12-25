@@ -34,11 +34,25 @@ html.boltk-titled body { padding-top: 56px !important; }
 html.boltk-root main h1:first-of-type, html.boltk-root #main h1:first-of-type { display: none !important; }
 
 /* ---- My ads: the profile above, its sales overview card below it across the width (as in the app) ---- */
-html[data-boltk-page="mine"] .ownprofile-main > .UserProfile { flex-wrap: wrap !important; row-gap: 16px; }
-html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > :first-child { flex: 1 1 0 !important; width: auto !important; }
-html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col { order: 3; flex: 1 1 100% !important; }
+/* My ads like the app's Meins: a small round picture with the name beside it, "private seller" and
+   "active since" under them, then the sales overview card; no (i) button */
+html[data-boltk-page="mine"] .ownprofile-main { display: flex !important; flex-direction: column !important; padding: 8px 16px 12px !important; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile { display: contents !important; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > :first-child { order: 1; width: auto !important; }
+html[data-boltk-page="mine"] .ownprofile-main > [data-testid="user-info"] { order: 2; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col { order: 3; margin-top: 14px; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .pl-xsmall { display: none !important; }
 html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a { width: auto !important; padding-left: 0 !important; }
 html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a > div { width: 100% !important; box-sizing: border-box; }
+html[data-boltk-page="mine"] .ownprofile-header .user-profile-badge { width: 64px !important; height: 64px !important; min-width: 64px; line-height: 64px !important;
+  font-size: 24px !important; display: inline-flex !important; align-items: center; justify-content: center; }
+html[data-boltk-page="mine"] .ownprofile-header > .UserProfile { display: flex !important; align-items: center !important; }
+html[data-boltk-page="mine"] .ownprofile-header > .UserProfile > div { margin-top: 0 !important; gap: 2px !important; padding-left: 14px !important; }
+html[data-boltk-page="mine"] .ownprofile-header h2 { font-size: 17px !important; font-weight: 700 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
+html[data-boltk-page="mine"] [data-testid="posted-ads"] { font-size: 14px !important; }
+html[data-boltk-page="mine"] [data-testid="user-info"] { flex-direction: column !important; gap: 6px !important; padding-top: 12px !important; font-size: 13px !important; }
+html[data-boltk-page="mine"] [data-testid="user-info"] > li:nth-child(n+3) { display: none !important; }
+html[data-boltk-page="mine"] [data-testid="user-info"] svg { width: 16px !important; height: 16px !important; }
 html[data-boltk-page="mine"] #my-atf { display: none !important; }
 [class*="w-[350px]"], [class*="w-[400px]"] { max-width: 100% !important; }
 /* its list's own heading repeats the bar's title */
@@ -118,3 +132,12 @@ html[data-boltk-page="contact"] .textarea { border: 1px solid rgba(var(--kds-sem
 /* the older computer pages frame their content in a grid with a 970px column */
 .site-base { grid-template-columns: minmax(0, 1fr) !important; }
 .site-base > * { grid-column: 1 / -1 !important; }
+html[data-boltk-page="mine"] .ownprofile-main { align-items: stretch !important; }
+html[data-boltk-page="mine"] .ownprofile-header .user-profile-badge { padding: 0 !important; flex: none !important; max-height: 64px !important; min-height: 0 !important; box-sizing: border-box; }
+html[data-boltk-page="mine"] .ownprofile-header, html[data-boltk-page="mine"] .ownprofile-header > .UserProfile { width: auto !important; height: auto !important; }
+html[data-boltk-page="mine"] #tab-panel-ADS hr { display: none !important; }
+html[data-boltk-page="mine"] #tab-panel-ADS > div, html[data-boltk-page="mine"] #tab-panel-ADS section { width: auto !important; margin-top: 0 !important; }
+/* the newer pages' content column sits in a centring flex row: full width, not as wide as its content */
+main > [class*="max-w-screen-custom"] { width: 100% !important; flex: 1 1 auto !important; }
+html[data-boltk-page="mine"] [class*="grid-cols-[1fr_970px_1fr]"], html[data-boltk-page="mine"] main#main { padding-top: 0 !important; }
+html[data-boltk-page="mine"] #my-ads-frontend hr { display: none !important; }
