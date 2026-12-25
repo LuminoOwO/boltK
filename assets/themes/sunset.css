@@ -42,8 +42,12 @@ html[data-theme=dark], html[data-theme=dark] .kds, html[data-theme=dark] [class*
   --kds-sema-color-interactive-container: rgba(170, 49, 24) !important;
   --kds-sema-color-intermediate-primary-hover-rgb: 170, 49, 24 !important;
   --kds-sema-color-intermediate-primary-hover: rgba(170, 49, 24) !important;
+  --kds-sema-color-on-confirm-rgb: 127, 27, 7 !important;
+  --kds-sema-color-on-confirm: rgba(127, 27, 7) !important;
   --kds-sema-color-on-confirm-container-rgb: 254, 250, 249 !important;
   --kds-sema-color-on-confirm-container: rgba(254, 250, 249) !important;
+  --kds-sema-color-on-interactive-container-rgb: 253, 239, 236 !important;
+  --kds-sema-color-on-interactive-container: rgba(253, 239, 236) !important;
   --kds-sema-color-on-primary-rgb: 127, 27, 7 !important;
   --kds-sema-color-on-primary: rgba(127, 27, 7) !important;
   --kds-sema-color-on-primary-container-rgb: 253, 239, 236 !important;

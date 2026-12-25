@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Vinted's photos (images*.vinted.net), loaded by the app instead of the WebView so they stay out
+ * The listings' photos (img.kleinanzeigen.de), loaded by the app instead of the WebView so they stay out
  * of the WebView's own cache, which keeps everything until it is full. Modes (setting "image_cache"):
  *   session  (default) photos are kept while the app runs and deleted when it closes
  *            (whatever a crash left behind goes on the next start);
@@ -158,15 +158,6 @@ final class ImageCache {
         String name = key(url);
         Result r = new Result();
         // a saved favourite's photo (the Offline favourites mod) comes from its own store
-        if (FavStore.on(c)) {
-            File fav = FavStore.get(c).photo(url);
-            if (fav != null) {
-                if (BuildConfig.DEBUG) android.util.Log.d(MainActivity.TAG, "favourite photo from the store: " + fav.getName());
-                r.mime = mimeOf(fav.getName());
-                r.in = new FileInputStream(fav);
-                return r;
-            }
-        }
         if (!mode.equals("off")) {
             for (File dir : new File[]{session, keep}) {
                 File f = new File(dir, name);

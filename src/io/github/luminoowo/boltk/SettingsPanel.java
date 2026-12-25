@@ -41,7 +41,6 @@ final class SettingsPanel {
     /** Mods changed: the page reloads with the new set when settings close. */
     boolean modsChanged;
     /** Which main page is open: the account's Settings menu (as in the app) or boltK's own settings. */
-    boolean vinted;
 
     /** Open sub-pages, innermost last; each rebuilds itself when shown again. */
     static final class Sub {
@@ -105,13 +104,8 @@ final class SettingsPanel {
 
     boolean visible() { return view.getVisibility() == View.VISIBLE; }
 
+    /** Opens boltK's settings on their main page. */
     void show() {
-        show(false);
-    }
-
-    /** Opens the Settings menu (vinted) or boltK's settings, on their main page. */
-    void show(boolean vintedMenu) {
-        vinted = vintedMenu;
         subs.clear();
         build();
         subPage.setVisibility(View.GONE);
@@ -122,7 +116,7 @@ final class SettingsPanel {
         view.setVisibility(View.VISIBLE);
     }
 
-    int mainTitle() { return vinted ? R.string.p_settings : R.string.settings; }
+    int mainTitle() { return R.string.settings; }
 
     /** Back from a site page opened here: the menu shows again as it was left. */
     void reshow() {
@@ -210,66 +204,8 @@ final class SettingsPanel {
 
     void build() {
         mainCol.removeAllViews();
-        if (vinted) vintedMenu(); else appSettings();
+        appSettings();
         Ui.apply(mainCol);
-    }
-
-    /** The account's Settings menu, in the official app's order. Rows open the site's settings pages. */
-    void vintedMenu() {
-        LinearLayout c = mainCol;
-        site(c, R.string.v_profile, "/settings/profile");
-        site(c, R.string.v_account, "/settings/account");
-        site(c, R.string.v_payments, "/settings/payments");
-        site(c, R.string.v_postage, "/settings/shipping");
-        site(c, R.string.v_security, "/settings/security");
-        section(c, R.string.s_notifications, false);
-        nav(c, a.getString(R.string.v_push), null, new Runnable() { @Override public void run() { pushPage(); } });
-        site(c, R.string.v_email, "/settings/subscriptions");
-        section(c, a.getString(R.string.v_language_head), false);
-        nav(c, a.getString(R.string.v_language), siteLanguage(), new Runnable() {
-            @Override public void run() { openSite("/settings/profile#boltk-language"); }
-        });
-        section(c, (String) null, false);
-        nav(c, a.getString(R.string.v_dark), a.getString(darkTitle()), new Runnable() { @Override public void run() { darkPage(); } });
-        section(c, (String) null, false);
-        site(c, R.string.v_privacy, "/settings/privacy");
-        section(c, (String) null, false);
-        View out = nav(c, a.getString(R.string.v_logout), null, new Runnable() {
-            @Override public void run() { confirmLogOut(); }
-        });
-        ((LinearLayout) out).removeViewAt(((LinearLayout) out).getChildCount() - 1); // no chevron, as in the app
-        line(c);
-        TextView ver = label(a.getString(R.string.v_version, BuildConfig.VERSION_NAME), 16, muted);
-        Ui.font(ver, Ui.REGULAR);
-        ver.setGravity(Gravity.CENTER);
-        ver.setPadding(a.dp(16), a.dp(14), a.dp(16), a.dp(24));
-        ver.setBackgroundColor(a.col(R.color.gap));
-        c.addView(ver, new LinearLayout.LayoutParams(-1, -2));
-        View rest = new View(a);
-        rest.setBackgroundColor(a.col(R.color.gap));
-        c.addView(rest, new LinearLayout.LayoutParams(-1, 0, 1f));
-    }
-
-    /** The site's language ("EN"), as the Profile page last saw it. */
-    String siteLanguage() {
-        try {
-            String l = new org.json.JSONObject(prefs().getString("menu_" + a.market, "{}")).optString("__lang", "");
-            return l.length() >= 2 ? l.substring(0, 2).toUpperCase(java.util.Locale.ROOT) : null;
-        } catch (Exception e) { return null; }
-    }
-
-    void site(LinearLayout col, int titleRes, final String path) {
-        nav(col, a.getString(titleRes), null, new Runnable() { @Override public void run() { openSite(path); } });
-    }
-
-    void confirmLogOut() {
-        new AlertDialog.Builder(a)
-                .setMessage(R.string.v_logout_q)
-                .setPositiveButton(R.string.v_logout, new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface d, int w) { a.logOut(); }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
     }
 
     static final String[] DARK = {"on", "off", "system"};
@@ -356,12 +292,7 @@ final class SettingsPanel {
     void appSettings() {
         final SharedPreferences p = prefs();
 
-        section(mainCol, R.string.s_vinted, true);
-        nav(mainCol, a.getString(R.string.s_market), "kleinanzeigen." + a.market, new Runnable() {
-            @Override public void run() { marketPage(); }
-        });
-
-        section(mainCol, R.string.s_privacy, false);
+        section(mainCol, R.string.s_privacy, true);
         // cookie consent and blocking: the Privacy mod (assets/mods/privacy)
         toggle(mainCol, R.string.s_third_party, R.string.s_third_party_sub, "third_party_cookies", true, new Runnable() {
             @Override public void run() {
@@ -381,6 +312,7 @@ final class SettingsPanel {
         notifyRows(mainCol);
 
         section(mainCol, R.string.s_appearance, false);
+        nav(mainCol, a.getString(R.string.v_dark), a.getString(darkTitle()), new Runnable() { @Override public void run() { darkPage(); } });
         nav(mainCol, a.getString(R.string.s_colours), Schemes.NAMES[MainActivity.scheme(a)],
                 new Runnable() { @Override public void run() { coloursPage(); } });
         toggle(mainCol, R.string.s_oled, R.string.s_oled_sub, MainActivity.OLED, false, new Runnable() {
@@ -390,7 +322,6 @@ final class SettingsPanel {
                 a.recreate(); // colours are read once; settings open again after the restart
             }
         });
-        info(mainCol, a.getString(R.string.s_dark_info));
 
         section(mainCol, R.string.set_mods, false);
         List<Mods.Mod> mods = Mods.all(a);
@@ -611,32 +542,10 @@ final class SettingsPanel {
         }
         p.edit().putBoolean("mod_" + m.id, on).apply();
         modsChanged = true;
-        if (FavStore.MOD.equals(m.id)) FavJob.schedule(a);
-        if (OfficialPush.MOD.equals(m.id)) {
-            OfficialPush.apply(a);
-            if (on) OfficialPush.ask(a); // notification access is asked for only here, when the mod is turned on
-        }
         after.run();
     }
 
     // ---------- Sub-pages ----------
-
-    void marketPage() {
-        go(a.getString(R.string.s_market), new Runnable() { @Override public void run() { marketRows(); } });
-    }
-
-    void marketRows() {
-        info(subCol, a.getString(R.string.s_market_info));
-        for (int i = 0; i < MainActivity.MARKETS.length; i++) {
-            final String m = MainActivity.MARKETS[i];
-            radio(subCol, "kleinanzeigen." + m, null, 0, m.equals(a.market), new Runnable() {
-                @Override public void run() {
-                    a.changeMarket(m);
-                    back();
-                }
-            });
-        }
-    }
 
     void intervalPage() {
         go(a.getString(R.string.s_every), new Runnable() { @Override public void run() { intervalRows(); } });

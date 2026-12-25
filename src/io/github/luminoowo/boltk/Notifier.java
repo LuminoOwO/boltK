@@ -176,7 +176,6 @@ final class Notifier {
      */
     static boolean check(Context c) {
         if (!enabled(c)) return false;
-        if (OfficialPush.active(c)) return false; // the official app's notifications come through boltK instead
         SharedPreferences meta = meta(c);
         String m = market(c);
         JSONObject hdr = headers(c, m);

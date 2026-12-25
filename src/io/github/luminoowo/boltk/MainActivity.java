@@ -108,10 +108,7 @@ public class MainActivity extends Activity {
     View navBar, navLine;
     /** The WebView on screen, or the last one shown (never null after onCreate). */
     WebView web;
-    ProfilePanel profile;
-    BrowsePanel browse;
     SettingsPanel settings;
-    SearchPage search;
     /** Set before recreate() (colour change) so the settings page opens again. */
     boolean settingsReopen;
     Placeholder placeholder;
@@ -185,7 +182,7 @@ public class MainActivity extends Activity {
         setTheme(Schemes.THEME[scheme(this)]); // the scheme's accent in dialogs and controls
         super.onCreate(saved);
         prefs = getSharedPreferences("settings", MODE_PRIVATE);
-        market = prefs.getString("market", defaultMarket());
+        market = defaultMarket();
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         oled = dark && prefs.getBoolean(OLED, false);
         if (oled) {
@@ -209,16 +206,10 @@ public class MainActivity extends Activity {
         content = new FrameLayout(this);
         content.setBackgroundColor(col(R.color.page_bg));
         // Panels at the bottom: pages opened from them go on top (addPageView)
-        profile = new ProfilePanel(this);
-        browse = new BrowsePanel(this);
-        content.addView(profile.view(), new FrameLayout.LayoutParams(-1, -1));
-        content.addView(browse.view(), new FrameLayout.LayoutParams(-1, -1));
         placeholder = new Placeholder(this);
         content.addView(placeholder.view, new FrameLayout.LayoutParams(-1, -1));
         settings = new SettingsPanel(this);
         content.addView(settings.view(), new FrameLayout.LayoutParams(-1, -1));
-        search = new SearchPage(this);
-        content.addView(search.view(), new FrameLayout.LayoutParams(-1, -1));
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
         progress.setIndeterminate(false);
@@ -239,8 +230,6 @@ public class MainActivity extends Activity {
         Ui.apply(root);
         for (int i = 0; i < 5; i++) stacks[i] = new ArrayList<Layer>();
         Notifier.schedule(this);
-        OfficialPush.apply(this);
-        FavJob.schedule(this);
         Updates.check(this, false);
 
         if (!prefs.getBoolean("photos_moved", false)) {
@@ -258,11 +247,8 @@ public class MainActivity extends Activity {
             refresh();
             Uri data = getIntent().getData();
             if (isSite(data)) openLink(data.toString());
-            // First start in a region without its own Vinted site: ask once instead of leaving
-            // the user on vinted.com's country chooser.
-            else if (!prefs.contains("market") && regionMarket() == null) pickMarket();
         }
-        if (saved != null && saved.getBoolean("settings_open")) settings.show(saved.getBoolean("settings_vinted"));
+        if (saved != null && saved.getBoolean("settings_open")) settings.show();
         else if (saved == null) shortcut(getIntent());
     }
 
@@ -287,40 +273,9 @@ public class MainActivity extends Activity {
         return "https://www.kleinanzeigen." + market;
     }
 
-    /** Market from the system region; Vinted's international domain otherwise. */
+    /** Kleinanzeigen has one site; "market" stays as a key so stored per-site values keep working. */
     static String defaultMarket() {
-        String m = regionMarket();
         return "de";
-    }
-
-    /** The Vinted market of the system region, or null if the region has none (vinted.com is only a country chooser). */
-    static String regionMarket() {
-        String cc = Locale.getDefault().getCountry().toLowerCase(Locale.ROOT);
-        return "de"; // one site only
-    }
-
-    /** The market of a Vinted URL ("fr" for www.vinted.fr/...), or null. */
-    static String marketOf(Uri u) {
-        if (!isSite(u)) return null;
-        String h = u.getHost().toLowerCase(Locale.ROOT);
-        int i = h.indexOf("kleinanzeigen.");
-        return i < 0 ? null : h.substring(i + 14);
-    }
-
-    /**
-     * Follows the market the user is actually on, e.g. after picking a country in the site's own
-     * chooser, so tabs and the next start open that site (and its signed-in session).
-     */
-    void followMarket(String url) {
-        String m = marketOf(Uri.parse(url));
-        if (m == null || m.equals(market)) return;
-        for (String k : MARKETS) {
-            if (k.equals(m)) {
-                market = m;
-                prefs.edit().putString("market", m).apply();
-                return;
-            }
-        }
     }
 
     // ---------- Assets ----------
@@ -364,15 +319,8 @@ public class MainActivity extends Activity {
                         + ",justin:" + jsString(getString(R.string.t_justin))
                         + ",favsearches:" + jsString(getString(R.string.t_favsearches))
                         + ",settings:" + jsString(getString(R.string.t_settings))
-                        + ",messages:" + jsString(getString(R.string.ch_messages))
-                        + ",notifications:" + jsString(getString(R.string.ch_notifications))
                         + ",share:" + jsString(getString(R.string.it_share))
-                        + ",report:" + jsString(getString(R.string.it_report))
-                        + ",back:" + jsString(getString(R.string.it_back))
-                        + ",more:" + jsString(getString(R.string.it_more))
-                        + ",description:" + jsString(getString(R.string.it_description))
-                        + ",protects:" + jsString(getString(R.string.it_protects))
-                        + ",titles:" + settingsTitles() + "}")
+                        + ",back:" + jsString(getString(R.string.it_back))+ "}")
                 .replace("__DARK__", dark ? "true" : "false")
                 .replace("__OLED__", oled ? "true" : "false")
                 .replace("__CONSENT__", consent ? "true" : "false")
@@ -382,19 +330,6 @@ public class MainActivity extends Activity {
                 // last, so text inside styles and mods is never taken for a placeholder
                 .replace("__CSS__", jsString(coreCss + Mods.css(mods, prefs)))
                 .replace("__MODS__", Mods.js(mods, prefs));
-    }
-
-    /** The app's names for the site's settings pages, for their title bar (the site's own titles differ). */
-    String settingsTitles() {
-        Object[][] t = {{"profile", R.string.v_edit_profile}, {"account", R.string.v_account},
-                {"payments", R.string.v_payments}, {"shipping", R.string.v_postage}, {"security", R.string.v_security},
-                {"subscriptions", R.string.v_email}, {"privacy", R.string.v_privacy}, {"bundle_discount", R.string.v_bundles}};
-        StringBuilder b = new StringBuilder("{");
-        for (Object[] x : t) {
-            if (b.length() > 1) b.append(',');
-            b.append(jsString("/settings/" + x[0])).append(':').append(jsString(getString((Integer) x[1])));
-        }
-        return b.append('}').toString();
     }
 
     String readAsset(String name) {
@@ -527,7 +462,6 @@ public class MainActivity extends Activity {
         }
         if (i != tab) PageShots.capture(this, visibleWeb());
         placeholder.hide();
-        search.hide();
         settings.close();
         viewer.close();
         if (i == tab) {
@@ -546,8 +480,6 @@ public class MainActivity extends Activity {
         if (panelOf(i) != null && !panelShown[i] && stacks[i].isEmpty()) {
             panelShown[i] = true;
             panelOf(i).show(); // may open a page (Browse without a category tree)
-        } else if (i == 4 && stacks[i].isEmpty()) {
-            profile.refreshUser();
         }
         refresh();
         // the new tab fades in, rising a little (Animations mod)
@@ -594,14 +526,6 @@ public class MainActivity extends Activity {
             t.web.onResume();
             return t.web;
         }
-        if (i == 1 && !panelShown[1]) { // show() could open the catalogue page instead: only a ready list
-            if (!browse.load()) return null;
-            browse.render();
-            panelShown[1] = true;
-        } else if (i == 4 && !panelShown[4]) {
-            profile.show();
-            panelShown[4] = true;
-        }
         Panel p = panelOf(i);
         return p == null ? null : p.view();
     }
@@ -621,7 +545,7 @@ public class MainActivity extends Activity {
             swDrag = false;
             swJs = 0;
             float w = content.getWidth();
-            swOn = !swBusy && !settings.visible() && !viewer.visible() && !search.visible()
+            swOn = !swBusy && !settings.visible() && !viewer.visible()
                     && e.getX() > dp(24) && e.getX() < w - dp(24) && e.getY() < navBarTop();
             swX = e.getX();
             swY = e.getY();
@@ -727,7 +651,6 @@ public class MainActivity extends Activity {
         hideKeyboard();
         ui.postDelayed(new Runnable() { @Override public void run() { hideKeyboard(); } }, 350);
         PageShots.capture(this, left); // the page being left, as it is now (Fast inbox)
-        search.hide();
         settings.close();
         viewer.close();
         ArrayList<Layer> st = stacks[tab];
@@ -1025,20 +948,27 @@ public class MainActivity extends Activity {
         push(path.startsWith("http") ? path : base() + path);
     }
 
-    /** The Browse search field: the site's catalog page with its search box focused. */
-    /** The search page (SearchPage), as the official app opens it. */
+    /** The launcher's Search shortcut: Home's search field, focused (once the page has it). */
     void openSearch() {
-        search.show("", false);
+        popTo(0, base(0));
+        Layer t = top(0);
+        if (t != null && t.web != null) focusSearch(t.web, 0);
     }
 
-    /** A search from the search page: on a results page it loads there (Back returns to the earlier
-     *  results), anywhere else it opens as its own page. */
-    void searchFor(String url) {
-        Layer t = top(tab);
-        String cur = t != null && t.web != null ? t.web.getUrl() : null;
-        boolean onResults = cur != null && "catalog".equals(Skeleton.kind(cur)) && stacks[tab].size() > base(tab);
-        if (onResults && "catalog".equals(Skeleton.kind(url))) t.web.loadUrl(url);
-        else openLink(url);
+    void focusSearch(final WebView w, final int tries) {
+        ui.postDelayed(new Runnable() {
+            @Override public void run() {
+                w.evaluateJavascript("(function(){var i=document.getElementById('headerbar-search-query');if(!i)return false;i.focus();return true})()",
+                        new ValueCallback<String>() {
+                            @Override public void onReceiveValue(String v) {
+                                if (!"true".equals(v)) { if (tries < 20) focusSearch(w, tries + 1); return; }
+                                w.requestFocus();
+                                android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                                if (im != null) im.showSoftInput(w, 0);
+                            }
+                        });
+            }
+        }, tries == 0 ? 300 : 250);
     }
 
     void highlight(int sel) {
@@ -1064,8 +994,7 @@ public class MainActivity extends Activity {
             if (p == null) p = "";
         }
         boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
-                || (p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId="))
-                || (search != null && search.visible());
+                || (p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId="));
         int vis = full ? View.GONE : View.VISIBLE;
         if (navBar.getVisibility() != vis) {
             navBar.setVisibility(vis);
@@ -1093,12 +1022,7 @@ public class MainActivity extends Activity {
 
     /** boltK's settings page (SettingsPanel). */
     void showSettings() {
-        settings.show(false);
-    }
-
-    /** The account's Settings menu (Profile → Settings), like the official app's. */
-    void showVintedSettings() {
-        settings.show(true);
+        settings.show();
     }
 
     /** A site page opened from the Settings menu: Back returns to the menu. */
@@ -1128,33 +1052,6 @@ public class MainActivity extends Activity {
         h.web.evaluateJavascript("(function(){var m=document.querySelector('[data-testid=user-menu-button]');"
                 + "if(!m)return 0;m.click();var n=0,t=setInterval(function(){var b=document.querySelector('[data-testid=logout-button]');"
                 + "if(b){clearInterval(t);(b.closest('button')||b).click()}else if(++n>30)clearInterval(t)},100);return 1})()", null);
-    }
-
-    /** Switches to another Vinted market and opens its home page. */
-    void changeMarket(String m) {
-        if (m.equals(market)) return;
-        market = m;
-        prefs.edit().putString("market", market).apply();
-        resetAll();
-    }
-
-    void pickMarket() {
-        final String[] labels = new String[MARKETS.length];
-        int sel = 0;
-        for (int i = 0; i < MARKETS.length; i++) {
-            labels[i] = "kleinanzeigen." + MARKETS[i];
-            if (MARKETS[i].equals(market)) sel = i;
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.market_title)
-                .setSingleChoiceItems(labels, sel, new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface d, int which) {
-                        d.dismiss();
-                        changeMarket(MARKETS[which]);
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
     }
 
     void confirmClearData() {
@@ -1257,23 +1154,6 @@ public class MainActivity extends Activity {
         }
 
         /** An item card was tapped: its photo shows at once (placeholder) while the item page loads. */
-        // ---- The Offline favourites mod (FavStore): only while it is on ----
-        @android.webkit.JavascriptInterface
-        public String favIndex() { return FavStore.on(MainActivity.this) ? FavStore.get(MainActivity.this).index() : "[]"; }
-
-        @android.webkit.JavascriptInterface
-        public String favSync(String list, boolean complete) {
-            return FavStore.on(MainActivity.this) ? FavStore.get(MainActivity.this).sync(list, complete) : "[]";
-        }
-
-        @android.webkit.JavascriptInterface
-        public boolean favHas(String id) { return FavStore.on(MainActivity.this) && FavStore.get(MainActivity.this).has(id); }
-
-        @android.webkit.JavascriptInterface
-        public void favDetails(String id, String json) {
-            if (FavStore.on(MainActivity.this)) FavStore.get(MainActivity.this).details(id, json);
-        }
-
         /** The outline of the page as built (inject.js), for the next time this kind of page loads. */
         @android.webkit.JavascriptInterface
         public void outline(String url, String json) { Skeleton.save(MainActivity.this, url, json); }
@@ -1404,19 +1284,6 @@ public class MainActivity extends Activity {
                     try { startActivity(Intent.createChooser(send, null)); } catch (Exception e) { }
                 }
             });
-        }
-
-        @android.webkit.JavascriptInterface
-        public void search(final String text, final boolean members) {
-            ui.post(new Runnable() {
-                @Override public void run() { if (owner == visibleWeb()) MainActivity.this.search.show(text, members); }
-            });
-        }
-
-        /** The "Default sizes" mod's "&size_ids%5B%5D=…" for a new search (a brand link), "" while it is off. */
-        @android.webkit.JavascriptInterface
-        public String defaultSizes() {
-            try { return MainActivity.this.search.defaultSizes(); } catch (Exception e) { return ""; }
         }
 
         @android.webkit.JavascriptInterface
@@ -1607,8 +1474,6 @@ public class MainActivity extends Activity {
             int at = hist.getCurrentIndex();
             if (at > 0 && !url.contains("/gdpr") && hist.getItemAtIndex(at - 1).getUrl().contains("/gdpr?redirectTo=")) v.clearHistory();
             if (isSite(Uri.parse(url))) {
-                browse.maybeCapture(v);
-                profile.refreshUser(v, true); // a sign-in or sign-out on this page updates the others
                 if (!stacks[0].isEmpty() && stacks[0].get(0).web == v) ui.postDelayed(preloadInbox, 2000);
             }
             ui.removeCallbacks(readCounts);
@@ -1618,8 +1483,6 @@ public class MainActivity extends Activity {
 
         @Override
         public void doUpdateVisitedHistory(WebView v, String url, boolean reload) {
-            followMarket(url);
-            if (url.startsWith("https://") && isSite(Uri.parse(url))) search.resultsShown(url);
             Layer l = layerOf(v);
             if (l != null && url.startsWith("http")) l.url = url;
             if (v == visibleWeb()) updateChrome();
@@ -1877,7 +1740,6 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (viewer.visible()) { viewer.close(); return; }
-        if (search.visible()) { search.hide(); return; }
         if (settingsFor != null) { // Back before the page from settings showed: back to the menu
             ui.removeCallbacks(settingsAway);
             settingsFor = null;
@@ -1944,7 +1806,6 @@ public class MainActivity extends Activity {
         }
         out.putInt("tab", tab);
         out.putBoolean("settings_open", settingsReopen || settings.visible());
-        out.putBoolean("settings_vinted", settings.vinted);
     }
 
     @Override

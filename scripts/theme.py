@@ -66,7 +66,7 @@ def green(v):
     hh, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
     return 60 <= hh * 360 <= 140 and s >= 0.3 and 0.05 < l < 0.97
 
-BRAND = sorted(k for k in LIGHT if green(LIGHT[k]))  # the site's greens: what a scheme changes
+BRAND = sorted(k for k in LIGHT if green(LIGHT[k]) or green(DARK[k]))  # the site's greens (light or dark): what a scheme changes
 
 # The accent itself (buttons, links, prices, the active tab): the site's lime is so bright that a
 # pink or blue as bright can only be a pale tint, so these keep at most this luminance (still a

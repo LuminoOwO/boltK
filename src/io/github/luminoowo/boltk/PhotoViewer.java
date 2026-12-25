@@ -116,7 +116,7 @@ final class PhotoViewer {
 
     boolean visible() { return view.getVisibility() == View.VISIBLE; }
 
-    /** json: an array of photo URLs (images*.vinted.net only); index: the one tapped. */
+    /** json: an array of photo URLs (img.kleinanzeigen.de only); index: the one tapped. */
     void show(String json, int index) {
         List<String> list = new ArrayList<String>();
         try {
