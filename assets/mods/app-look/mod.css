@@ -145,3 +145,18 @@ html[data-boltk-page="mine"] #my-ads-frontend hr { display: none !important; }
 html[data-boltk-page="home"] #home-categories > ul > li, html[data-boltk-page="home"] #home-categories > ul > li * { font-size: 13px !important; line-height: 1.25 !important; }
 html[data-boltk-page="home"] #headerbar input { font-size: 15px !important; }
 #boltk-searchbar input { font-size: 15px !important; }
+
+/* Favourites with nothing saved: the message in the middle of the screen, as in the app */
+html[data-boltk-page="favourites"] main .mx-auto.flex-col.items-center[class*="max-w-[520px]"],
+html[data-boltk-page="searches"] main .mx-auto.flex-col.items-center[class*="max-w-[520px]"] {
+  min-height: calc(100vh - 140px);
+  justify-content: center;
+  box-sizing: border-box;
+}
+html[data-boltk-page="searches"] #empty-list-message {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+}
