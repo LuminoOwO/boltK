@@ -245,4 +245,6 @@
     <string name="t_settings">boltK settings</string>
     <string name="t_favads">Saved ads</string>
     <string name="t_favsearches">Saved searches</string>
+    <string name="t_searchall">Search all of Germany</string>
+    <string name="t_justin">Just in</string>
 </resources>

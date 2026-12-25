@@ -52,7 +52,58 @@ function run() {
     bar.appendChild(gear);
   } else if (boltk.page !== 'mine' && gear) gear.remove();
 }
+// Home: the search pill's icon and the bell (saved searches, whose new results the site e-mails),
+// and the newest listings below the gallery, more as you scroll (the site's own results, /s-k0)
+var SEARCH_ICON = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>';
+var BELL = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>';
+function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function home() {
+  var hb = d.getElementById('headerbar');
+  if (!hb) return;
+  var f = d.getElementById('headerbar-search');
+  if (f && !d.getElementById('boltk-search-icon')) {
+    var ic = d.createElement('span'); ic.id = 'boltk-search-icon'; ic.innerHTML = SEARCH_ICON; f.appendChild(ic);
+    f.style.position = 'relative';
+    var q = d.getElementById('headerbar-search-query');
+    if (q && tx.searchall) q.setAttribute('placeholder', tx.searchall);
+  }
+  if (!d.getElementById('boltk-bell')) {
+    var b = d.createElement('a'); b.id = 'boltk-bell'; b.href = '/m-meine-suchen.html'; b.innerHTML = BELL;
+    b.setAttribute('aria-label', tx.favsearches || 'Saved searches');
+    hb.appendChild(b);
+  }
+  var gal = d.getElementById('home-adgallery'), main = d.getElementById('page-content');
+  if (!main || d.getElementById('boltk-feed')) return;
+  var feed = d.createElement('section'); feed.id = 'boltk-feed';
+  feed.innerHTML = '<h2></h2><div class="grid"></div><div class="more"></div>';
+  feed.querySelector('h2').textContent = tx.justin || 'Gerade neu reingekommen';
+  if (gal && gal.nextSibling) main.insertBefore(feed, gal.nextSibling); else main.appendChild(feed);
+  var grid = feed.querySelector('.grid'), seen = {}, pageNo = 0, busy = false, done = false;
+  var load = function () {
+    if (busy || done) return;
+    busy = true; pageNo++;
+    fetch(pageNo === 1 ? '/s-k0' : '/s-seite:' + pageNo + '/k0', { credentials: 'include' }).then(function (r) { return r.text(); }).then(function (t) {
+      var doc = new DOMParser().parseFromString(t, 'text/html'), out = '', n = 0;
+      [].forEach.call(doc.querySelectorAll('li[data-adid]'), function (li) {
+        var id = li.getAttribute('data-adid'), href = li.getAttribute('data-href');
+        if (!href || seen[id]) return;
+        seen[id] = 1; n++;
+        var im = li.querySelector('img'), src = im ? (im.getAttribute('src') || '').replace(/rule=\$_\d+\.AUTO/, 'rule=$_59.AUTO') : '';
+        var q = function (sel) { var e = li.querySelector(sel); return e ? e.textContent.trim().replace(/\s+/g, ' ') : ''; };
+        out += '<a href="' + esc(href) + '" data-adid="' + esc(id) + '"><div class="ph">' + (src ? '<img loading="lazy" src="' + esc(src) + '" alt="">' : '') + '</div>'
+          + '<div class="loc">' + esc(q('.adlist--item--info--location')) + '</div><div class="ti">' + esc(q('.adlist--item--boldtitle')) + '</div>'
+          + '<div class="pr">' + esc(q('.adlist--item--price')) + '</div></a>';
+      });
+      if (out) grid.insertAdjacentHTML('beforeend', out);
+      if (!n || pageNo >= 20) done = true;
+      busy = false;
+    }).catch(function () { busy = false; done = true; });
+  };
+  load();
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting) load(); }, { rootMargin: '1200px' }).observe(feed.querySelector('.more'));
+}
 run();
+if (boltk.page === 'home') home();
 boltk.once('app-look', function () {
   // the page's heading can come in after the first pass
   if (window.MutationObserver) {

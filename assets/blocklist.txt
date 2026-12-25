@@ -89,3 +89,7 @@ id5-sync.com
 liadm.com
 permutive.com
 permutive.app
+
+# The site's own usage statistics and consent metrics (seen 2026-12-25 on the computer site)
+gateway.kleinanzeigen.de/ka-performance-statistics-ingestion-api/
+gateway.kleinanzeigen.de/consent-management-api/api/v4/metrics/

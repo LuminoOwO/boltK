@@ -10,4 +10,6 @@
     <string name="t_settings">boltK-Einstellungen</string>
     <string name="t_favads">Merkliste</string>
     <string name="t_favsearches">Suchen</string>
+    <string name="t_searchall">Suche in ganz Deutschland</string>
+    <string name="t_justin">Gerade neu reingekommen</string>
 </resources>

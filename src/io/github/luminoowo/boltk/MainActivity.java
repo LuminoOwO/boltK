@@ -352,6 +352,8 @@ public class MainActivity extends Activity {
                         + ",favourites:" + jsString(getString(R.string.tab_browse))
                         + ",myads:" + jsString(getString(R.string.t_myads))
                         + ",favads:" + jsString(getString(R.string.t_favads))
+                        + ",searchall:" + jsString(getString(R.string.t_searchall))
+                        + ",justin:" + jsString(getString(R.string.t_justin))
                         + ",favsearches:" + jsString(getString(R.string.t_favsearches))
                         + ",settings:" + jsString(getString(R.string.t_settings))
                         + ",messages:" + jsString(getString(R.string.ch_messages))
