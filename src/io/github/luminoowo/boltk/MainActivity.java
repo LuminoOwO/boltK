@@ -353,6 +353,8 @@ public class MainActivity extends Activity {
                         + ",myads:" + jsString(getString(R.string.t_myads))
                         + ",post:" + jsString(getString(R.string.tab_sell))
                         + ",save:" + jsString(getString(R.string.t_save))
+                        + ",write:" + jsString(getString(R.string.t_write))
+                        + ",send:" + jsString(getString(R.string.t_send))
                         + ",favads:" + jsString(getString(R.string.t_favads))
                         + ",searchall:" + jsString(getString(R.string.t_searchall))
                         + ",location:" + jsString(getString(R.string.t_location))
@@ -1057,7 +1059,7 @@ public class MainActivity extends Activity {
             if (l != null) p = Uri.parse(l.url).getPath();
             if (p == null) p = "";
         }
-        boolean full = p.startsWith("/s-anzeige/")
+        boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
                 || (search != null && search.visible());
         int vis = full ? View.GONE : View.VISIBLE;
         if (navBar.getVisibility() != vis) {
@@ -1432,6 +1434,19 @@ public class MainActivity extends Activity {
         }
 
         /** boltK's settings (the gear on Meins, app-look mod). */
+        /** A message to a seller went out (the site's "sent" page): back to the listing, with a short notice, like the app. */
+        @android.webkit.JavascriptInterface
+        public void sent() {
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    if (owner != visibleWeb()) return;
+                    ArrayList<Layer> st = stacks[tab];
+                    if (st.size() > base(tab)) popTo(tab, st.size() - 1);
+                    android.widget.Toast.makeText(MainActivity.this, R.string.t_sent, android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
         @android.webkit.JavascriptInterface
         public void settings() {
             ui.post(new Runnable() {

@@ -101,3 +101,17 @@ html[data-boltk-page="home"] #home-adgallery > header * { display: none; }
   background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
 .boltk-heart svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; }
 .boltk-heart.on svg { fill: #fff; }
+/* a site dialog (contacting a seller): the app's bar instead of the dialog's own header */
+html.boltk-titled #dialog-header { display: none !important; }
+html[data-boltk-page="contact"] #page { margin-top: 0 !important; }
+#boltk-pagebar .send { color: rgb(var(--kds-sema-color-interactive-rgb)); }
+#boltk-sendbar { position: fixed; left: 12px; right: 12px; bottom: 12px; height: 48px; border: 0; border-radius: 24px; z-index: 2147481000;
+  display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600;
+  background: rgb(var(--kds-sema-color-primary-rgb)); color: rgb(var(--kds-sema-color-on-primary-rgb)); }
+#boltk-sendbar svg { width: 20px; height: 20px; }
+html[data-boltk-page="contact"] body { padding-bottom: 80px !important; }
+html[data-boltk-page="contact"] .textarea, html[data-boltk-page="contact"] .inputfield { border-radius: 8px !important; background: transparent !important; font-size: 16px !important; }
+#boltk-sendbar { width: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; }
+html[data-boltk-page="contact"] ::placeholder { color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)) !important; opacity: 1; }
+html[data-boltk-page="contact"] .inputfield { border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .45) !important; padding: 0 12px !important; height: 48px !important; box-sizing: border-box; }
+html[data-boltk-page="contact"] .textarea { border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .45) !important; padding: 12px !important; }

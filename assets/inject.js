@@ -30,9 +30,11 @@
   if (path === '/' || path === '') page = 'home';
   else if (/^\/s-anzeige\//.test(path)) page = 'item';
   else if (/^\/s-suchen\.html/.test(path)) page = 'search';
+  else if (/^\/s-anbieter-kontaktiert/.test(path)) page = 'sent';
   else if (/^\/s-(bestandsliste|vac-inc-get)/.test(path) || /^\/pro\//.test(path)) page = 'member';
   else if (/^\/s-/.test(path)) page = 'catalog';
   else if (/^\/m-nachrichten/.test(path)) page = 'inbox';
+  else if (/^\/nachrichten\/s-anbieter-kontaktieren/.test(path)) page = 'contact';
   else if (/^\/m-merkliste/.test(path)) page = 'favourites';
   else if (/^\/m-meine-suchen/.test(path)) page = 'searches';
   else if (/^\/m-meine-anzeigen/.test(path)) page = 'mine';

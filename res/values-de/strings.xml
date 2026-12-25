@@ -17,4 +17,7 @@
     <string name="t_price">Preis</string>
     <string name="t_filters">Filter</string>
     <string name="t_save">Merken</string>
+    <string name="t_write">Nachricht schreiben</string>
+    <string name="t_send">Senden</string>
+    <string name="t_sent">Nachricht gesendet</string>
 </resources>
