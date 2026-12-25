@@ -151,3 +151,22 @@ notifications framework and schemes. Later these can move into a shared core use
 - **Terms of use:** automated access is very likely forbidden. Mods only read what the user's
   own browsing loads, plus a few paced lookups like a person would make.
 - **Trademark:** the name and icon must not use "Kleinanzeigen", its logo or its lime green.
+
+## 7. Decisions (2026-12-25)
+
+1. **Consent screen:** privacy first. boltK rejects everything optional on the consent screen
+   by itself (the site's "Datenschutzeinstellungen" path), as far as the site allows that
+   without paying. Ad and tracker hosts are blocked anyway.
+2. **App language:** boltK's own screens are English by default and German when the phone is
+   set to German.
+3. **Test account:** a dummy account is being created for the VM.
+4. **First milestone:** parity with the official app (look and all functionality), together
+   with the privacy mod (ad blocking, cookie and consent handling). Everything else waits
+   until that works.
+5. **Name and look:**
+   - The name boltK is final. The logo uses boltV's style.
+   - Theming is exactly like the official app: the same light and dark themes, contrast and
+     layout.
+   - The accent comes from boltV's colour schemes, with the same names. boltK pink is the
+     default.
+   - One extra option, off by default, brings back Kleinanzeigen's own colours.
