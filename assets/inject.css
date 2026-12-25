@@ -46,3 +46,12 @@ html[data-boltk-page="catalog"] .ad-listitem, html[data-boltk-page="catalog"] .a
   content-visibility: auto; contain-intrinsic-size: auto 140px; }
 /* some newer pages give body the light theme's ink directly */
 html[data-theme="dark"] body { color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+
+/* Inline SVG icons with the site's greens written into them: the colour token each green stands
+   for, so they follow the colour scheme and dark mode (with Kleinanzeigen's green: the same). */
+svg [fill="#326916" i] { fill: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
+svg [stroke="#326916" i] { stroke: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
+svg [fill="#1D4B00" i] { fill: rgb(var(--kds-sema-color-on-primary-container-rgb)) !important; }
+svg [fill="#B5E941" i] { fill: rgb(var(--kds-sema-color-primary-rgb)) !important; }
+svg [fill="#E9F8C6" i] { fill: rgb(var(--kds-sema-color-primary-container-rgb)) !important; }
+svg [fill="#609F28" i] { fill: rgb(var(--kds-sema-color-interactive-container-rgb)) !important; }
