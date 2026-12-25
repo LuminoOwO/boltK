@@ -247,4 +247,8 @@
     <string name="t_favsearches">Saved searches</string>
     <string name="t_searchall">Search all of Germany</string>
     <string name="t_justin">Just in</string>
+    <string name="t_location">Location</string>
+    <string name="t_category">Category</string>
+    <string name="t_price">Price</string>
+    <string name="t_filters">Filters</string>
 </resources>

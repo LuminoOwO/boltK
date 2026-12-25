@@ -234,6 +234,7 @@
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var t = e.target;
       if (!t || !t.closest) return;
+      if (t.closest('.boltk-heart')) return; // a card's heart (app-look) is not the card
       // Listing photos: the app's full-screen viewer instead of the site's
       var ph = t.closest('#vip-ad-picture-list li, .imagegallery--item');
       if (ph && page === 'item' && app.photos) {
@@ -274,6 +275,7 @@
       if (!pushable(u)) return;
       var q = new URLSearchParams(new FormData(f));
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       app.open(u.origin + u.pathname + '?' + q.toString());
     }, true);
     // Swipe between tabs (a setting, off by default): the page only says whether this spot may swipe:
@@ -350,7 +352,7 @@
       var pre = null, sx = 0, sy = 0;
       window.addEventListener('touchstart', function (e) {
         var t = e.target, a = t.closest && (t.closest('a[href]') || t.closest('[data-href]'));
-        if (!a || e.touches.length > 1 || (t.closest('button, [role="button"]') && !t.closest('a[href]'))) return;
+        if (!a || e.touches.length > 1 || t.closest('.boltk-heart') || (t.closest('button, [role="button"]') && !t.closest('a[href]'))) return;
         var u;
         try { u = new URL(a.getAttribute('href') || a.getAttribute('data-href'), location.href); } catch (x) { return; }
         if (!ITEM.test(u.pathname) || !pushable(u)) return;

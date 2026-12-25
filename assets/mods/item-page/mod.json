@@ -1,0 +1,6 @@
+{
+  "name": "Listing page",
+  "description": "Listings like the app: the photo from the top with Back, save and share over it, a title bar once you scroll, the key facts in a card, and one bar for messaging the seller.",
+  "enabled": true,
+  "permanent": true
+}

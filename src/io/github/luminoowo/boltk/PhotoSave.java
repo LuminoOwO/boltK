@@ -48,9 +48,9 @@ final class PhotoSave {
     /** "11215451626-thomann-mikrofon" from an item page's URL, else null. */
     static String itemName(String page) {
         if (page == null) return null;
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("/items/(\\d+[a-z0-9-]*)").matcher(page);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("/s-anzeige/([a-z0-9-]+/\\d+)").matcher(page);
         if (!m.find()) return null;
-        String n = m.group(1);
+        String n = m.group(1).replace('/', '-');
         return n.length() > 80 ? n.substring(0, 80) : n;
     }
 

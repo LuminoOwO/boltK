@@ -353,6 +353,10 @@ public class MainActivity extends Activity {
                         + ",myads:" + jsString(getString(R.string.t_myads))
                         + ",favads:" + jsString(getString(R.string.t_favads))
                         + ",searchall:" + jsString(getString(R.string.t_searchall))
+                        + ",location:" + jsString(getString(R.string.t_location))
+                        + ",category:" + jsString(getString(R.string.t_category))
+                        + ",price:" + jsString(getString(R.string.t_price))
+                        + ",filters:" + jsString(getString(R.string.t_filters))
                         + ",justin:" + jsString(getString(R.string.t_justin))
                         + ",favsearches:" + jsString(getString(R.string.t_favsearches))
                         + ",settings:" + jsString(getString(R.string.t_settings))
@@ -705,8 +709,20 @@ public class MainActivity extends Activity {
     }
 
     /** Opens a page on top of the current tab; Back closes it and shows what was under it, unchanged. */
+    void hideKeyboard() {
+        android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (im != null) im.hideSoftInputFromWindow(getWindow().getDecorView().getWindowToken(), 0);
+    }
+
     void push(String url) {
-        PageShots.capture(this, visibleWeb()); // the page being left, as it is now (Fast inbox)
+        // a search typed on the page underneath: its keyboard goes with it
+        WebView left = visibleWeb();
+        if (left != null) {
+            left.clearFocus();
+        }
+        hideKeyboard();
+        ui.postDelayed(new Runnable() { @Override public void run() { hideKeyboard(); } }, 350);
+        PageShots.capture(this, left); // the page being left, as it is now (Fast inbox)
         search.hide();
         settings.close();
         viewer.close();
@@ -722,7 +738,7 @@ public class MainActivity extends Activity {
         live(l);
         trim();
         String path = Uri.parse(url).getPath();
-        if (path != null && path.startsWith("/catalog")) placeholder.grid(l.web);
+        if (path != null && path.startsWith("/s-") && !path.startsWith("/s-anzeige/")) placeholder.grid(l.web);
         else placeholder.cover(l.web); // an item card replaces it with its photo and texts (openCard)
         final WebView slid = l.web;
         // the page slides in from the side (Animations mod; else it is just there)
@@ -820,8 +836,9 @@ public class MainActivity extends Activity {
         String p = u.getPath() == null ? "/" : u.getPath();
         // Links to a tab's own start page switch to that tab
         if ((p.equals("/") || p.length() == 0) && u.getQuery() == null) { if (tab != 0) openTab(0); popTo(0, 1); return; }
-        if (p.equals("/inbox") && u.getQuery() == null) { if (tab != 3) openTab(3); popTo(3, 1); return; }
-        if (p.equals("/items/new") && u.getQuery() == null) { if (tab != 2) openTab(2); return; }
+        // the other tabs' own pages, too (TAB_PATHS)
+        for (int i = 1; i < TAB_PATHS.length; i++)
+            if (p.equals(TAB_PATHS[i]) && u.getQuery() == null) { if (tab != i) openTab(i); popTo(i, 1); return; }
         push(url);
     }
 
@@ -1010,8 +1027,8 @@ public class MainActivity extends Activity {
     void searchFor(String url) {
         Layer t = top(tab);
         String cur = t != null && t.web != null ? t.web.getUrl() : null;
-        boolean onResults = cur != null && "/catalog".equals(Uri.parse(cur).getPath()) && stacks[tab].size() > base(tab);
-        if (onResults && "/catalog".equals(Uri.parse(url).getPath())) t.web.loadUrl(url);
+        boolean onResults = cur != null && "catalog".equals(Skeleton.kind(cur)) && stacks[tab].size() > base(tab);
+        if (onResults && "catalog".equals(Skeleton.kind(url))) t.web.loadUrl(url);
         else openLink(url);
     }
 
@@ -1036,7 +1053,7 @@ public class MainActivity extends Activity {
             if (l != null) p = Uri.parse(l.url).getPath();
             if (p == null) p = "";
         }
-        boolean full = p.matches("/items/\\d+.*") || p.startsWith("/checkout") || p.startsWith("/transaction")
+        boolean full = p.startsWith("/s-anzeige/")
                 || (search != null && search.visible());
         int vis = full ? View.GONE : View.VISIBLE;
         if (navBar.getVisibility() != vis) {
@@ -1820,7 +1837,7 @@ public class MainActivity extends Activity {
         settings.close();
         viewer.close();
         String p = data.getPath() == null ? "" : data.getPath();
-        if ((p.startsWith("/inbox") || p.startsWith("/member/notifications")) && tab != 3) openTab(3);
+        if (p.startsWith("/m-nachrichten") && tab != 3) openTab(3);
         openLink(data.toString());
     }
 
@@ -2024,8 +2041,7 @@ public class MainActivity extends Activity {
     void clearNotificationsFor(String url) {
         Uri u = Uri.parse(url);
         String p = u.getPath() == null ? "" : u.getPath();
-        if (p.startsWith("/inbox")) Notifier.clear(this, "c_");
-        else if (p.startsWith("/member/notifications")) Notifier.clear(this, "n_");
+        if (p.startsWith("/m-nachrichten")) Notifier.clear(this, "c_");
     }
 
     @Override

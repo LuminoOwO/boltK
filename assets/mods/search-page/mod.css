@@ -1,26 +1,46 @@
-/* Selectors: docs/dom-map.md. */
-.boltk-sback { flex: none; width: 40px; height: 44px; margin: 0 4px 0 -4px; border: 0; background: none; padding: 0;
-  color: rgb(var(--greyscale-level-1)); display: flex; align-items: center; justify-content: center; }
-.boltk-sback svg { width: 24px; height: 24px; }
-html[data-boltk-page="search"] [data-testid="catalog-search-save-button"],
-html[data-boltk-page="catalog"] [data-testid="catalog-search-save-button"] { border-color: transparent !important; background: none !important; }
-/* the filter row scrolls sideways with the chips after "Filters" */
-html[data-boltk-page="search"] .u-flexbox:has(> .u-flexbox > [data-testid="trigger"]),
-html[data-boltk-page="catalog"] .u-flexbox:has(> .u-flexbox > [data-testid="trigger"]) {
-  overflow-x: auto; scrollbar-width: none; /* edge to edge, whatever the page's own padding */
-  margin: 0 calc(50% - 50vw) !important; padding: 0 calc(50vw - 50%); }
-.boltk-qchips { display: flex; gap: 8px; margin-left: 8px; flex: none; }
-.boltk-qchips button { flex: none; height: 36px; padding: 0 16px; border-radius: 18px; font: inherit; font-size: 14px;
-  color: rgb(var(--greyscale-level-1)); background: none; border: 1px solid rgb(var(--greyscale-level-3)); white-space: nowrap; }
-.boltk-qchips button.on { border-color: rgb(var(--primary-default)); background: rgba(var(--primary-default), 0.2); }
-html[data-boltk-page="search"] .u-ui-padding-vertical-medium:has(> [data-testid="search_results_ranking_link--pressable-button"]) {
-  padding-top: 0 !important; padding-bottom: 0 !important; }
-/* while a chip opens its section, the filter list itself isn't shown */
-html.boltk-qopen [data-testid="modal"] { visibility: hidden; }
-/* the filter row right under the search field, as in the app */
-html[data-boltk-page="search"] [class*="row"]:has(> * [data-testid="trigger"]),
-html[data-boltk-page="catalog"] [class*="row"]:has(> * [data-testid="trigger"]) { margin-top: 0 !important; }
-html[data-boltk-page="search"] [class*="body-content"] > .web_ui__Spacer__horizontal:first-of-type,
-html[data-boltk-page="catalog"] [class*="body-content"] > .web_ui__Spacer__horizontal:first-of-type { display: none !important; }
-[data-testid="search_results_ranking_link--pressable-button"] .web_ui__Text__text { font-size: 13px !important; }
-[data-testid="search_results_ranking_link--pressable-button"] .web_ui__Icon__icon { width: 18px !important; }
+/* Search results like the app (mod.js builds the bar and the chips) */
+html[data-boltk-page="catalog"] #headerbar, html[data-boltk-page="catalog"] .ctacontainer,
+html[data-boltk-page="catalog"] .browsenav, html[data-boltk-page="catalog"] .sectionheadline-hidden { display: none !important; }
+html[data-boltk-page="catalog"] #page { margin-top: 0 !important; padding-top: 112px !important; }
+html[data-boltk-page="catalog"] body, html[data-boltk-page="catalog"] { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
+#boltk-searchbar { position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 2147482000; display: flex; align-items: center; gap: 2px;
+  padding: 0 4px; box-sizing: border-box; background: rgb(var(--kds-sema-color-surface-rgb)); color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+#boltk-searchbar > button { width: 44px; height: 48px; flex: none; border: 0; background: none; color: rgb(var(--kds-sema-color-interactive-rgb)); display: flex; align-items: center; justify-content: center; padding: 0; }
+#boltk-searchbar svg { width: 24px; height: 24px; }
+#boltk-searchbar .pill { flex: 1; min-width: 0; height: 44px; margin: 0; display: flex; align-items: center; border-radius: 22px; background: rgb(var(--kds-sema-color-surface-subdued-rgb)); }
+#boltk-searchbar .pill .i { width: 20px; height: 20px; margin: 0 8px 0 14px; flex: none; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+#boltk-searchbar .pill .i svg { width: 20px; height: 20px; }
+#boltk-searchbar input { flex: 1; min-width: 0; height: 44px; border: 0 !important; outline: 0; background: transparent !important; padding: 0 !important;
+  font-size: 16px; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; -webkit-appearance: none; box-shadow: none !important; }
+#boltk-searchbar input::-webkit-search-cancel-button { display: none; }
+#boltk-searchbar .x { width: 40px; height: 44px; border: 0; background: none; color: rgb(var(--kds-sema-color-on-surface-rgb)); flex: none; padding: 0; display: flex; align-items: center; justify-content: center; }
+#boltk-searchbar .x svg { width: 20px; height: 20px; }
+#boltk-chips { position: fixed; top: 60px; left: 0; right: 0; height: 52px; z-index: 2147482000; display: flex; gap: 8px; align-items: center; overflow-x: auto;
+  padding: 0 12px; box-sizing: border-box; background: rgb(var(--kds-sema-color-surface-rgb)); scrollbar-width: none; }
+#boltk-chips::-webkit-scrollbar { display: none; }
+#boltk-chips button { flex: none; height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid rgb(var(--kds-sema-color-utility-rgb));
+  background: none; color: rgb(var(--kds-sema-color-on-surface-rgb)); font-size: 15px; }
+/* the count, as the app has it */
+html[data-boltk-page="catalog"] #srp-header { border: 0 !important; padding: 8px 12px 4px !important; margin: 0 !important; font-size: 15px !important; font-weight: 600 !important;
+  color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; background: none !important; }
+html[data-boltk-page="catalog"] #srp-header * { color: inherit !important; font: inherit !important; }
+/* the cards: photo, place and time, two lines of title, the price; no text preview, no lines between */
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) #srp-results > li.adlist--item { border: 0 !important; margin: 0 12px 12px !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--imagebox { border-radius: 8px; overflow: hidden; }
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--description { display: none !important; }
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--boldtitle { max-height: none !important; height: auto !important; font-weight: 400 !important; font-size: 15px !important; line-height: 1.3 !important;
+  display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--price { font-weight: 700 !important; font-size: 17px !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--info { font-size: 12px !important; color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)) !important; }
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--descarea { justify-content: flex-start !important; gap: 2px; padding-top: 0 !important; }
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--descarea > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--descarea > * { flex-shrink: 0 !important; }
+/* the site's own "no photo" picture does not load (403): a plain tile with a camera, like the app */
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) img[src*="/srp/nopic"] { visibility: hidden !important; }
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .imagebox:has(img[src*="/srp/nopic"]) {
+  background: rgb(var(--kds-sema-color-surface-subdued-rgb, 240 238 235)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'%3E%3Cpath d='M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'/%3E%3C/svg%3E") center / 36px no-repeat !important; }
+/* the photo count: a dark pill in the corner, like the app */
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .has-image-count { background: rgba(0,0,0,.65) !important; color: #fff !important;
+  border-radius: 6px !important; padding: 1px 6px !important; font-size: 12px !important; font-weight: 600 !important; line-height: 17px !important;
+  right: 6px !important; bottom: 6px !important; height: auto !important; min-width: 0 !important; box-shadow: none !important; border: 0 !important; }
+:is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .has-image-count::before { display: none !important; }

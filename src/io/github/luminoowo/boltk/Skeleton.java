@@ -118,15 +118,17 @@ final class Skeleton extends View {
         if (url == null) return null;
         String p = Uri.parse(url).getPath();
         if (p == null || p.equals("/") || p.isEmpty()) return "home";
-        if (p.startsWith("/items/new")) return "sell";
-        if (p.matches("/items/\\d+.*")) return "item";
-        if (p.equals("/catalog") || p.equals("/catalog/")) return "search";
-        if (p.startsWith("/catalog")) return "catalog";
-        if (p.matches("/inbox/\\d+.*")) return "chat";
-        if (p.startsWith("/inbox")) return "inbox";
-        if (p.startsWith("/member/notifications")) return "notifications";
-        if (p.matches("/member/\\d+.*")) return "member";
-        if (p.startsWith("/settings")) return "settings";
+        if (p.startsWith("/s-anzeige/")) return "item";
+        if (p.startsWith("/s-suchen.html")) return "search";
+        if (p.startsWith("/s-bestandsliste") || p.startsWith("/s-vac-inc-get") || p.startsWith("/pro/")) return "member";
+        if (p.startsWith("/s-")) return "catalog";
+        if (p.startsWith("/m-nachrichten")) return "inbox";
+        if (p.startsWith("/m-merkliste")) return "favourites";
+        if (p.startsWith("/m-meine-suchen")) return "searches";
+        if (p.startsWith("/m-meine-anzeigen")) return "mine";
+        if (p.startsWith("/m-einstellungen")) return "settings";
+        if (p.startsWith("/p-anzeige-aufgeben")) return "sell";
+        if (p.startsWith("/gdpr")) return "consent";
         // any other page: its address without the numbers, at most three levels deep
         String[] seg = p.replaceAll("\\d+", "#").split("/");
         StringBuilder b = new StringBuilder("p:");

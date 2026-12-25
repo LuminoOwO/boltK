@@ -1,6 +1,6 @@
 {
   "name": "Search page",
-  "description": "Search results like the app: a Back arrow beside the search field and quick filter chips (size, brand, condition, colour, price).",
+  "description": "Results like the app: Back and the search field at the top, filter chips under it, the cards without their text preview.",
   "enabled": true,
   "permanent": true
 }

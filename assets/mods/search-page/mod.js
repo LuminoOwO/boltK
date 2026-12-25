@@ -1,91 +1,36 @@
-// Search results like the app: Back beside the search field, and quick filter chips that open the
-// site's own filter list at that section (Size, Brand, ...). The chip names come from the filter list
-// the last time it was open, so they follow the site's language.
-var d = document, app = window.boltkApp, KEY = 'boltk-filter-rows';
-var BACK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M20 11.25H6.56l5.97-5.97-1.06-1.06L3.69 12l7.78 7.78 1.06-1.06-5.97-5.97H20z"/></svg>';
-var search = boltk.page === 'search' || boltk.page === 'catalog';
-
-function rows() { var m = d.querySelector('[data-testid="modal"]'); return m ? [].slice.call(m.querySelectorAll('.web_ui__Cell__navigating')) : []; }
-function titleOf(r) { var t = r.querySelector('.web_ui__Cell__title'); return t ? t.textContent.trim() : ''; }
-function names() {
-  try { var a = JSON.parse(localStorage.getItem(KEY)); if (a && a.length) return a; } catch (e) { }
-  return ['Size', 'Brand', 'Condition', 'Colour', 'Price'];
-}
-// remember the section names (all but "Sort by", "Category" and the last, rarer ones)
-function learn() {
-  var t = rows().map(titleOf).filter(Boolean);
-  if (t.length >= 7) {
-    var keep = t.slice(2, 7);
-    if (JSON.stringify(keep) !== JSON.stringify(names())) { try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch (e) { } chips(true); }
-  }
-}
-
-function open(name) {
-  var trig = d.querySelector('[data-testid="trigger"]');
-  if (!trig) return;
-  d.documentElement.classList.add('boltk-qopen');
-  trig.click();
-  var n = 0, t = setInterval(function () {
-    var r = rows().filter(function (x) { return titleOf(x) === name; })[0];
-    if (r || ++n > 30) {
-      clearInterval(t);
-      if (r) r.click();
-      setTimeout(function () { d.documentElement.classList.remove('boltk-qopen'); }, 60);
-    }
-  }, 50);
-}
-
-function chips(force) {
-  var trig = d.querySelector('[data-testid="trigger"]');
-  var holder = trig && trig.parentElement, box = holder && holder.parentElement.querySelector('.boltk-qchips');
-  if (!trig || !boltk.ready(holder.parentElement)) return;
-  if (box && !force) return;
-  if (box) box.remove();
-  box = d.createElement('div'); box.className = 'boltk-qchips';
-  names().forEach(function (n) {
-    var b = d.createElement('button'); b.type = 'button'; b.textContent = n;
-    b.onclick = function () { open(n); };
-    box.appendChild(b);
+// Search results like the app: Back, the search as a pill (with ✕ to clear) and the filter button at
+// the top; under it chips that open the site's filters; the site's own header and button go.
+var d = document, h = d.documentElement, app = window.boltkApp, tx = boltk.texts || {};
+var BACK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M20 12H4.5M11 5l-7 7 7 7"/></svg>';
+var SEARCH = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>';
+var CLEAR = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+var TUNE = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>';
+function filters() { var b = d.querySelector('.filterbutton'); if (b) b.click(); }
+if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) {
+  if (d.activeElement && d.activeElement.blur) d.activeElement.blur(); // the keyboard from the search before
+  var site = d.getElementById('headerbar-search-query'), form = d.getElementById('headerbar-search');
+  var bar = d.createElement('div'); bar.id = 'boltk-searchbar';
+  bar.innerHTML = '<button type="button" class="back">' + BACK + '</button><form class="pill"><span class="i">' + SEARCH + '</span>'
+    + '<input type="search" enterkeyhint="search" autocomplete="off"><button type="button" class="x">' + CLEAR + '</button></form>'
+    + '<button type="button" class="tune">' + TUNE + '</button>';
+  var inp = bar.querySelector('input');
+  inp.value = site ? site.value : '';
+  inp.placeholder = (site && site.getAttribute('placeholder')) || '';
+  bar.querySelector('.back').setAttribute('aria-label', tx.back || 'Back');
+  bar.querySelector('.back').onclick = function () { if (app && app.back) app.back(); else history.back(); };
+  bar.querySelector('.x').onclick = function () { inp.value = ''; inp.focus(); };
+  bar.querySelector('.tune').setAttribute('aria-label', tx.filters || 'Filters');
+  bar.querySelector('.tune').onclick = filters;
+  // a new search keeps the filters: the site's own form sends it
+  bar.querySelector('form').onsubmit = function (e) {
+    e.preventDefault();
+    inp.blur();
+    if (site && form) { site.value = inp.value; form.submit(); }
+  };
+  var chips = d.createElement('div'); chips.id = 'boltk-chips';
+  [tx.location || 'Location', tx.category || 'Category', tx.price || 'Price', tx.filters || 'Filters'].forEach(function (t) {
+    var c = d.createElement('button'); c.type = 'button'; c.textContent = t; c.onclick = filters; chips.appendChild(c);
   });
-  holder.parentElement.insertBefore(box, holder.nextSibling);
+  d.body.appendChild(bar);
+  d.body.appendChild(chips);
 }
-
-function back() {
-  var save = d.querySelector('.js-header-search [data-testid="catalog-search-save-button"]');
-  var row = save && save.closest('.u-flexbox');
-  var mine = d.querySelector('.boltk-sback');
-  if (!search || !row) { if (mine) mine.remove(); return; }
-  if (mine && mine.parentElement === row || !boltk.ready(row)) return;
-  if (mine) mine.remove();
-  mine = d.createElement('button'); mine.type = 'button'; mine.className = 'boltk-sback'; mine.innerHTML = BACK;
-  mine.setAttribute('aria-label', (boltk.texts && boltk.texts.back) || 'Back');
-  mine.onclick = function () { if (app && app.back) app.back(); else history.back(); };
-  row.insertBefore(mine, row.firstChild);
-}
-
-function run() {
-  search = boltk.page === 'search' || boltk.page === 'catalog';
-  back();
-  if (!search) return;
-  chips(false);
-  mark();
-  learn();
-}
-// a chip whose filter is set (in the address) is shown as on, as in the app
-var PARAM = { Size: /size_ids/, Brand: /brand_ids/, Condition: /status_ids/, Colour: /color_ids/, Price: /price_(from|to)=/ };
-function mark() {
-  var q = decodeURIComponent(location.search), bs = d.querySelectorAll('.boltk-qchips button');
-  for (var i = 0; i < bs.length; i++) {
-    var re = PARAM[bs[i].textContent], on = !!(re && re.test(q));
-    if (bs[i].classList.contains('on') !== on) bs[i].classList.toggle('on', on);
-  }
-}
-window.__boltkSearchPage = run;
-run();
-boltk.once('search-page', function () {
-  var timer = 0;
-  new MutationObserver(function () {
-    if (timer) return;
-    timer = setTimeout(function () { timer = 0; window.__boltkSearchPage(); }, 150);
-  }).observe(d.body || d.documentElement, { childList: true, subtree: true });
-});

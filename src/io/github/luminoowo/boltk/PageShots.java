@@ -53,7 +53,7 @@ final class PageShots {
     static boolean wanted(String url) {
         if (url == null) return false;
         String p = Uri.parse(url).getPath();
-        return p != null && p.matches("/inbox(/\\d+)?/?|/member/notifications/?");
+        return p != null && p.startsWith("/m-nachrichten");
     }
 
     static File dir(Context c) { return new File(c.getCacheDir(), "page-shots"); }
@@ -95,7 +95,7 @@ final class PageShots {
         if (!wanted(url)) return;
         // a list scrolled down would not match the page when it opens again (at the top)
         String p = Uri.parse(url).getPath();
-        if (!p.matches("/inbox/\\d+/?") && w.getScrollY() > 8) return;
+        if (w.getScrollY() > 8) return;
         final JSONObject o = settings(a);
         if (o == null || !o.optBoolean("pictures", true)) return;
         final File f = file(a, url);

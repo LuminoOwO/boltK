@@ -12,4 +12,8 @@
     <string name="t_favsearches">Suchen</string>
     <string name="t_searchall">Suche in ganz Deutschland</string>
     <string name="t_justin">Gerade neu reingekommen</string>
+    <string name="t_location">Ort</string>
+    <string name="t_category">Kategorie</string>
+    <string name="t_price">Preis</string>
+    <string name="t_filters">Filter</string>
 </resources>

@@ -112,3 +112,59 @@ boltk.once('app-look', function () {
       .observe(d.body || h, { childList: true, subtree: true });
   }
 });
+// Hearts on the cards (results, Home's listings, similar listings), as in the app: saving uses the
+// site's own watchlist (the heart on a listing does the same); which ads are saved comes from
+// Favourites, read again at most once a minute.
+var HEART = '<svg viewBox="0 0 24 24"><path d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
+var savedIds = null;
+function savedLoad(done) {
+  try {
+    var c = JSON.parse(sessionStorage.getItem('boltk-saved') || 'null');
+    if (c && Date.now() - c.t < 60000) { savedIds = c.ids; return done(); }
+  } catch (e) { }
+  fetch('/m-merkliste.html', { credentials: 'include' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    var ids = {}, re = /&quot;id&quot;:\[0,(\d{7,})\]/g, m;
+    while ((m = re.exec(t))) ids[m[1]] = 1;
+    savedIds = ids; savedStore(); done();
+  }).catch(function () { savedIds = savedIds || {}; done(); });
+}
+function savedStore() { try { sessionStorage.setItem('boltk-saved', JSON.stringify({ t: Date.now(), ids: savedIds })); } catch (e) { } }
+function csrf() { var m = d.querySelector('meta[name="_csrf"]'); return m ? m.content : null; }
+function toggleSaved(id, btn) {
+  var on = !savedIds[id], tok = csrf();
+  if (!tok) return;
+  if (on) savedIds[id] = 1; else delete savedIds[id];
+  btn.classList.toggle('on', on); savedStore();
+  fetch(on ? '/merkliste-anzeige-hinzufuegen' : '/merkliste-anzeige-loeschen', {
+    method: 'POST', credentials: 'include', body: 'adId=' + encodeURIComponent(id),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': tok }
+  }).then(function (r) { if (!r.ok) throw 0; }).catch(function () {
+    if (on) delete savedIds[id]; else savedIds[id] = 1;
+    btn.classList.toggle('on', !on); savedStore();
+  });
+}
+function hearts() {
+  if (!csrf()) return; // signed out (or a page without the site's forms): no hearts
+  var cards = d.querySelectorAll('#srp-results li[data-adid] .adlist--item--imagebox, #boltk-feed a[data-adid] .ph');
+  if (!cards.length) return;
+  if (!savedIds) return savedLoad(hearts);
+  [].forEach.call(cards, function (box) {
+    var card = box.closest('[data-adid]'), id = card && card.getAttribute('data-adid');
+    var b = box.querySelector('.boltk-heart');
+    if (!id) return;
+    if (!b) {
+      b = d.createElement('button'); b.type = 'button'; b.className = 'boltk-heart'; b.innerHTML = HEART;
+      b.setAttribute('aria-label', tx.save || 'Save');
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); toggleSaved(id, b); }, true);
+      box.appendChild(b);
+    }
+    b.classList.toggle('on', !!savedIds[id]);
+  });
+}
+if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', hearts); else hearts();
+if (window.MutationObserver) {
+  var heartQ = 0;
+  new MutationObserver(function () { if (!heartQ) heartQ = setTimeout(function () { heartQ = 0; hearts(); }, 250); })
+    .observe(d.documentElement, { childList: true, subtree: true });
+}
+addEventListener('pageshow', function () { savedIds = null; hearts(); });
