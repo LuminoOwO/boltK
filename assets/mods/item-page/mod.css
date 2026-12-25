@@ -47,3 +47,9 @@ html[data-boltk-page="item"] .ctacontainer { position: fixed !important; left: 0
 html[data-boltk-page="item"] .ctacontainer--cta { flex: 1 !important; height: 48px !important; border-radius: 24px !important; font-size: 16px !important; font-weight: 600 !important; margin: 0 !important; width: auto !important; }
 html[data-boltk-page="item"] .ctacontainer--cta:only-child, html[data-boltk-page="item"] .ctacontainer:not(:has(#vip-buy-now)) #vip-contact-mail {
   background: rgb(var(--kds-sema-color-primary-rgb)) !important; color: rgb(var(--kds-sema-color-on-primary-rgb)) !important; border-color: transparent !important; }
+/* the photo as tall as the app's (almost square) */
+html[data-boltk-page="item"] #vip-ad-picture-box, html[data-boltk-page="item"] #vip-ad-picture-list, html[data-boltk-page="item"] #vip-ad-picture-list > li { height: 92vw !important; max-height: 70vh; }
+html[data-boltk-page="item"] #vip-ad-picture-list > li img { width: 100% !important; height: 100% !important; object-fit: cover !important; max-height: none !important; }
+/* if the site's gallery script has not started (seen once, right after an install): a plain swipeable strip */
+html[data-boltk-page="item"] .imagegallery:not(.ui-swipeslide) #vip-ad-picture-list { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 100% !important; }
+html[data-boltk-page="item"] .imagegallery:not(.ui-swipeslide) #vip-ad-picture-list > li { flex: 0 0 100% !important; width: 100% !important; scroll-snap-align: start; }
