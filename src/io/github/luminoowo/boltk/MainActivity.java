@@ -969,6 +969,26 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Each WebView's page, for the request thread (WebView.getUrl() is main-thread only). */
+    final java.util.Map<WebView, String> pageUrls =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<WebView, String>());
+
+    static final java.util.regex.Pattern CONVERSATION =
+            java.util.regex.Pattern.compile("/messagebox/api/users/[^/]+/conversations/[^/?]+");
+
+    /**
+     * The Messages list loads its first conversation on its own (the site's two-pane layout), and
+     * loading one marks it read. In boltK the list is a list only: that request is refused, so a
+     * message stays unread until its chat is opened, as in the app.
+     */
+    boolean opensChatUnasked(WebView v, WebResourceRequest req) {
+        Uri u = req.getUrl();
+        if (!"GET".equals(req.getMethod()) || !"gateway.kleinanzeigen.de".equals(u.getHost()) || u.getPath() == null
+                || !CONVERSATION.matcher(u.getPath()).matches()) return false;
+        String page = pageUrls.get(v);
+        return page != null && "inbox".equals(Skeleton.kind(page));
+    }
+
     void reloadOthers(final WebView w) {
         forEachWeb(new ValueCallback<WebView>() {
             @Override public void onReceiveValue(WebView o) { if (o != w && isSite(Uri.parse(String.valueOf(o.getUrl())))) o.reload(); }
@@ -1472,6 +1492,13 @@ public class MainActivity extends Activity {
                     return new WebResourceResponse("font/ttf", null, 200, "OK", h, getAssets().open("fonts/figtree.ttf"));
                 } catch (java.io.IOException e) { return null; }
             }
+            if (opensChatUnasked(v, req)) {
+                java.util.Map<String, String> h = new java.util.HashMap<String, String>();
+                h.put("Access-Control-Allow-Origin", "https://www.kleinanzeigen." + market);
+                h.put("Access-Control-Allow-Credentials", "true");
+                return new WebResourceResponse("application/json", "utf-8", 404, "Not Found", h,
+                        new ByteArrayInputStream("{}".getBytes()));
+            }
             if (isBlocked(req.getUrl())) {
                 return new WebResourceResponse("text/plain", "utf-8", 204, "No Content",
                         null, new ByteArrayInputStream(new byte[0]));
@@ -1482,6 +1509,7 @@ public class MainActivity extends Activity {
 
         @Override
         public void onPageStarted(WebView v, String url, Bitmap favicon) {
+            pageUrls.put(v, url);
             // the page on screen goes to a new document of its own (not a tap: those are covered already)
             if (built(v) && v == visibleWeb() && v.getAlpha() >= 1f && isSite(Uri.parse(url))) placeholder.freeze(v);
             builtWebs.remove(v); // a new document: not built yet
@@ -1532,6 +1560,7 @@ public class MainActivity extends Activity {
 
         @Override
         public void doUpdateVisitedHistory(WebView v, String url, boolean reload) {
+            pageUrls.put(v, url);
             Layer l = layerOf(v);
             if (l != null && url.startsWith("http")) l.url = url;
             if (v == visibleWeb()) updateChrome();
