@@ -351,6 +351,8 @@ public class MainActivity extends Activity {
                 .replace("__TEXTS__", "{inbox:" + jsString(getString(R.string.tab_inbox))
                         + ",favourites:" + jsString(getString(R.string.tab_browse))
                         + ",myads:" + jsString(getString(R.string.t_myads))
+                        + ",favads:" + jsString(getString(R.string.t_favads))
+                        + ",favsearches:" + jsString(getString(R.string.t_favsearches))
                         + ",settings:" + jsString(getString(R.string.t_settings))
                         + ",messages:" + jsString(getString(R.string.ch_messages))
                         + ",notifications:" + jsString(getString(R.string.ch_notifications))

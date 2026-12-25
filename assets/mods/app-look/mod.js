@@ -7,7 +7,9 @@ var GEAR = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.
 // pages with their own top (Home's search, the results' search, the listing's photo, the forms)
 var OWN = { home: 1, catalog: 1, item: 1, sell: 1, consent: 1 };
 // a tab's own page: its name, no Back
-var ROOT = { favourites: tx.favourites || 'Favourites', inbox: tx.inbox || 'Messages', mine: tx.myads || 'My ads' };
+var ROOT = { favourites: tx.favourites || 'Favourites', searches: tx.favourites || 'Favourites', inbox: tx.inbox || 'Messages', mine: tx.myads || 'My ads' };
+// Favourites has two tabs, as in the app: saved ads and saved searches (each replaces the other)
+var FAV = [['favourites', '/m-merkliste.html', tx.favads || 'Saved ads'], ['searches', '/m-meine-suchen.html', tx.favsearches || 'Saved searches']];
 
 function title() {
   if (ROOT[boltk.page]) return ROOT[boltk.page];
@@ -30,6 +32,18 @@ function run() {
   }
   var t2 = title(), el = bar.querySelector('.t');
   if (el.textContent !== t2) el.textContent = t2;
+  var sub = d.getElementById('boltk-subtabs'), fav = boltk.page === 'favourites' || boltk.page === 'searches';
+  h.classList.toggle('boltk-subtabbed', fav);
+  if (fav && !sub) {
+    sub = d.createElement('div'); sub.id = 'boltk-subtabs';
+    FAV.forEach(function (f) {
+      var a = d.createElement('a'); a.href = f[1]; a.textContent = f[2]; a.setAttribute('data-page', f[0]);
+      a.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (boltk.page !== f[0]) location.replace(f[1]); };
+      sub.appendChild(a);
+    });
+    d.body.appendChild(sub);
+  } else if (!fav && sub) sub.remove();
+  if (sub) [].forEach.call(sub.children, function (a) { a.classList.toggle('on', a.getAttribute('data-page') === boltk.page); });
   var gear = bar.querySelector('.gear');
   if (boltk.page === 'mine' && !gear && app && app.settings) {
     gear = d.createElement('button'); gear.type = 'button'; gear.className = 'gear'; gear.innerHTML = GEAR;

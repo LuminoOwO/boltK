@@ -7,13 +7,13 @@ html.boltk-consent #consentBanner,
 html.boltk-consent #gdpr-banner,
 html.boltk-consent #gdpr-banner::backdrop { display: none !important; }
 html.boltk-consent[data-boltk-page="consent"] body { visibility: hidden !important; }
-html.boltk-consent[data-boltk-page="consent"] { background: var(--kds-sema-color-surface) !important; }
+html.boltk-consent[data-boltk-page="consent"] { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
 
 /* ---- Native feel ---- */
 * { -webkit-tap-highlight-color: transparent; }
 html, body { overscroll-behavior-y: none; }
 nav, header, button, [role="button"], [role="tab"] { -webkit-user-select: none; user-select: none; }
-html { background: var(--kds-sema-color-background-subdued, rgb(244, 242, 239)); }
+html { background: rgb(var(--kds-sema-color-background-subdued-rgb, 244, 242, 239)); }
 
 /* ---- Dark theme: what the tokens don't reach ---- */
 html[data-theme="dark"] { color-scheme: dark; }
@@ -23,16 +23,16 @@ html[data-theme="dark"] .headerbar--logo { filter: brightness(0) invert(.92); }
 html[data-theme="dark"] img { background-color: transparent; }
 /* form fields the browser draws */
 html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea {
-  background-color: var(--kds-sema-color-surface); color: var(--kds-sema-color-on-surface);
-  border-color: var(--kds-sema-color-utility-subdued); }
+  background-color: rgb(var(--kds-sema-color-surface-rgb)); color: rgb(var(--kds-sema-color-on-surface-rgb));
+  border-color: rgb(var(--kds-sema-color-utility-subdued-rgb)); }
 
 /* Pull to refresh */
 #boltk-pull { position: fixed; top: 4px; left: 50%; z-index: 2147483000; width: 40px; height: 40px; margin-top: -44px;
   border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none;
-  background: var(--kds-sema-color-surface, #fff); color: var(--kds-sema-color-on-surface-nonessential, #77756f);
+  background: rgb(var(--kds-sema-color-surface-rgb, 255, 255, 255)); color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb, 119, 117, 111));
   box-shadow: 0 1px 6px rgba(0,0,0,.3); transform: translate(-50%, 0); }
 #boltk-pull svg { width: 24px; height: 24px; }
-#boltk-pull.ready, #boltk-pull.spin { color: var(--kds-sema-color-interactive, #326916); }
+#boltk-pull.ready, #boltk-pull.spin { color: rgb(var(--kds-sema-color-interactive-rgb, 50, 105, 22)); }
 #boltk-pull.spin svg { animation: boltk-pull-spin .8s linear infinite; }
 @keyframes boltk-pull-spin { to { transform: rotate(360deg); } }
 

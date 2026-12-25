@@ -8,4 +8,6 @@
     <string name="tab_profile">Meins</string>
     <string name="t_myads">Meine Anzeigen</string>
     <string name="t_settings">boltK-Einstellungen</string>
+    <string name="t_favads">Merkliste</string>
+    <string name="t_favsearches">Suchen</string>
 </resources>

@@ -34,6 +34,7 @@
   else if (/^\/s-/.test(path)) page = 'catalog';
   else if (/^\/m-nachrichten/.test(path)) page = 'inbox';
   else if (/^\/m-merkliste/.test(path)) page = 'favourites';
+  else if (/^\/m-meine-suchen/.test(path)) page = 'searches';
   else if (/^\/m-meine-anzeigen/.test(path)) page = 'mine';
   else if (/^\/m-einstellungen/.test(path)) page = 'settings';
   else if (/^\/p-anzeige-aufgeben/.test(path)) page = 'sell';

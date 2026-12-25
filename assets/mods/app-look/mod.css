@@ -13,18 +13,40 @@ html.boltk-titled #headerbar { display: none !important; }
   width: auto !important; min-width: 0 !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
 [class*="grid-cols-[1fr_970px_1fr]"] { display: block !important; }
 html, body { min-width: 0 !important; overflow-x: hidden; }
-html.boltk-titled body { background: var(--kds-sema-color-surface) !important; }
+html.boltk-titled body { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
 
 /* ---- The title bar ---- */
 #boltk-pagebar { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 2147482000; display: flex; align-items: center;
-  padding: 0 4px; box-sizing: border-box; background: var(--kds-sema-color-surface); color: var(--kds-sema-color-on-surface);
+  padding: 0 4px; box-sizing: border-box; background: rgb(var(--kds-sema-color-surface-rgb)); color: rgb(var(--kds-sema-color-on-surface-rgb));
   font: 600 20px/1.2 system-ui, -apple-system, Roboto, sans-serif; }
 #boltk-pagebar button { width: 48px; height: 48px; border: 0; background: none; color: inherit; display: flex; align-items: center; justify-content: center; padding: 0; flex: none; }
 #boltk-pagebar svg { width: 24px; height: 24px; }
 #boltk-pagebar .t { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 8px 0 4px; }
-#boltk-pagebar .gear { color: var(--kds-sema-color-interactive); }
+#boltk-pagebar .gear { color: rgb(var(--kds-sema-color-interactive-rgb)); }
 html.boltk-root #boltk-pagebar .back { display: none; }
 html.boltk-root #boltk-pagebar .t { padding-left: 12px; }
 html.boltk-titled body { padding-top: 56px !important; }
 /* the page's own big heading repeats the bar's title */
 html.boltk-root main h1:first-of-type, html.boltk-root #main h1:first-of-type { display: none !important; }
+
+/* ---- My ads: the profile above, its sales overview card below it across the width (as in the app) ---- */
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile { flex-wrap: wrap !important; row-gap: 16px; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > :first-child { flex: 1 1 0 !important; width: auto !important; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col { order: 3; flex: 1 1 100% !important; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a { width: auto !important; padding-left: 0 !important; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a > div { width: 100% !important; box-sizing: border-box; }
+html[data-boltk-page="mine"] #my-atf { display: none !important; }
+[class*="w-[350px]"], [class*="w-[400px]"] { max-width: 100% !important; }
+/* its list's own heading repeats the bar's title */
+html[data-boltk-page="mine"] #tab-panel-ADS :is(h1, h2):first-of-type { display: none !important; }
+/* the app's pages are one surface: no grey bands between the blocks */
+html.boltk-titled .bg-backgroundSubdued, html.boltk-titled #main, html.boltk-titled main { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
+
+/* Favourites: Saved ads | Saved searches under the bar, the chosen one underlined in the accent */
+#boltk-subtabs { position: fixed; top: 56px; left: 0; right: 0; height: 48px; z-index: 2147482000; display: flex;
+  background: rgb(var(--kds-sema-color-surface-rgb)); border-bottom: 1px solid rgb(var(--kds-sema-color-utility-nonessential-rgb)); }
+#boltk-subtabs a { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none !important;
+  font: 500 15px system-ui, Roboto, sans-serif; color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); border-bottom: 3px solid transparent; }
+#boltk-subtabs a.on { color: rgb(var(--kds-sema-color-on-surface-rgb)); font-weight: 600; border-bottom-color: rgb(var(--kds-sema-color-primary-rgb)); }
+html.boltk-subtabbed body { padding-top: 104px !important; }
+html.boltk-titled { background: rgb(rgb(var(--kds-sema-color-surface-rgb))) !important; }
