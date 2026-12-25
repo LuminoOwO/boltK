@@ -1,0 +1,12 @@
+/* Privacy mod: the room the site keeps for ads ("liberty" ad slots: in the result list, at the top
+   and bottom of pages, beside listings). Their scripts are blocked (assets/blocklist.txt). */
+html.boltk-slots .j-liberty-wrapper,
+html.boltk-slots [data-liberty-position-name],
+html.boltk-slots .bannerplacement-fullwidth,
+html.boltk-slots .site-base--left-banner,
+html.boltk-slots .site-base--right-banner,
+html.boltk-slots [id^="div-gpt-ad"],
+html.boltk-slots [id^="google_ads"],
+html.boltk-slots iframe[src*="doubleclick"],
+html.boltk-slots iframe[src*="googlesyndication"],
+html.boltk-slots iframe[src*="syndicatedsearch"] { display: none !important; }

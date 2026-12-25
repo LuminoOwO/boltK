@@ -1,0 +1,91 @@
+# Requests the app answers with an empty 204. A line is a host (with its subdomains), or a host
+# and a path start ("www.google.com/pagead/") for hosts that also serve something needed.
+# Never block: the bot protection (the random-path script on www.kleinanzeigen.de), www/api/
+# gateway/static/img.kleinanzeigen.de as a whole, login.kleinanzeigen.de and auth0, recaptcha
+# (www.google.com/recaptcha, gstatic), paypal, adyen, klarna, the maps.
+# Checked 2026-12-25 with a Playwright mobile session after "reject all": Home, results and a listing
+# keep working with all of these blocked. Debug builds log every blocked host once: adb logcat -s boltK
+
+# The site's own ad framework ("liberty"), its ad metrics and its ad-blocker check
+www.kleinanzeigen.de/liberty/
+gateway.kleinanzeigen.de/liberty/
+static.kleinanzeigen.de/m/js/belen/advertising/
+# Server-side Google Tag Manager (tracking sent through the site's own subdomain)
+server.sgtm-legacy.kleinanzeigen.de
+# A/B tests and visitor tracking, app-install banner, audience data
+kameleoon.io
+kameleoon.eu
+adjust.com
+adj.st
+zeotap.com
+# Google: ads, remarketing and conversion tracking (www.google.com itself serves recaptcha)
+www.google.com/rmkt/
+www.google.com/pagead/
+www.google.com/ccm/
+www.google.de/pagead/
+www.google.de/rmkt/
+syndicatedsearch.goog
+adtrafficquality.google
+cdn.ampproject.org
+unpkg.com/web-vitals
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+googletagservices.com
+googletagmanager.com
+google-analytics.com
+adservice.google.com
+adservice.google.de
+
+# Ad and tracking networks in general
+connect.facebook.net
+amazon-adsystem.com
+criteo.com
+criteo.net
+adnxs.com
+pubmatic.com
+rubiconproject.com
+openx.net
+casalemedia.com
+indexww.com
+adsrvr.org
+smartadserver.com
+teads.tv
+yieldlab.net
+yieldlab.de
+3lift.com
+sharethrough.com
+bidswitch.net
+taboola.com
+outbrain.com
+moatads.com
+scorecardresearch.com
+quantserve.com
+demdex.net
+omtrdc.net
+everesttech.net
+ioam.de
+xiti.com
+bat.bing.com
+clarity.ms
+hotjar.com
+hotjar.io
+analytics.tiktok.com
+tr.snapchat.com
+ct.pinterest.com
+braze.com
+braze.eu
+appboy.com
+mparticle.com
+rokt.com
+geoedge.be
+appharbr.com
+confiant-integrations.net
+adform.net
+adition.com
+emetriq.de
+theadex.com
+id5-sync.com
+liadm.com
+permutive.com
+permutive.app

@@ -1,0 +1,26 @@
+/* Selectors: docs/dom-map.md. */
+.boltk-sback { flex: none; width: 40px; height: 44px; margin: 0 4px 0 -4px; border: 0; background: none; padding: 0;
+  color: rgb(var(--greyscale-level-1)); display: flex; align-items: center; justify-content: center; }
+.boltk-sback svg { width: 24px; height: 24px; }
+html[data-boltk-page="search"] [data-testid="catalog-search-save-button"],
+html[data-boltk-page="catalog"] [data-testid="catalog-search-save-button"] { border-color: transparent !important; background: none !important; }
+/* the filter row scrolls sideways with the chips after "Filters" */
+html[data-boltk-page="search"] .u-flexbox:has(> .u-flexbox > [data-testid="trigger"]),
+html[data-boltk-page="catalog"] .u-flexbox:has(> .u-flexbox > [data-testid="trigger"]) {
+  overflow-x: auto; scrollbar-width: none; /* edge to edge, whatever the page's own padding */
+  margin: 0 calc(50% - 50vw) !important; padding: 0 calc(50vw - 50%); }
+.boltk-qchips { display: flex; gap: 8px; margin-left: 8px; flex: none; }
+.boltk-qchips button { flex: none; height: 36px; padding: 0 16px; border-radius: 18px; font: inherit; font-size: 14px;
+  color: rgb(var(--greyscale-level-1)); background: none; border: 1px solid rgb(var(--greyscale-level-3)); white-space: nowrap; }
+.boltk-qchips button.on { border-color: rgb(var(--primary-default)); background: rgba(var(--primary-default), 0.2); }
+html[data-boltk-page="search"] .u-ui-padding-vertical-medium:has(> [data-testid="search_results_ranking_link--pressable-button"]) {
+  padding-top: 0 !important; padding-bottom: 0 !important; }
+/* while a chip opens its section, the filter list itself isn't shown */
+html.boltk-qopen [data-testid="modal"] { visibility: hidden; }
+/* the filter row right under the search field, as in the app */
+html[data-boltk-page="search"] [class*="row"]:has(> * [data-testid="trigger"]),
+html[data-boltk-page="catalog"] [class*="row"]:has(> * [data-testid="trigger"]) { margin-top: 0 !important; }
+html[data-boltk-page="search"] [class*="body-content"] > .web_ui__Spacer__horizontal:first-of-type,
+html[data-boltk-page="catalog"] [class*="body-content"] > .web_ui__Spacer__horizontal:first-of-type { display: none !important; }
+[data-testid="search_results_ranking_link--pressable-button"] .web_ui__Text__text { font-size: 13px !important; }
+[data-testid="search_results_ranking_link--pressable-button"] .web_ui__Icon__icon { width: 18px !important; }

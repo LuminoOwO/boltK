@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- boltK pink: the site's interactive green with the same luminance (scripts/theme.py) -->
+    <color name="accent">#A72377</color>
+    <!-- The site's own green (Settings: Colours: Kleinanzeigen's green) -->
+    <color name="accent_site">#326916</color>
+    <color name="badge">#B30C0C</color>
+    <!-- The site's colour tokens: surface, on-surface, on-surface-nonessential, surface-subdued -->
+    <color name="bar_bg">#FFFFFF</color>
+    <color name="page_bg">#FFFFFF</color>
+    <color name="nav_inactive">#77756F</color>
+    <color name="text">#0C0C0B</color>
+    <color name="field">#F4F2EF</color>
+    <color name="gap">#F4F2EF</color>
+    <color name="skeleton">#EDEBE7</color>
+    <color name="divider">#DDDBD5</color>
+    <color name="icon_bg">#160F1C</color>
+    <bool name="light_bars">true</bool>
+    <color name="switch_off">#BEBCB7</color>
+    <color name="radio_off">#95958E</color>
+</resources>

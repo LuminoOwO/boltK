@@ -1,0 +1,63 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # versionCode counts the commits
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Cache build tools
+        uses: actions/cache@v4
+        with:
+          path: tools
+          key: tools-${{ hashFiles('setup_tools.sh') }}
+      - name: Fetch tools
+        run: ./setup_tools.sh
+      - name: Debug build
+        run: TOOLS=$PWD/tools ./build.sh
+      - name: Release build
+        if: env.KEYSTORE_B64 != ''
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          KEYSTORE=$RUNNER_TEMP/release.jks
+          echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+          mkdir -p "$RUNNER_TEMP/out" && cp build/boltk.apk "$RUNNER_TEMP/out/boltk-debug.apk"
+          RELEASE=1 KEYSTORE=$KEYSTORE TOOLS=$PWD/tools ./build.sh
+          rm -f "$KEYSTORE"
+          echo "Release certificate SHA-256:"
+          keytool -printcert -jarfile build/boltk-*.apk | grep -m1 SHA256
+      # The one to install: signed with the project's release key (only when the key secrets exist)
+      - uses: actions/upload-artifact@v4
+        if: env.KEYSTORE_B64 != ''
+        with:
+          name: boltk-release-${{ github.sha }}
+          path: build/boltk-*.apk
+          if-no-files-found: error
+      # Debug build (public debug key, inspectable WebView): for testing only, does not update a release install
+      - name: Collect debug build
+        run: mkdir -p "$RUNNER_TEMP/out" && cp build/boltk.apk "$RUNNER_TEMP/out/boltk-debug.apk" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boltk-debug-${{ github.sha }}
+          path: ${{ runner.temp }}/out/boltk-debug.apk
+          if-no-files-found: error

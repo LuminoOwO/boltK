@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- boltK's dark tokens (scripts/theme.py, DARK: as the official app's dark mode) -->
+    <color name="accent">#F185CA</color>
+    <color name="accent_site">#D3F28D</color>
+    <color name="badge">#FF9696</color>
+    <color name="bar_bg">#201F1D</color>
+    <color name="page_bg">#201F1D</color>
+    <color name="nav_inactive">#F4F2EF</color>
+    <color name="text">#FFFFFF</color>
+    <color name="field">#0C0C0B</color>
+    <color name="gap">#0C0C0B</color>
+    <color name="skeleton">#33322E</color>
+    <color name="divider">#33322E</color>
+    <bool name="light_bars">false</bool>
+    <color name="switch_off">#494844</color>
+    <color name="radio_off">#75746F</color>
+</resources>

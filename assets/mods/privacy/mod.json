@@ -1,0 +1,11 @@
+{
+  "name": "Privacy",
+  "description": "No ads, no trackers, no optional cookies: the cookie banner is answered with \"reject all\" for you, ad and tracking requests never leave the phone, and the room ads took up is gone.",
+  "enabled": true,
+  "settings": [
+    {"type": "switch", "key": "consent", "title": "Reject optional cookies", "sub": "Answers the cookie banner with \"Alle ablehnen\" (reject all) for you, once. Free: no subscription needed", "default": true},
+    {"type": "switch", "key": "block", "title": "Block ads and trackers", "sub": "Ad networks, tracking, A/B tests and the site's own ad scripts are stopped before they load", "default": true},
+    {"type": "switch", "key": "slots", "title": "Hide ad spaces", "sub": "The empty room left where ads would be is closed up", "default": true},
+    {"type": "info", "text": "The site's sign-in, payment, photo and bot-protection services are never blocked: everything keeps working. You can change your cookie choice any time under Datenschutzeinstellungen at the bottom of the site."}
+  ]
+}

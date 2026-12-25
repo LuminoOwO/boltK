@@ -1,0 +1,41 @@
+/* boltK core styles: always on. Optional looks are mods (assets/mods, docs/MODS.md).
+   Colours come from the site's tokens (--kds-sema-color-*): the dark theme and the colour schemes
+   change those (assets/themes, scripts/theme.py). */
+
+/* ---- Cookie banner while the app answers it (inject.js) ---- */
+html.boltk-consent #consentBanner,
+html.boltk-consent #gdpr-banner,
+html.boltk-consent #gdpr-banner::backdrop { display: none !important; }
+html.boltk-consent[data-boltk-page="consent"] body { visibility: hidden !important; }
+html.boltk-consent[data-boltk-page="consent"] { background: var(--kds-sema-color-surface) !important; }
+
+/* ---- Native feel ---- */
+* { -webkit-tap-highlight-color: transparent; }
+html, body { overscroll-behavior-y: none; }
+nav, header, button, [role="button"], [role="tab"] { -webkit-user-select: none; user-select: none; }
+html { background: var(--kds-sema-color-background-subdued, rgb(244, 242, 239)); }
+
+/* ---- Dark theme: what the tokens don't reach ---- */
+html[data-theme="dark"] { color-scheme: dark; }
+/* the site's logo and its few pictures of text stay readable on dark */
+html[data-theme="dark"] .headerbar--logo { filter: brightness(0) invert(.92); }
+/* photos while they load: no white flash */
+html[data-theme="dark"] img { background-color: transparent; }
+/* form fields the browser draws */
+html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea {
+  background-color: var(--kds-sema-color-surface); color: var(--kds-sema-color-on-surface);
+  border-color: var(--kds-sema-color-utility-subdued); }
+
+/* Pull to refresh */
+#boltk-pull { position: fixed; top: 4px; left: 50%; z-index: 2147483000; width: 40px; height: 40px; margin-top: -44px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none;
+  background: var(--kds-sema-color-surface, #fff); color: var(--kds-sema-color-on-surface-nonessential, #77756f);
+  box-shadow: 0 1px 6px rgba(0,0,0,.3); transform: translate(-50%, 0); }
+#boltk-pull svg { width: 24px; height: 24px; }
+#boltk-pull.ready, #boltk-pull.spin { color: var(--kds-sema-color-interactive, #326916); }
+#boltk-pull.spin svg { animation: boltk-pull-spin .8s linear infinite; }
+@keyframes boltk-pull-spin { to { transform: rotate(360deg); } }
+
+/* Long lists: the browser skips laying out and painting the result cards far off screen */
+html[data-boltk-page="catalog"] .ad-listitem, html[data-boltk-page="catalog"] .adlist--item {
+  content-visibility: auto; contain-intrinsic-size: auto 140px; }
