@@ -865,7 +865,10 @@ public class MainActivity extends Activity {
         Layer under = top(tab);
         if (under != null) live(under);
         if (under != null) { unfreeze(under.web); under.web.setVisibility(View.VISIBLE); }
-        else if (panelOf(tab) != null) panelOf(tab).view().setVisibility(View.VISIBLE);
+        // back from a chat: the conversation list under it shows the newest message, as in the app
+        if (under != null && under.web != null && "chat".equals(Skeleton.kind(l.web != null ? l.web.getUrl() : l.url))
+                && "inbox".equals(Skeleton.kind(under.web.getUrl()))) under.web.reload();
+        else if (under == null && panelOf(tab) != null) panelOf(tab).view().setVisibility(View.VISIBLE);
         if (l.fromSettings) settings.reshow();
         if (l.web == null) { refresh(); return; }
         freeze(l.web); // the bottom bar may come back under it as it slides out
@@ -1050,16 +1053,18 @@ public class MainActivity extends Activity {
     /** Like the official app, item pages and checkout have no bottom bar. */
     void updateChrome() {
         WebView v = visibleWeb();
-        String p = "";
+        String p = "", cur = null;
         if (v != null && v.getUrl() != null) {
-            Uri u = Uri.parse(v.getUrl());
+            cur = v.getUrl();
+            Uri u = Uri.parse(cur);
             p = u.getPath() == null ? "" : u.getPath();
         } else if (v != null) {
             Layer l = layerOf(v);
-            if (l != null) p = Uri.parse(l.url).getPath();
+            if (l != null) { cur = l.url; p = Uri.parse(l.url).getPath(); }
             if (p == null) p = "";
         }
         boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
+                || (p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId="))
                 || (search != null && search.visible());
         int vis = full ? View.GONE : View.VISIBLE;
         if (navBar.getVisibility() != vis) {

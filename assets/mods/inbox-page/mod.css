@@ -1,0 +1,18 @@
+/* the list alone, full width; the chat pane only on a chat's own page */
+html:is([data-boltk-page="inbox"], [data-boltk-page="chat"]) #messagebox-bundle [class*="min-h-[700px]"] { height: auto !important; min-height: 0 !important; }
+html[data-boltk-page="inbox"] #messagebox-bundle [class*="min-h-[700px]"] > .flex-1 { display: none !important; }
+html:is([data-boltk-page="inbox"], [data-boltk-page="chat"]) #messagebox-bundle [class*="max-w-[422px]"] { max-width: none !important; }
+html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] > :not(.flex-1),
+html[data-boltk-page="chat"] #messagebox-bundle [class*="h-[32px]"], html[data-boltk-page="chat"] #messagebox-bundle > div > div > header { display: none !important; }
+html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] { height: calc(100vh - 56px) !important; }
+html[data-boltk-page="chat"] .Revision, html[data-boltk-page="inbox"] .Revision { display: none !important; }
+html[data-boltk-page="chat"] body { overflow: hidden !important; }
+/* the old site frame of this page keeps its computer width otherwise */
+html:is([data-boltk-page="inbox"], [data-boltk-page="chat"]) :is(.site-base--content, #site-content, #main, #messagebox-bundle) { width: auto !important; min-width: 0 !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+html.boltk-chat-ready [data-testid="conversation-wrapper"] header { display: none !important; }
+html[data-boltk-page="chat"] #boltk-pagebar .t { display: flex; align-items: center; gap: 10px; }
+html[data-boltk-page="chat"] #boltk-pagebar .t img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; }
+html[data-boltk-page="chat"] #boltk-pagebar .t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] { height: calc(100vh - 56px) !important; }
+/* the send button's arrow in the button's own ink (the site draws it in the accent, on the accent) */
+[data-testid="conversation-wrapper"] button.bg-primary svg { color: rgb(var(--kds-sema-color-on-primary-rgb)) !important; }

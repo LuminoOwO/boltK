@@ -1,0 +1,6 @@
+{
+  "name": "Messages",
+  "description": "Messages like the app: the conversations as a full-width list, each chat on its own page with the message field at the bottom.",
+  "enabled": true,
+  "permanent": true
+}

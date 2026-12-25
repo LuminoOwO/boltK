@@ -35,7 +35,7 @@ function run() {
     bar.appendChild(b); bar.appendChild(t); d.body.appendChild(bar);
   }
   var t2 = title(), el = bar.querySelector('.t');
-  if (el.textContent !== t2) el.textContent = t2;
+  if (el.textContent !== t2 && !el.hasAttribute('data-own')) el.textContent = t2; // data-own: a mod's own title (a chat's)
   var sub = d.getElementById('boltk-subtabs'), fav = boltk.page === 'favourites' || boltk.page === 'searches';
   h.classList.toggle('boltk-subtabbed', fav);
   if (fav && !sub) {

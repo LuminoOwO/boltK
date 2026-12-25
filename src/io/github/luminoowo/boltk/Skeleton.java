@@ -123,7 +123,7 @@ final class Skeleton extends View {
         if (p.startsWith("/s-anbieter-kontaktiert")) return "sent";
         if (p.startsWith("/s-bestandsliste") || p.startsWith("/s-vac-inc-get") || p.startsWith("/pro/")) return "member";
         if (p.startsWith("/s-")) return "catalog";
-        if (p.startsWith("/m-nachrichten")) return "inbox";
+        if (p.startsWith("/m-nachrichten")) return url.contains("conversationId=") ? "chat" : "inbox";
         if (p.startsWith("/nachrichten/s-anbieter-kontaktieren")) return "contact";
         if (p.startsWith("/m-merkliste")) return "favourites";
         if (p.startsWith("/m-meine-suchen")) return "searches";

@@ -115,3 +115,6 @@ html[data-boltk-page="contact"] .textarea, html[data-boltk-page="contact"] .inpu
 html[data-boltk-page="contact"] ::placeholder { color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)) !important; opacity: 1; }
 html[data-boltk-page="contact"] .inputfield { border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .45) !important; padding: 0 12px !important; height: 48px !important; box-sizing: border-box; }
 html[data-boltk-page="contact"] .textarea { border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .45) !important; padding: 12px !important; }
+/* the older computer pages frame their content in a grid with a 970px column */
+.site-base { grid-template-columns: minmax(0, 1fr) !important; }
+.site-base > * { grid-column: 1 / -1 !important; }
