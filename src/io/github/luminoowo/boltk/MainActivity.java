@@ -1548,6 +1548,15 @@ public class MainActivity extends Activity {
 
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
+            // boltK's font for the pages (the app's look): served from the app, never fetched
+            if ("/__boltk/figtree.ttf".equals(req.getUrl().getPath()) && isSite(req.getUrl())) {
+                try {
+                    java.util.Map<String, String> h = new java.util.HashMap<String, String>();
+                    h.put("Cache-Control", "max-age=31536000");
+                    h.put("Access-Control-Allow-Origin", "*");
+                    return new WebResourceResponse("font/ttf", null, 200, "OK", h, getAssets().open("fonts/figtree.ttf"));
+                } catch (java.io.IOException e) { return null; }
+            }
             if (isBlocked(req.getUrl())) {
                 return new WebResourceResponse("text/plain", "utf-8", 204, "No Content",
                         null, new ByteArrayInputStream(new byte[0]));

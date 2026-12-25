@@ -13,15 +13,15 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.TextView;
 
 /**
- * The look of the official app's native screens, shared by boltK's own pages: its font (Inter,
- * bundled from the Inter project under the SIL Open Font License, assets/fonts) and its toggle and
+ * The look of the official app's native screens, shared by boltK's own pages: its font (Figtree, a stand-in for the official app's commercial one,
+ * bundled from the Figtree project under the SIL Open Font License, assets/fonts) and its toggle and
  * radio button, drawn here so they match it instead of Android's.
  */
 final class Ui {
     private Ui() { }
 
     /** The weights the official app uses: body text, medium (titles, row labels) and semibold. */
-    static final int REGULAR = 375, MEDIUM = 500, SEMIBOLD = 580;
+    static final int REGULAR = 400, MEDIUM = 500, SEMIBOLD = 600;
 
     private static final android.util.SparseArray<Typeface> FONTS = new android.util.SparseArray<Typeface>();
 
@@ -29,7 +29,7 @@ final class Ui {
         Typeface t = FONTS.get(weight);
         if (t != null) return t;
         try {
-            t = new Typeface.Builder(c.getAssets(), "fonts/inter.ttf")
+            t = new Typeface.Builder(c.getAssets(), "fonts/figtree.ttf")
                     .setFontVariationSettings("'wght' " + weight).setWeight(weight).build();
         } catch (Exception e) {
             t = null;
@@ -46,7 +46,7 @@ final class Ui {
     }
 
     /**
-     * Inter on every text in a view tree that has no Inter yet: medium where the text was set
+     * Figtree (boltK's stand-in for the app's font) on every text in a view tree that has none yet: medium where the text was set
      * medium or bold, else regular. Call after building a screen.
      */
     static void apply(View v) {

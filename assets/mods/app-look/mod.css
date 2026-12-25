@@ -141,3 +141,7 @@ html[data-boltk-page="mine"] #tab-panel-ADS > div, html[data-boltk-page="mine"] 
 main > [class*="max-w-screen-custom"] { width: 100% !important; flex: 1 1 auto !important; }
 html[data-boltk-page="mine"] [class*="grid-cols-[1fr_970px_1fr]"], html[data-boltk-page="mine"] main#main { padding-top: 0 !important; }
 html[data-boltk-page="mine"] #my-ads-frontend hr { display: none !important; }
+/* text sizes as the app's (its font runs a little smaller than the site's) */
+html[data-boltk-page="home"] #home-categories > ul > li, html[data-boltk-page="home"] #home-categories > ul > li * { font-size: 13px !important; line-height: 1.25 !important; }
+html[data-boltk-page="home"] #headerbar input { font-size: 15px !important; }
+#boltk-searchbar input { font-size: 15px !important; }

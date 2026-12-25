@@ -9,6 +9,11 @@ html.boltk-consent #gdpr-banner::backdrop { display: none !important; }
 html.boltk-consent[data-boltk-page="consent"] body { visibility: hidden !important; }
 html.boltk-consent[data-boltk-page="consent"] { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
 
+/* ---- The app's font: the official one is commercial, Figtree (OFL, assets/fonts) looks closest.
+   Served by the app itself at this address, never fetched from anywhere. Icon elements keep theirs. ---- */
+@font-face { font-family: "boltK Figtree"; src: url("/__boltk/figtree.ttf") format("truetype"); font-weight: 300 900; font-display: block; }
+html.boltk body, html.boltk body *:not([class*="icon"]):not(svg):not(svg *) { font-family: "boltK Figtree", "Helvetica Neue", Helvetica, Arial, sans-serif !important; }
+
 /* ---- Native feel ---- */
 * { -webkit-tap-highlight-color: transparent; }
 html, body { overscroll-behavior-y: none; }
