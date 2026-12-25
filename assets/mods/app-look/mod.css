@@ -1,107 +1,30 @@
-/* Selectors: docs/dom-map.md. Prefer data-testid hooks; hashed class names change between deploys. */
+/* Official-app look. The site has three kinds of page: the mobile site (Home, results, listings:
+   #headerbar), the computer site (Messages: #site-header, .site-base) and the newer pages
+   (Favourites, My ads: a 970px header and a 1fr_970px_1fr grid). The app has its own tabs, so their
+   headers, menus and footers go, and the computer layouts are fitted to the phone. */
 
-/* ---- "Get the app" banners ---- */
-[data-testid="app-banner-wrapper"],
-[data-testid*="download-app"],
-a[href*="play.google.com/store/apps/details?id=fr.vinted"],
-a[href*="apps.apple.com"] { display: none !important; }
+/* ---- No site chrome ---- */
+#site-header, #site-footer, .site-footer, #mobile-footer, #page-footer-nav, footer,
+header[class*="w-[970px]"], #header-navigation, #mobile-menu, .md\:hidden:has(> header), .md\:hidden:has(> #mobile-footer),
+.breadcrump, .breadcrumbs, [class*="breadcrumb"], .flyoutnav, .flyoutnav-veil,
+html.boltk-titled #headerbar { display: none !important; }
+#site-content, .site-base, .site-base--content, .l-page-wrapper, .l-container-row,
+[class*="max-w-screen-custom"], [class*="w-[970px]"], [class*="basis-[700px]"] {
+  width: auto !important; min-width: 0 !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+[class*="grid-cols-[1fr_970px_1fr]"] { display: block !important; }
+html, body { min-width: 0 !important; overflow-x: hidden; }
+html.boltk-titled body { background: var(--kds-sema-color-surface) !important; }
 
-/* ---- Things the native shell already provides ---- */
-/* the site's legal links (also the short one under a conversation): Profile has Cookie settings */
-[data-testid="main-footer"],
-footer[class*="privacy-footer"],
-[data-testid="header-upload-item-button"],
-[data-testid="language-selector-button"],
-.boltk [class*="header__skip-to-content"] { display: none !important; }
-
-/* ---- App bar: signed in, the official app has no logo row; search sits at the top. Inbox,
-   notifications, favourites and the menu live in the native tabs (Inbox, Profile). Signed out,
-   the row stays: it holds the log-in button. The hidden buttons still feed the tab badges. ---- */
-.js-header:has([data-testid="header-conversations-button"]) { display: none !important; }
-/* while the page loads, the row holds placeholders instead of the buttons: hidden as well */
-.js-header:has(.react-loading-skeleton) { display: none !important; }
-html:has([data-testid="header-conversations-button"]) .js-header-search { top: 0 !important; }
-html:has([data-testid="header-conversations-button"]) [class*="homepage-tabs"] { top: 52px !important; }
-/* Search field: rounded on both ends once the type switch is gone */
-.js-header-search [data-testid="search-text"] { border-radius: 8px !important; }
-/* Pages the official app shows without search: sell form, inbox, notifications, item page */
-html[data-boltk-page="sell"] .js-header-search,
-html[data-boltk-page="inbox"] .js-header-search,
-html[data-boltk-page="notifications"] .js-header-search,
-html[data-boltk-page="item"] .js-header-search { display: none !important; }
-
-/* Item/member search type switch ("Catalogue"): the app searches items */
-[data-testid="search-bar-search-type"] { display: none !important; }
-
-/* Item page: category breadcrumbs (the report flag next to them stays) */
-ul:has(> li > a[data-testid="breadcrumb"]) { display: none !important; }
-
-/* Search results: no "Items" heading; the filter button sits on the left like the app's filter row */
-html[data-boltk-page="search"] #content > div > h1.web_ui__Text__heading { display: none !important; }
-html[data-boltk-page="search"] .u-flexbox:has(> .u-flexbox > [data-testid="trigger"]),
-html[data-boltk-page="catalog"] .u-flexbox:has(> .u-flexbox > [data-testid="trigger"]) { justify-content: flex-start !important; }
-html[data-boltk-page="search"] .u-flexbox:has(> .u-flexbox > [data-testid="trigger"]) > .u-margin-right-auto,
-html[data-boltk-page="catalog"] .u-flexbox:has(> .u-flexbox > [data-testid="trigger"]) > .u-margin-right-auto { margin-right: 0 !important; }
-
-/* Other pages (favourites, orders, balance, settings, help, member profiles...): the app shows a
-   title bar with Back instead of search. The bar comes from mod.js. */
-html.boltk-titled .js-header-search { display: none !important; }
-html.boltk-titled body { padding-top: 56px !important; }
-#boltk-pagebar { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 40; display: flex; align-items: center;
-  background: rgb(var(--greyscale-level-6)); color: rgb(var(--greyscale-level-1)); box-shadow: 0 1px 0 rgba(var(--greyscale-level-4), 0.8); }
-#boltk-pagebar button { width: 44px; height: 44px; margin: 0; border: 0; background: none; color: inherit; padding: 0;
-  display: flex; align-items: center; justify-content: center; flex: none; }
+/* ---- The title bar ---- */
+#boltk-pagebar { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 2147482000; display: flex; align-items: center;
+  padding: 0 4px; box-sizing: border-box; background: var(--kds-sema-color-surface); color: var(--kds-sema-color-on-surface);
+  font: 600 20px/1.2 system-ui, -apple-system, Roboto, sans-serif; }
+#boltk-pagebar button { width: 48px; height: 48px; border: 0; background: none; color: inherit; display: flex; align-items: center; justify-content: center; padding: 0; flex: none; }
 #boltk-pagebar svg { width: 24px; height: 24px; }
-#boltk-pagebar .t { flex: 1; min-width: 0; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden;
-  text-overflow: ellipsis; margin: 0 16px; }
-
-/* ---- The site's settings pages (/settings/…): laid out like the app's. The Settings menu is native
-   (Profile → Settings), so the page's own menu goes; groups become full-width blocks on the dark band. ---- */
-html[data-boltk-page="settings"] nav[class*="_sidebar"],
-html[data-boltk-page="settings"] div:has(> [data-testid="phone-number-info-banner"]) { display: none !important; }
-html[data-boltk-page="settings"], html[data-boltk-page="settings"] body,
-html[data-boltk-page="settings"] main.u-background-white { background: rgb(var(--greyscale-level-5)) !important; }
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div {
-  width: 100vw !important; max-width: none !important; margin: 0 0 0 calc(50% - 50vw) !important; padding: 0 0 24px !important; }
-/* a group: full width, a line on both edges, the band between groups */
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div > .web_ui__Cell__cell:not(.web_ui__Cell__transparent),
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div > form > .web_ui__Cell__cell:not(.web_ui__Cell__transparent),
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div > .web_ui__Card__card,
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div > form > .web_ui__Card__card {
-  border-radius: 0 !important; border: 0 !important; margin: 0 0 20px !important;
-  box-shadow: 0 -1px 0 rgba(var(--greyscale-level-4), .9), 0 1px 0 rgba(var(--greyscale-level-4), .9) !important;
-  background: rgb(var(--greyscale-level-6)) !important; }
-/* the notes under a group sit on the band */
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div > .web_ui__Cell__transparent { padding-top: 0 !important; }
-/* spacing as in the app: between groups only the band (the spacers there would double it) */
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div > .web_ui__Spacer__horizontal,
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div > form > .web_ui__Spacer__horizontal { display: none !important; }
-html[data-boltk-page="settings"] .web_ui__Spacer__space-800.web_ui__Spacer__horizontal { height: 16px !important; }
-/* a note belongs to the group above it: right under it, on the band */
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div .web_ui__Card__card:has(+ .web_ui__Note__note),
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div .web_ui__Cell__cell:has(+ .web_ui__Note__note) { margin-bottom: 0 !important; }
-html[data-boltk-page="settings"] .web_ui__Note__note { padding: 10px 16px 20px !important; }
-/* form fields in one group (name, gender, birthday): no lines between them, closer together */
-html[data-boltk-page="settings"] .web_ui__Box__box + .web_ui__Divider__divider:has(+ .web_ui__Box__box) { display: none !important; }
-html[data-boltk-page="settings"] .web_ui__Cell__body > .web_ui__Box__box { padding: 8px 16px !important; }
-html[data-boltk-page="settings"] .web_ui__Cell__body > .web_ui__Box__box:first-child { padding-top: 16px !important; }
-html[data-boltk-page="settings"] .web_ui__Cell__body > .web_ui__Box__box:last-child { padding-bottom: 16px !important; }
-/* the layout row's top margin would add a band above the first group */
-html[data-boltk-page="settings"] div:has(> div > div > nav) { margin-top: 0 !important; }
-/* a group's name above it (Payments: "Payment options"): small grey text at the top of the group */
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div > .web_ui__Label__label {
-  margin: 0 !important; padding: 20px 16px 6px !important; background: rgb(var(--greyscale-level-6)) !important;
-  box-shadow: 0 -1px 0 rgba(var(--greyscale-level-4), .9) !important; }
-html[data-boltk-page="settings"] nav[class*="_sidebar"] ~ div > .web_ui__Label__label + .web_ui__Card__card {
-  box-shadow: 0 1px 0 rgba(var(--greyscale-level-4), .9) !important; }
-/* the page's Save button: the check mark in the title bar does it (mod.js) */
-html[data-boltk-page="settings"] .web_ui__Cell__transparent:has([data-testid$="settings--save-button"]) { display: none !important; }
-#boltk-pagebar .ok { margin-right: 6px; }
-/* "Shipping fees will be added at checkout": a bar at the bottom of the screen, as in the app */
-[data-testid="dismissible-sticky-banner"] { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
-  top: auto !important; z-index: 30 !important; margin: 0 !important; }
-[data-testid="dismissible-sticky-banner"] [data-testid="shipping-fees-applied-banner"] { border: 0 !important; border-radius: 0 !important;
-  box-shadow: 0 -1px 0 rgba(var(--greyscale-level-4), .9) !important; background: rgb(var(--greyscale-level-6)) !important; width: 100% !important; }
-html:has([data-testid="dismissible-sticky-banner"]) body { padding-bottom: 56px !important; }
-/* the space it left above the feed */
-[data-testid="dismissible-sticky-banner"] + .web_ui__Spacer__horizontal { height: 8px !important; }
+#boltk-pagebar .t { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 8px 0 4px; }
+#boltk-pagebar .gear { color: var(--kds-sema-color-interactive); }
+html.boltk-root #boltk-pagebar .back { display: none; }
+html.boltk-root #boltk-pagebar .t { padding-left: 12px; }
+html.boltk-titled body { padding-top: 56px !important; }
+/* the page's own big heading repeats the bar's title */
+html.boltk-root main h1:first-of-type, html.boltk-root #main h1:first-of-type { display: none !important; }

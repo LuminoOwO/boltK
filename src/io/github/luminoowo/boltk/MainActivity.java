@@ -86,7 +86,8 @@ public class MainActivity extends Activity {
     static final int[] TAB_ICONS_ON = {R.drawable.ic_home_on, R.drawable.ic_browse_on, R.drawable.ic_sell_on, R.drawable.ic_inbox_on, R.drawable.ic_profile_on};
     static final int[] TAB_LABELS = {R.string.tab_home, R.string.tab_browse, R.string.tab_sell, R.string.tab_inbox, R.string.tab_profile};
     /** Web page per tab; null = a native panel (Browse, Profile). */
-    static final String[] TAB_PATHS = {"/", null, "/p-anzeige-aufgeben.html", "/m-nachrichten.html", null};
+    // as in the official app: Search (Home), Favourites, Post an ad, Messages, Meins (your ads)
+    static final String[] TAB_PATHS = {"/", "/m-merkliste.html", "/p-anzeige-aufgeben.html", "/m-nachrichten.html", "/m-meine-anzeigen.html"};
 
     /** One page on a tab's stack. web is null while it is unloaded (memory cap or restored state). */
     static final class Layer {
@@ -329,7 +330,7 @@ public class MainActivity extends Activity {
         // the dark theme (used while html[data-theme=dark]), and the colour scheme's version of the site's
         // colour tokens (none for Kleinanzeigen's own green)
         String sc = Schemes.IDS[scheme(this)];
-        coreCss = readAsset("inject.css") + "\n" + readAsset("themes/dark.css")
+        coreCss = readAsset("themes/light.css") + "\n" + readAsset("inject.css") + "\n" + readAsset("themes/dark.css")
                 + (sc.equals("kleinanzeigen") ? "" : "\n" + readAsset("themes/" + sc + ".css"))
                 + (oled ? "\n" + readAsset("themes/oled.css") : "");
         updateInjectJs();
@@ -348,6 +349,9 @@ public class MainActivity extends Activity {
         injectJs = coreJs
                 .replace("__VERSION__", jsString(BuildConfig.VERSION_NAME))
                 .replace("__TEXTS__", "{inbox:" + jsString(getString(R.string.tab_inbox))
+                        + ",favourites:" + jsString(getString(R.string.tab_browse))
+                        + ",myads:" + jsString(getString(R.string.t_myads))
+                        + ",settings:" + jsString(getString(R.string.t_settings))
                         + ",messages:" + jsString(getString(R.string.ch_messages))
                         + ",notifications:" + jsString(getString(R.string.ch_notifications))
                         + ",share:" + jsString(getString(R.string.it_share))
@@ -360,6 +364,7 @@ public class MainActivity extends Activity {
                 .replace("__DARK__", dark ? "true" : "false")
                 .replace("__OLED__", oled ? "true" : "false")
                 .replace("__CONSENT__", consent ? "true" : "false")
+                .replace("__TOKENS__", jsString(readAsset("themes/tokens.txt").trim()))
                 .replace("__PRELOAD__", prefs.getBoolean("preload", true) ? "true" : "false")
                 .replace("__SWIPE__", prefs.getBoolean("tab_swipe", false) ? "true" : "false")
                 // last, so text inside styles and mods is never taken for a placeholder
@@ -490,7 +495,7 @@ public class MainActivity extends Activity {
     }
 
     Panel panelOf(int t) {
-        return t == 1 ? browse : t == 4 ? profile : null;
+        return null; // every tab is a page of the site (the native Browse and Profile panels are boltV's)
     }
 
     Layer top(int t) {
@@ -1047,8 +1052,7 @@ public class MainActivity extends Activity {
         if (stacks[0].isEmpty()) stacks[0].add(new Layer(base() + "/"));
         tab = Math.max(0, Math.min(4, b.getInt("tab", 0)));
         if (panelOf(tab) != null) panelShown[tab] = true;
-        if (tab == 1 && stacks[1].isEmpty()) browse.show();
-        if (tab == 4 && stacks[4].isEmpty()) profile.show();
+        if (TAB_PATHS[tab] != null && stacks[tab].isEmpty()) stacks[tab].add(new Layer(base() + TAB_PATHS[tab]));
         live(stacks[0].get(0)); // Home always loaded
         return any || b.containsKey("tab");
     }
@@ -1399,6 +1403,14 @@ public class MainActivity extends Activity {
         public void back() {
             ui.post(new Runnable() {
                 @Override public void run() { if (owner == visibleWeb()) onBackPressed(); }
+            });
+        }
+
+        /** boltK's settings (the gear on Meins, app-look mod). */
+        @android.webkit.JavascriptInterface
+        public void settings() {
+            ui.post(new Runnable() {
+                @Override public void run() { if (owner == visibleWeb()) showSettings(); }
             });
         }
     }

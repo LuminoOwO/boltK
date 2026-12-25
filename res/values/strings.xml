@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">boltK</string>
-    <string name="tab_home">Home</string>
-    <string name="tab_browse">Browse</string>
-    <string name="tab_sell">Sell</string>
-    <string name="tab_inbox">Inbox</string>
+    <string name="tab_home">Search</string>
+    <string name="tab_browse">Favourites</string>
+    <string name="tab_sell">Post</string>
+    <string name="tab_inbox">Messages</string>
     <string name="tab_profile">Profile</string>
     <string name="b_all">All in %1$s</string>
     <string name="b_search">Search for items</string>
@@ -241,4 +241,6 @@
     <string name="fav_usage">%1$d favourites, %2$d with all details · %3$s of %4$s</string>
     <string name="fav_delete">Delete saved favourites</string>
     <string name="fav_delete_q">Delete the favourites saved on this phone? Your favourites on Vinted stay; boltK downloads them again while the mod is on.</string>
+    <string name="t_myads">My ads</string>
+    <string name="t_settings">boltK settings</string>
 </resources>

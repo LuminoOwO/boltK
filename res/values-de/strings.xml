@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- German: shown when the phone is set to German. Names as in the official app. -->
+    <string name="tab_home">Suchen</string>
+    <string name="tab_browse">Favoriten</string>
+    <string name="tab_sell">Inserieren</string>
+    <string name="tab_inbox">Nachrichten</string>
+    <string name="tab_profile">Meins</string>
+    <string name="t_myads">Meine Anzeigen</string>
+    <string name="t_settings">boltK-Einstellungen</string>
+</resources>

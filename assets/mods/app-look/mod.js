@@ -1,77 +1,49 @@
-// A title bar with Back on pages the app shows that way (not Home, search, item, sell or inbox pages).
-var d = document, h = d.documentElement, app = window.boltkApp;
-var BACK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M20.5 12H3.75M10.75 5l-7 7 7 7"/></svg>';
-var CHECK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4.5 12.5l5 5 10-11"/></svg>';
-var SAVE = '[data-testid$="settings--save-button"]';
-var OWN = { home: 1, search: 1, catalog: 1, item: 1, sell: 1, inbox: 1, notifications: 1 };
+// Official-app look: a title bar on every page but Home, results, a listing and the forms. On a
+// tab's own page (Favourites, Messages, My ads) it has the tab's name and no Back, like the app;
+// My ads also gets the gear for boltK's settings.
+var d = document, h = d.documentElement, app = window.boltkApp, tx = boltk.texts || {};
+var BACK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M20 12H4.5M11 5l-7 7 7 7"/></svg>';
+var GEAR = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>';
+// pages with their own top (Home's search, the results' search, the listing's photo, the forms)
+var OWN = { home: 1, catalog: 1, item: 1, sell: 1, consent: 1 };
+// a tab's own page: its name, no Back
+var ROOT = { favourites: tx.favourites || 'Favourites', inbox: tx.inbox || 'Messages', mine: tx.myads || 'My ads' };
 
 function title() {
-  // the site's settings pages: the app's names ("Postage", not the tab title "My Settings")
-  var t = boltk.texts && boltk.texts.titles && boltk.texts.titles[location.pathname.replace(/\/$/, '')];
-  return t || d.title.replace(/\s*[|·–-]\s*Vinted\s*$/i, '');
+  if (ROOT[boltk.page]) return ROOT[boltk.page];
+  var hd = d.querySelector('main h1, #main h1, h1');
+  var t = hd && hd.textContent.trim();
+  return t && t.length < 60 ? t : d.title.replace(/\s*[|·–-]\s*kleinanzeigen(\.de)?\s*$/i, '').replace(/\s*\|.*$/, '');
 }
 function run() {
   var on = !OWN[boltk.page] && !!d.body, bar = d.getElementById('boltk-pagebar');
   h.classList.toggle('boltk-titled', on);
+  h.classList.toggle('boltk-root', !!ROOT[boltk.page]);
   if (!on) { if (bar) bar.remove(); return; }
   if (!bar) {
     bar = d.createElement('div'); bar.id = 'boltk-pagebar';
-    var b = d.createElement('button'); b.type = 'button'; b.innerHTML = BACK;
-    b.setAttribute('aria-label', (boltk.texts && boltk.texts.back) || 'Back');
+    var b = d.createElement('button'); b.type = 'button'; b.className = 'back'; b.innerHTML = BACK;
+    b.setAttribute('aria-label', tx.back || 'Back');
     b.onclick = function () { if (app && app.back) app.back(); else history.back(); };
     var t = d.createElement('div'); t.className = 't';
     bar.appendChild(b); bar.appendChild(t); d.body.appendChild(bar);
   }
   var t2 = title(), el = bar.querySelector('.t');
   if (el.textContent !== t2) el.textContent = t2;
-  // settings pages that save (profile, account): the app's check mark in the bar, for the page's Save
-  var save = boltk.page === 'settings' && d.querySelector(SAVE), ok = bar.querySelector('.ok');
-  if (save && !ok) {
-    ok = d.createElement('button'); ok.type = 'button'; ok.className = 'ok'; ok.innerHTML = CHECK;
-    ok.setAttribute('aria-label', save.textContent.trim() || 'Save');
-    ok.onclick = function () { var s = d.querySelector(SAVE); if (s) s.click(); };
-    bar.appendChild(ok);
-  } else if (!save && ok) ok.remove();
-  // a logo-only header row under the bar (e.g. checkout): the bar replaces it
-  var hs = d.querySelectorAll('header');
-  for (var i = 0; i < hs.length; i++) {
-    var hd = hs[i];
-    if (hd.style.display === 'none' || hd.querySelector('input, button') || hd.innerText.trim()) continue;
-    if (hd.getBoundingClientRect().top < 120 && hd.querySelector('svg, img')) hd.style.display = 'none';
-  }
-  // the page's own heading repeats the bar's title
-  var h1 = d.querySelector('#content h1');
-  if (h1 && h1.textContent.trim() === t2 && h1.style.display !== 'none') h1.style.display = 'none';
-  // on a settings page, a group that holds only a heading with the bar's title ("Privacy settings")
-  if (boltk.page === 'settings') {
-    var hs2 = d.querySelectorAll('nav[class*="_sidebar"] ~ div > .web_ui__Cell__cell h2');
-    for (var j = 0; j < hs2.length; j++) {
-      var cell = hs2[j].closest('.web_ui__Cell__cell');
-      if (hs2[j].textContent.trim().toLowerCase() === t2.toLowerCase() && cell.textContent.trim() === hs2[j].textContent.trim())
-        cell.style.display = 'none';
-    }
-  }
+  var gear = bar.querySelector('.gear');
+  if (boltk.page === 'mine' && !gear && app && app.settings) {
+    gear = d.createElement('button'); gear.type = 'button'; gear.className = 'gear'; gear.innerHTML = GEAR;
+    gear.setAttribute('aria-label', tx.settings || 'Settings');
+    gear.onclick = function () { app.settings(); };
+    bar.appendChild(gear);
+  } else if (boltk.page !== 'mine' && gear) gear.remove();
 }
-// Settings → Language opens Edit profile here: its Language field, in view and focused
-function language() {
-  if (location.hash !== '#boltk-language') return;
-  var sel = d.getElementById('language');
-  if (!sel || sel.dataset.boltkShown) return;
-  sel.dataset.boltkShown = '1';
-  sel.scrollIntoView({ block: 'center' });
-  sel.focus({ preventScroll: true });
-}
-window.__boltkPageBar = function () { run(); language(); };
-window.__boltkPageBar();
+run();
 boltk.once('app-look', function () {
-  // the title changes after soft navigation
-  var tt = d.querySelector('title');
-  new MutationObserver(function () { window.__boltkPageBar(); })
-    .observe(tt || d.head, { childList: true, subtree: true, characterData: true });
-  // headers can come in after the first pass (logo-only row under the bar)
-  var q = 0;
-  new MutationObserver(function () {
-    if (q) return;
-    q = setTimeout(function () { q = 0; window.__boltkPageBar(); }, 300);
-  }).observe(d.body || h, { childList: true, subtree: true });
+  // the page's heading can come in after the first pass
+  if (window.MutationObserver) {
+    var q = 0;
+    new MutationObserver(function () { if (!q) q = setTimeout(function () { q = 0; run(); }, 150); })
+      .observe(d.body || h, { childList: true, subtree: true });
+  }
 });

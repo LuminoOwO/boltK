@@ -1,6 +1,6 @@
 {
   "name": "Official-app look",
-  "description": "Search on top without the logo row, no footer or app banners, no search bar on the sell form, inbox and item pages; a title bar with Back on other pages.",
+  "description": "Pages laid out like the official app: no site header, menu or footer (the app has its own tabs), a title bar with Back on pages you open, the tab's name on Favourites, Messages and My ads, and pages made for computers fitted to the phone.",
   "enabled": true,
   "permanent": true
 }

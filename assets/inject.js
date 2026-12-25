@@ -6,6 +6,15 @@
 (function () {
   var d = document, h = d.documentElement;
   if (!h) return;
+  // Sign-in (login.kleinanzeigen.de) and the site's other hosts have their own look, dark mode
+  // included: nothing of boltK's goes there, the app only learns that the page is ready
+  if (location.hostname !== 'www.kleinanzeigen.de') {
+    if (!window.__boltkBuilt && window.boltkApp && window.boltkApp.built && d.readyState !== 'loading') {
+      window.__boltkBuilt = 1;
+      window.boltkApp.built(null);
+    }
+    return;
+  }
 
   var el = d.getElementById('boltk-style');
   if (!el) {
@@ -92,6 +101,62 @@
     }).observe(h, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
     if (d.readyState !== 'loading') darkFix(); else d.addEventListener('DOMContentLoaded', darkFix);
   }
+
+  // The site's newer pages (Favourites, My ads, parts of Messages) colour with Tailwind classes named
+  // after the tokens (bg-surface, text-onSurfaceSubdued, hover:border-interactive…), the colour
+  // written into the class. Each such rule is pointed back at its token, so the dark theme and the
+  // colour schemes reach those pages too. Same-origin stylesheets only; each looked at once.
+  if (!window.__boltkTw) {
+    var TOKENS = {};
+    __TOKENS__.split(' ').forEach(function (k) { TOKENS[k] = 1; });
+    var twDone = typeof WeakSet === 'function' ? new WeakSet() : null;
+    if (!twDone) twDone = { has: function () { return false; }, add: function () { } };
+    var TW = /(?:^|[^\w-])(?:bg|text|border(?:-[trblxy])?|fill|stroke|ring|ring-offset|outline|accent|divide|placeholder|caret|decoration|from|via|to|shadow)-([a-z][A-Za-z]*)(?![\w\\[-])/;
+    var RGB = /rgba?\(\s*\d+[\s,]+\d+[\s,]+\d+\s*(?:[\/,]\s*((?:var\([^()]*\)|[^()])*))?\)/g;
+    var fixRules = function (rules) {
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i];
+        if (r.cssRules && !r.style) { fixRules(r.cssRules); continue; }
+        if (twDone.has(r)) continue;
+        twDone.add(r);
+        if (!r.style || !r.selectorText) continue;
+        var m = TW.exec(r.selectorText.replace(/\\:/g, ':'));
+        if (!m) continue;
+        var tok = m[1].replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); });
+        if (!TOKENS[tok]) continue;
+        // the whole declaration text: a shorthand holding var() has no longhand values to change
+        var v = r.style.cssText;
+        if (v.indexOf('rgb') < 0) continue;
+        var nv = v.replace(RGB, function (x, al) { return 'rgba(var(--kds-sema-color-' + tok + '-rgb), ' + (al ? al.trim() : '1') + ')'; });
+        if (nv !== v) r.style.cssText = nv;
+      }
+    };
+    // every rule once; rules a page adds later (insertRule) are caught on the next pass
+    var twAll = function () {
+      for (var i = 0; i < d.styleSheets.length; i++) {
+        var sh = d.styleSheets[i], rules;
+        if (sh.ownerNode && sh.ownerNode.id === 'boltk-style') continue;
+        try { rules = sh.cssRules; } catch (x) { continue; } // another origin
+        if (!rules) continue;
+        try { fixRules(rules); } catch (x) { }
+      }
+    };
+    window.__boltkTw = twAll;
+    twAll();
+    d.addEventListener('DOMContentLoaded', twAll);
+    d.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'LINK') twAll(); }, true);
+    window.addEventListener('load', function () { twAll(); setTimeout(twAll, 800); setTimeout(twAll, 2500); });
+    // styles the page's scripts add later (inline <style>)
+    if (window.MutationObserver) {
+      var twQ = 0;
+      new MutationObserver(function (rs) {
+        for (var i = 0; i < rs.length; i++) for (var k = 0; k < rs[i].addedNodes.length; k++) {
+          var n = rs[i].addedNodes[k];
+          if (n.tagName === 'STYLE' || n.tagName === 'LINK') { if (!twQ) twQ = setTimeout(function () { twQ = 0; twAll(); }, 30); return; }
+        }
+      }).observe(h, { childList: true, subtree: true });
+    }
+  } else window.__boltkTw();
 
   // Cookie consent (Settings, on by default): "reject all" is answered for the user. The banner's
   // "Datenschutzeinstellungen" leads to /gdpr, whose "Alle ablehnen und fortfahren" rejects everything
