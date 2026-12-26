@@ -214,7 +214,8 @@ function stats() {
   posted.style.display = 'none';
 }
 run();
-if (boltk.page === 'home') home();
+// Home's parts once they are all there (the first pass can come while the page is still arriving)
+if (boltk.page === 'home') { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', home); else home(); }
 boltk.once('app-look', function () {
   // the page's heading can come in after the first pass
   if (window.MutationObserver) {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5 (2026-12-26)
+
+- Going Back to search results could show them half built (an empty search field, the cards and
+  the count as the site draws them, no "Save search"), and after Back the page could save or
+  filter another search's words. A page is now built once all of it is there, and the search
+  form keeps what the address says.
+
 ## 0.1.4 (2026-12-26)
 
 - A listing saved (or removed) from another tab now shows in Favourites when you go back to it;
