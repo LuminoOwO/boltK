@@ -20,8 +20,10 @@
   the outline fitted to it (on phones that can't decode AVIF photos themselves the cover stayed
   blank: boltK notices that once and asks for WebP from then on).
 - Messages closer to the app: listing photos as large as the app's, no "all loaded" line, the
-  Select button in line with the title.
-- Title bars as tall as the app's (64 px).
+  Select button in line with the title, and each conversation's row laid out as the app's (the
+  listing's title larger and bold, the texts from the row's top, a little more room below).
+- Title bars as tall as the app's (64 px), with the tabs' titles at the app's sizes (Favourites
+  and My ads a little smaller, Messages larger).
 - Search results closer to the app: the TOP badge in the app's lavender, "Direkt kaufen" as the
   app's chip with the buyer protection shield.
 - Home's Galerie as in the app: larger cards with 4:3 photos, two-line titles and the price

@@ -28,6 +28,19 @@ html[data-boltk-page="inbox"] #conversation-list, html[data-boltk-page="inbox"] 
 /* the photo of each conversation as big as the app's (56 px), the text where it was */
 html[data-boltk-page="inbox"] .ConversationListItem .AdImage, html[data-boltk-page="inbox"] .ConversationListItem .AdImage img { width: 56px !important; height: 56px !important; }
 html[data-boltk-page="inbox"] .ConversationListItem .AdImage img { object-fit: cover; }
+/* each conversation as the app's row: 92 px tall, the photo 12 px down, the texts from the row's top
+   (the name 13.5 px, the listing 16 px bold, the last message and the date 14 px), 8 px on the right;
+   the list 12 px under the bar */
+html[data-boltk-page="inbox"] .ConversationByDateList { padding-top: 12px !important; }
+html[data-boltk-page="inbox"] .ConversationListItem { align-items: flex-start !important; padding: 0 8px 0 8px !important; min-height: 93px !important; box-sizing: border-box !important; } /* 92 + its divider */
+html[data-boltk-page="inbox"] .ConversationListItem > div:first-child { margin-top: 12px !important; align-self: flex-start !important; }
+html[data-boltk-page="inbox"] .ConversationListItem > div:nth-child(2) { padding-top: 1px !important; align-self: flex-start !important; }
+html[data-boltk-page="inbox"] .ConversationListItem > div:nth-child(2) > header { line-height: 16px !important; }
+html[data-boltk-page="inbox"] .ConversationListItem > div:nth-child(2) > header > span:first-child { font-size: 13.5px !important; line-height: 16px !important; }
+html[data-boltk-page="inbox"] .ConversationListItem > div:nth-child(2) > header > span + span { font-size: 14px !important; line-height: 16px !important; }
+html[data-boltk-page="inbox"] .ConversationListItem > div:nth-child(2) > section > header { min-height: 0 !important; }
+html[data-boltk-page="inbox"] .ConversationListItem > div:nth-child(2) > section h3 { font-size: 16px !important; font-weight: 700 !important; line-height: 20px !important; margin: 2.5px 0 2px !important; }
+html[data-boltk-page="inbox"] .ConversationListItem > div:nth-child(2) > section > span, html[data-boltk-page="inbox"] .ConversationListItem > div:nth-child(2) > section > span * { font-size: 14px !important; line-height: 18px !important; }
 /* no "all conversations loaded" line under the list, as in the app (an empty list keeps its words) */
 html[data-boltk-page="inbox"] .infinite-scroll-component:has(.ConversationListItem) > p.text-center { display: none !important; }
 /* "Select" on the title's middle line */
