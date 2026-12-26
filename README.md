@@ -4,9 +4,19 @@ An unofficial, lightweight and moddable Android client for Kleinanzeigen, built 
 [boltV](https://github.com/LuminoOwO/boltV). Someone requested a Kleinanzeigen version of the
 bolt apps, so here it is.
 
-**Status: in development (0.1.0-dev builds).** The plan is in [docs/PLAN.md](docs/PLAN.md).
+boltK is not affiliated with, endorsed by or connected to Kleinanzeigen or Adevinta. You use it
+with your own Kleinanzeigen account and under Kleinanzeigen's terms; ad and tracker blocking and
+the app's restyling are not something Kleinanzeigen supports, and the site could in theory refuse
+accounts that use an ad blocker. Use it at your own risk.
 
-boltK is not affiliated with, endorsed by or connected to Kleinanzeigen or Adevinta.
+## Download
+
+Get the APK from [Releases](https://github.com/LuminoOwO/boltK/releases) (Android 10 or newer).
+Release builds are signed with the project's key; its certificate SHA-256 is
+`49:A6:F0:45:67:03:68:B1:A2:A4:26:82:7C:72:28:7E:F5:00:6C:84:79:10:1D:BB:DB:98:A7:16:B8:45:47:75`.
+Updates only install over a build signed with that key. boltK and boltV can be installed side
+by side. Changes are listed in [CHANGELOG.md](CHANGELOG.md), the original plan is in
+[docs/PLAN.md](docs/PLAN.md).
 
 ## What it does
 

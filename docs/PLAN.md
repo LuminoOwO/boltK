@@ -7,7 +7,8 @@ built-in mods on top.
 
 boltK exists because a boltV user asked for a Kleinanzeigen version of the bolt apps.
 
-Status: **plan only, no code yet.** Nothing here is built until the maintainer approves it.
+Status: **0.1.0 released (2026-12-26).** This plan was written before the code and is kept as
+the record of what was decided; what is built is in [CHANGELOG.md](../CHANGELOG.md).
 
 ## 1. What Kleinanzeigen is (and how it differs from Vinted)
 
@@ -128,8 +129,8 @@ notifications framework and schemes. Later these can move into a shared core use
 
 ## 5. Order of work
 
-1. **Groundwork (0.1.0):** official Kleinanzeigen app installed on the VM through Aurora; the
-   maintainer signs in a dummy account in both apps. Shell copied from boltV and stripped; package,
+1. **Groundwork (0.1.0):** official Kleinanzeigen app installed on the VM through Aurora; a test
+   account is signed in in both apps. Shell copied from boltV and stripped; package,
    name, icon and blocklist; consent handling (see questions); Auth0 login works in the
    WebView.
 2. **Parity pass:** screen by screen against the official app, light and dark (boltK's own dark
@@ -159,7 +160,7 @@ notifications framework and schemes. Later these can move into a shared core use
    without paying. Ad and tracker hosts are blocked anyway.
 2. **App language:** boltK's own screens are English by default and German when the phone is
    set to German.
-3. **Test account:** a dummy account is being created for the VM.
+3. **Test account:** a separate test account is used on the test device.
 4. **First milestone:** parity with the official app (look and all functionality), together
    with the privacy mod (ad blocking, cookie and consent handling). Everything else waits
    until that works.

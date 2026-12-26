@@ -73,7 +73,7 @@ function sorted(sort) {
         var im = d.createElement('img'); im.loading = 'lazy'; im.src = src; im.alt = h3 ? t(h3) : ''; ib.appendChild(im);
       }
       if (count && /^\d+$/.test(t(count))) { var c = d.createElement('div'); c.className = 'has-image-count'; c.textContent = t(count); ib.appendChild(c); }
-      // "13409 Reinickendorf" "(6 km)": the place and how far, as the phone page has it
+      // "50667 Altstadt-Nord" "(6 km)": the place and how far, as the phone page has it
       var where = top && top.children[0] ? [].map.call(top.children[0].querySelectorAll('span'), t).join(' ') : '';
       li.querySelector('.adlist--item--info--location').textContent = where.replace(/^\d{5}\s*/, '');
       li.querySelector('.adlist--item--info--date').textContent = top && top.children[1] ? t(top.children[1]) : '';

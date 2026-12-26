@@ -121,7 +121,7 @@ function placeShow(f) {
     .then(function (r) { return r.text(); }).then(function (t) {
       var m = /"currentLocation":\s*\{[^}]*?"name":\s*"([^"]*)"/.exec(t);
       if (!m) return;
-      var name = m[1].replace(/^\d{5}\s+/, ''); // "01774 Pretzschendorf": the place, as in the app
+      var name = m[1].replace(/^\d{5}\s+/, ''); // "80331 Altstadt": the place, as in the app
       try { localStorage.setItem('boltk-place', JSON.stringify({ id: p.id, name: name })); } catch (e) { }
       if (placeNow(f).id === p.id) set(name);
     }).catch(function () { });

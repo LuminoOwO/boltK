@@ -33,7 +33,7 @@ jobs:
       - name: Debug build
         run: TOOLS=$PWD/tools ./build.sh
       - name: Release build
-        if: env.KEYSTORE_B64 != ''
+        if: env.KEYSTORE_B64 != '' && github.event_name != 'pull_request'
         env:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
@@ -48,7 +48,7 @@ jobs:
           keytool -printcert -jarfile build/boltk-*.apk | grep -m1 SHA256
       # The one to install: signed with the project's release key (only when the key secrets exist)
       - uses: actions/upload-artifact@v4
-        if: env.KEYSTORE_B64 != ''
+        if: env.KEYSTORE_B64 != '' && github.event_name != 'pull_request'
         with:
           name: boltk-release-${{ github.sha }}
           path: build/boltk-*.apk
