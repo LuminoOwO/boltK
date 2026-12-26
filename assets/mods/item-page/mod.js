@@ -222,4 +222,43 @@ if (boltk.page === 'item') (function () {
     h.classList.add('boltk-item-ready');
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', build); else build();
+  // The features (Ausstattung) as the app's: in the category's groups ("Außenausstattung",
+  // "Innenausstattung", "Sicherheit"), each a bold title over its features in rows that wrap, a tick
+  // before each. The groups are in the site's category tree (the app keeps it for a day); the site's
+  // own list stays, hidden, and shows again if the tree can't be read.
+  var TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3.5 10.6 7 14l7.6-7.1"/></svg>';
+  function features() {
+    var ul = d.querySelector('ul.checktaglist'), cat = +((location.pathname.match(/\/\d+-(\d+)-\d+\/?$/) || [])[1] || 0);
+    if (!ul || !cat || ul.hasAttribute('data-boltk-grouped')) return;
+    ul.setAttribute('data-boltk-grouped', '');
+    fetch('https://api.kleinanzeigen.de/api/mweb/s-kategorie-baum', { headers: { Accept: 'application/json' } }).then(function (r) {
+      if (!r.ok) throw 0;
+      return r.json();
+    }).then(function (t) {
+      var found = null;
+      (function walk(l) { for (var i = 0; i < l.length && !found; i++) { if (l[i].id === cat) found = l[i]; else if (l[i].children) walk(l[i].children); } })(t);
+      var copts = ((found && found.attr) || []).filter(function (x) { return x.type === 'ENUM_COPTS' && x.options && x.options.length; })[0];
+      if (!copts) return;
+      var groups = copts.options.map(function (g) { return { name: g.value, names: (g.options || []).map(function (o) { return o.value; }), items: [] }; });
+      var rest = { name: '', names: [], items: [] };
+      [].forEach.call(ul.querySelectorAll('.checktag'), function (li) {
+        var n = li.textContent.trim().replace(/\s+/g, ' ');
+        (groups.filter(function (g) { return g.names.indexOf(n) >= 0; })[0] || rest).items.push(n);
+      });
+      if (rest.items.length && !groups.some(function (g) { return g.items.length; })) return; // nothing the tree knows
+      var box = d.createElement('div'); box.className = 'boltk-features';
+      groups.concat([rest]).forEach(function (g) {
+        if (!g.items.length) return;
+        var gd = d.createElement('div'); gd.className = 'g';
+        if (g.name) { var gt = d.createElement('div'); gt.className = 'gt'; gt.textContent = g.name; gd.appendChild(gt); }
+        var gi = d.createElement('div'); gi.className = 'gi';
+        g.items.forEach(function (n) { var f = d.createElement('span'); f.className = 'f'; f.innerHTML = TICK; f.appendChild(d.createTextNode(n)); gi.appendChild(f); });
+        gd.appendChild(gi);
+        box.appendChild(gd);
+      });
+      ul.parentNode.insertBefore(box, ul.nextSibling);
+      ul.classList.add('boltk-grouped');
+    }).catch(function () { });
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', features); else features();
 })();

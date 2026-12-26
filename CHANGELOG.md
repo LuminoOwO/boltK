@@ -2,6 +2,8 @@
 
 ## 0.2.0 (not released yet)
 
+- A listing's features (Ausstattung) in the app's groups, such as a car's exterior, interior and
+  safety, each under its own title with the ticks in rows.
 - While a listing opens, its outline's card lies over the photo's lower edge, as the listing's
   card does, so nothing jumps when the listing shows.
 - Results laid out as in the app: clothes, shoes, toys and everything else under Mode & Beauty or

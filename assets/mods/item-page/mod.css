@@ -132,3 +132,13 @@ html.boltk-buybar[data-boltk-page="item"] #boltk-barprice span { font-size: 13px
 html.boltk-buybar[data-boltk-page="item"] #boltk-offer { flex: none !important; width: 48px !important; padding: 0 !important; border-radius: 50% !important; }
 html.boltk-buybar[data-boltk-page="item"] #boltk-offer span { display: none; }
 html.boltk-buybar[data-boltk-page="item"] #vip-buy-now { flex: 0 0 auto !important; min-width: 44%; padding: 0 20px !important; }
+
+/* the features in the category's groups (item-page features()), as the app's: a bold title over
+   its features, rows of 28 px that wrap, a tick before each */
+ul.checktaglist.boltk-grouped { display: none !important; }
+.boltk-features { padding-top: 6.67px; margin-bottom: -6px; }
+.boltk-features .g + .g { margin-top: 15.67px; }
+.boltk-features .gt { font-size: 14px; font-weight: 700; line-height: 20px; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+.boltk-features .gi { display: flex; flex-wrap: wrap; column-gap: 12px; margin-top: 4px; }
+.boltk-features .f { display: inline-flex; align-items: center; gap: 4px; height: 28px; font-size: 14px; line-height: 20px; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+.boltk-features .f svg { width: 20px; height: 20px; flex: none; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
