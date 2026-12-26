@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7 (2026-12-26)
+
+- Sign-in in dark mode: the button's label ("Weiter", "Fortfahren") was nearly invisible. The
+  sign-in page has a dark theme of its own, but the site always asked for the light one, which the
+  app then darkened by itself. boltK now asks for the page's dark theme (with its logo), and
+  "Passkey verwenden" is readable there too.
+
 ## 0.1.6 (2026-12-26)
 
 - A heart tapped on a card could turn itself off again a moment later while the page stayed open
