@@ -117,11 +117,13 @@ final class Skeleton extends View {
     static String kind(String url) {
         if (url == null) return null;
         String p = Uri.parse(url).getPath();
-        if (p == null || p.equals("/") || p.isEmpty()) return "home";
+        // a city's start page is Home too: the site sends "/" there once a search had a place
+        if (p == null || p.equals("/") || p.isEmpty() || p.matches("/stadt/[^/]+/?")) return "home";
         if (p.startsWith("/s-anzeige/")) return "item";
         if (p.startsWith("/s-suchen.html")) return "search";
         if (p.startsWith("/s-anbieter-kontaktiert")) return "sent";
         if (p.startsWith("/checkout.html")) return "checkout";
+        if (p.startsWith("/s-suche-eingrenzen")) return "filters";
         if (p.startsWith("/s-bestandsliste") || p.startsWith("/s-vac-inc-get") || p.startsWith("/pro/")) return "member";
         if (p.startsWith("/s-")) return "catalog";
         if (p.startsWith("/m-nachrichten")) return url.contains("conversationId=") ? "chat" : "inbox";

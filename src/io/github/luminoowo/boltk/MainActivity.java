@@ -313,6 +313,7 @@ public class MainActivity extends Activity {
                         + ",send:" + jsString(getString(R.string.t_send))
                         + ",protect:" + jsString(getString(R.string.t_protect))
                         + ",offer:" + jsString(getString(R.string.t_offer))
+                        + ",results:" + jsString(getString(R.string.t_results))
                         + ",message:" + jsString(getString(R.string.t_message))
                         + ",favads:" + jsString(getString(R.string.t_favads))
                         + ",searchall:" + jsString(getString(R.string.t_searchall))
@@ -1108,7 +1109,7 @@ public class MainActivity extends Activity {
             if (l != null) { cur = l.url; p = Uri.parse(l.url).getPath(); }
             if (p == null) p = "";
         }
-        boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/checkout.html") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
+        boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/checkout.html") || p.startsWith("/s-suche-eingrenzen") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
                 || (p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId="));
         int vis = full ? View.GONE : View.VISIBLE;
         if (navBar.getVisibility() != vis) {
@@ -1524,6 +1525,7 @@ public class MainActivity extends Activity {
             if (scheme.equals("http") || scheme.equals("https")) {
                 String host = u.getHost() == null ? "" : u.getHost();
                 if (host.equals("play.google.com") || host.equals("apps.apple.com")) return true;
+                if (req.isForMainFrame() && filtersDone(v, u)) return true;
                 // Only links the user tapped; redirects (3-D Secure, sign-in) always stay in the app
                 if (req.isForMainFrame() && req.hasGesture() && !req.isRedirect() && !isSite(u)
                         && !keepInApp(host) && prefs.getBoolean("external_links", true)) {
@@ -1623,6 +1625,7 @@ public class MainActivity extends Activity {
             WebBackForwardList hist = v.copyBackForwardList();
             int at = hist.getCurrentIndex();
             if (at > 0 && !url.contains("/gdpr") && hist.getItemAtIndex(at - 1).getUrl().contains("/gdpr?redirectTo=")) v.clearHistory();
+            if (at > 0 && !url.contains("/s-suche-veraendern") && replacing.remove(v) != null) v.clearHistory();
             if (isSite(Uri.parse(url))) {
                 watchUser(v); // a sign-in or sign-out on this page updates the others
                 if (!stacks[0].isEmpty() && stacks[0].get(0).web == v) ui.postDelayed(preloadInbox, 2000);
@@ -1935,6 +1938,27 @@ public class MainActivity extends Activity {
     }
 
     boolean backAsking;
+
+    /** The filter page sends its search: it closes, and the results replace the search under it (as in the app). */
+    boolean filtersDone(WebView v, Uri to) {
+        Layer t = top(tab);
+        ArrayList<Layer> st = stacks[tab];
+        if (t == null || t.web != v || st.size() < 2 || !isSite(to)) return false;
+        if (!"filters".equals(Skeleton.kind(pageUrls.get(v)))) return false;
+        String k = Skeleton.kind(to.toString());
+        if (!"catalog".equals(k)) return false;
+        Layer under = st.get(st.size() - 2);
+        if (under.web == null || !"catalog".equals(Skeleton.kind(under.web.getUrl()))) return false;
+        final WebView w = under.web;
+        final String url = to.toString();
+        pop();
+        replacing.put(w, Boolean.TRUE);
+        w.loadUrl(url);
+        return true;
+    }
+
+    /** Pages whose search was replaced: their older results drop out of Back once the new ones are in. */
+    final java.util.Map<WebView, Boolean> replacing = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<WebView, Boolean>());
 
     /** Back once nothing on the page itself wanted it. */
     void backPage(Layer t) {

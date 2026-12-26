@@ -27,11 +27,12 @@
 
   // Page kind for CSS (html[data-boltk-page=...]); refreshed on every run, including history updates.
   var path = location.pathname, page = 'other';
-  if (path === '/' || path === '') page = 'home';
+  if (path === '/' || path === '' || /^\/stadt\/[^\/]+\/?$/.test(path)) page = 'home'; // a city's start page too
   else if (/^\/s-anzeige\//.test(path)) page = 'item';
   else if (/^\/s-suchen\.html/.test(path)) page = 'search';
   else if (/^\/s-anbieter-kontaktiert/.test(path)) page = 'sent';
   else if (/^\/checkout\.html/.test(path)) page = 'checkout';
+  else if (/^\/s-suche-eingrenzen/.test(path)) page = 'filters';
   else if (/^\/s-(bestandsliste|vac-inc-get)/.test(path) || /^\/pro\//.test(path)) page = 'member';
   else if (/^\/s-/.test(path)) page = 'catalog';
   else if (/^\/m-nachrichten/.test(path)) page = /[?&]conversationId=/.test(location.search) ? 'chat' : 'inbox';

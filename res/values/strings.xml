@@ -168,6 +168,7 @@
     <string name="t_protect">Buyer protection for {fee} extra</string>
     <string name="t_offer">Make an offer</string>
     <string name="t_message">Message</string>
+    <string name="t_results">Show results</string>
     <string name="t_send">Send</string>
     <string name="t_sent">Message sent</string>
     <string name="s_third_party">Third-party cookies</string>

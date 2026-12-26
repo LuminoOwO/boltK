@@ -17,6 +17,7 @@ var FAV = [['favourites', '/m-merkliste.html', tx.favads || 'Saved ads'], ['sear
 function title() {
   if (ROOT[boltk.page]) return ROOT[boltk.page];
   if (boltk.page === 'contact') return tx.write || 'Write a message';
+  if (boltk.page === 'filters') return tx.filters || 'Filters';
   var hd = d.querySelector('main h1, #main h1, h1');
   var t = hd && hd.textContent.trim();
   return t && t.length < 60 ? t : d.title.replace(/\s*[|·–-]\s*kleinanzeigen(\.de)?\s*$/i, '').replace(/\s*\|.*$/, '');
@@ -68,13 +69,16 @@ function run() {
   if (sub) [].forEach.call(sub.children, function (a) { a.classList.toggle('on', a.getAttribute('data-page') === boltk.page); });
   // a site dialog (contacting a seller): its Send in the bar, as an icon, and as a big button below
   var submit = d.getElementById('dialog-submit'), send = bar.querySelector('.send');
+  var filt = boltk.page === 'filters'; // the search filters: "show results" below, nothing in the bar
   if (submit && !send) {
     send = d.createElement('button'); send.type = 'button'; send.className = 'send'; send.innerHTML = SEND;
+    if (filt) send.style.display = 'none';
     send.setAttribute('aria-label', tx.send || 'Send');
     send.onclick = function () { submit.click(); };
     bar.appendChild(send);
     var big = d.createElement('button'); big.type = 'button'; big.id = 'boltk-sendbar'; big.innerHTML = SEND + '<span></span>';
-    big.lastChild.textContent = tx.send || 'Send';
+    big.lastChild.textContent = filt ? (tx.results || 'Show results') : (tx.send || 'Send');
+    if (filt) big.firstChild.remove();
     big.onclick = function () { submit.click(); };
     d.body.appendChild(big);
   }
