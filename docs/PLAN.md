@@ -87,8 +87,8 @@ Everything that made boltV good stays the same:
   CI secrets, CHANGELOG section as release notes. Bug fixes are released without asking;
   features need an OK.
 - **Rules:** never bypass bot protection, captchas or login checks; never block login, payment
-  or anti-fraud hosts; no assets or code from the official app; English in code and docs; no
-  German names; the test account never messages anyone and never buys.
+  or anti-fraud hosts; no assets or code from the official app; English in code and docs; the
+  test account never messages anyone and never buys.
 
 Reuse plan: start boltK from a copy of boltV's shell (fresh history, new package
 `io.github.luminoowo.boltk`). Then strip the Vinted-specific code and keep the generic parts:
