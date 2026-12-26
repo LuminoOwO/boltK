@@ -1,0 +1,11 @@
+{
+  "name": "Infinite scroll",
+  "description": "Results keep coming as you near the end of the list, as in the app, instead of the website's \"Weiter\" button.",
+  "enabled": true,
+  "settings": [
+    {"type": "info", "text": "The next page loads only while you scroll near the end of the list, one at a time and with a pause between: what a tap on \"Weiter\" would load. Sorted results come the same way, in their order."},
+    {"type": "choice", "key": "limit", "title": "Pause after", "default": "10",
+     "options": [{"value": "5", "title": "5 pages"}, {"value": "10", "title": "10 pages"}, {"value": "25", "title": "25 pages"}, {"value": "0", "title": "Never"}],
+     "sub": "Then a button goes on"}
+  ]
+}

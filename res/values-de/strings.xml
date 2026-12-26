@@ -25,6 +25,7 @@
     <string name="t_since">Aktiv seit {date}</string>
     <string name="t_adcount">{n} Anzeigen</string>
     <string name="t_savesearch">Suche speichern</string>
+    <string name="t_showmore">Mehr anzeigen</string>
     <string name="t_yesterday">Gestern</string>
     <string name="t_statads">Anzeigen</string>
     <string name="t_statfollowers">Follower</string>

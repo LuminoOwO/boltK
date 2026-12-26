@@ -325,6 +325,7 @@ public class MainActivity extends Activity {
                         + ",adcount:" + jsString(getString(R.string.t_adcount))
                         + ",savesearch:" + jsString(getString(R.string.t_savesearch))
                         + ",yesterday:" + jsString(getString(R.string.t_yesterday))
+                        + ",showmore:" + jsString(getString(R.string.t_showmore))
                         + ",statads:" + jsString(getString(R.string.t_statads))
                         + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))
                         + ",fship:" + jsString(getString(R.string.t_fship))
@@ -1348,7 +1349,12 @@ public class MainActivity extends Activity {
          * window.__boltkSorted(html of its listings) on the asking page, or null when it can't be had.
          */
         @android.webkit.JavascriptInterface
-        public void sortedResults(final String url) {
+        public void sortedResults(final String url) { sortedResultsTo(url, "__boltkSorted"); }
+
+        /** As sortedResults, the answer going to window[callback] (a name of letters and digits). */
+        @android.webkit.JavascriptInterface
+        public void sortedResultsTo(final String url, final String callback) {
+            if (callback == null || !callback.matches("__boltk[A-Za-z0-9]{1,40}")) return;
             final Uri u = Uri.parse(url);
             final String sort = u.getQueryParameter("sortingField");
             if (!isSite(u) || !"catalog".equals(Skeleton.kind(url)) || sort == null || !SORTS.matcher(sort).matches()) return;
@@ -1361,7 +1367,7 @@ public class MainActivity extends Activity {
                         html = fetchSorted(MainActivity.this, market, "https://www.kleinanzeigen." + market + key);
                         if (html != null) synchronized (SORTED) { SORTED.put(key, html); }
                     }
-                    final String js = "window.__boltkSorted&&window.__boltkSorted(" + (html == null ? "null" : JSONObject.quote(html)) + ")";
+                    final String js = "window." + callback + "&&window." + callback + "(" + (html == null ? "null" : JSONObject.quote(html)) + ")";
                     ui.post(new Runnable() { @Override public void run() { owner.evaluateJavascript(js, null); } });
                 }
             }).start();

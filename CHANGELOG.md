@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (not released yet)
+
+- Infinite scroll: results keep coming as you near the end of the list, as in the app, also when
+  sorted; one page at a time, with a pause between, and a "Show more" button after 10 pages (a
+  setting: 5, 10, 25 or never).
+
 ## 0.1.1 (2026-12-26)
 
 - Kleinanzeigen could shut out a network for a while ("IP-Bereich vorübergehend gesperrt"), probably

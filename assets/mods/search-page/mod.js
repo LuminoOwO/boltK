@@ -37,6 +37,39 @@ function sortSheet() {
   }
   dl.showModal();
 }
+// Listings of a desktop result page (DesktopPages) built like the phone page's own cards
+function desktopCards(html) {
+  var box = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+  var t = function (e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+  var out = d.createDocumentFragment();
+  [].forEach.call(box.querySelectorAll('article[data-adid]'), function (a) {
+    var href = a.getAttribute('data-href'), id = a.getAttribute('data-adid');
+    if (!href || !/^\/s-anzeige\//.test(href)) return;
+    var img = a.querySelector('img'), src = img ? (img.getAttribute('src') || '').replace(/rule=\$_\d+\.AUTO/, 'rule=$_35.AUTO') : '';
+    var col = a.children[1] || a, top = col.children[0], h3 = a.querySelector('h3');
+    var count = a.querySelector('[data-image-container] > div');
+    var price = h3 && h3.parentElement.querySelector(':scope > div p'); // under the title: its description, then the price
+    var li = d.createElement('li'); li.className = 'j-adlistitem adlist--item'; li.setAttribute('data-adid', id); li.setAttribute('data-href', href);
+    li.innerHTML = '<div class="adlist--item--imagebox adlist--item--imagebox-noBackground adlist--item--imagebox-viewport"></div>'
+      + '<div class="adlist--item--descarea"><div class="adlist--item--info"><div class="adlist--item--info--location"></div><div class="adlist--item--info--date"></div></div>'
+      + '<strong class="adlist--item--boldtitle"><a></a></strong><div class="adlist--item--price"></div></div>';
+    var ib = li.firstChild;
+    if (/^https:\/\/img\.kleinanzeigen\.de\//.test(src)) {
+      var im = d.createElement('img'); im.loading = 'lazy'; im.src = src; im.alt = h3 ? t(h3) : ''; ib.appendChild(im);
+    }
+    if (count && /^\d+$/.test(t(count))) { var c = d.createElement('div'); c.className = 'has-image-count'; c.textContent = t(count); ib.appendChild(c); }
+    // "50667 Altstadt-Nord" "(6 km)": the place and how far, as the phone page has it
+    var where = top && top.children[0] ? [].map.call(top.children[0].querySelectorAll('span'), t).join(' ') : '';
+    li.querySelector('.adlist--item--info--location').textContent = where.replace(/^\d{5}\s*/, '');
+    li.querySelector('.adlist--item--info--date').textContent = top && top.children[1] ? t(top.children[1]) : '';
+    var ta = li.querySelector('.adlist--item--boldtitle a'); ta.href = href; ta.textContent = h3 ? t(h3) : '';
+    li.querySelector('.adlist--item--price').textContent = t(price);
+    out.appendChild(li);
+  });
+  return out;
+}
+// for the infinite-scroll mod: the same cards, and the touch-ups of new ones
+window.__boltkSrp = { desktopCards: function (html) { return desktopCards(html); }, cards: function () { cards(); } };
 // the listings of this page in that order: built like the site's own, in place of its newest-first ones
 function sorted(sort) {
   var list = d.getElementById('srp-results');
@@ -54,33 +87,7 @@ function sorted(sort) {
     h.classList.remove('boltk-sorting');
     pages();
     if (html === null) return; // not to be had: the page stays newest first
-    var box = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
-    var t = function (e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
-    var out = d.createDocumentFragment();
-    [].forEach.call(box.querySelectorAll('article[data-adid]'), function (a) {
-      var href = a.getAttribute('data-href'), id = a.getAttribute('data-adid');
-      if (!href || !/^\/s-anzeige\//.test(href)) return;
-      var img = a.querySelector('img'), src = img ? (img.getAttribute('src') || '').replace(/rule=\$_\d+\.AUTO/, 'rule=$_35.AUTO') : '';
-      var col = a.children[1] || a, top = col.children[0], h3 = a.querySelector('h3');
-      var count = a.querySelector('[data-image-container] > div');
-      var price = h3 && h3.parentElement.querySelector(':scope > div p'); // under the title: its description, then the price
-      var li = d.createElement('li'); li.className = 'j-adlistitem adlist--item'; li.setAttribute('data-adid', id); li.setAttribute('data-href', href);
-      li.innerHTML = '<div class="adlist--item--imagebox adlist--item--imagebox-noBackground adlist--item--imagebox-viewport"></div>'
-        + '<div class="adlist--item--descarea"><div class="adlist--item--info"><div class="adlist--item--info--location"></div><div class="adlist--item--info--date"></div></div>'
-        + '<strong class="adlist--item--boldtitle"><a></a></strong><div class="adlist--item--price"></div></div>';
-      var ib = li.firstChild;
-      if (/^https:\/\/img\.kleinanzeigen\.de\//.test(src)) {
-        var im = d.createElement('img'); im.loading = 'lazy'; im.src = src; im.alt = h3 ? t(h3) : ''; ib.appendChild(im);
-      }
-      if (count && /^\d+$/.test(t(count))) { var c = d.createElement('div'); c.className = 'has-image-count'; c.textContent = t(count); ib.appendChild(c); }
-      // "50667 Altstadt-Nord" "(6 km)": the place and how far, as the phone page has it
-      var where = top && top.children[0] ? [].map.call(top.children[0].querySelectorAll('span'), t).join(' ') : '';
-      li.querySelector('.adlist--item--info--location').textContent = where.replace(/^\d{5}\s*/, '');
-      li.querySelector('.adlist--item--info--date').textContent = top && top.children[1] ? t(top.children[1]) : '';
-      var ta = li.querySelector('.adlist--item--boldtitle a'); ta.href = href; ta.textContent = h3 ? t(h3) : '';
-      li.querySelector('.adlist--item--price').textContent = t(price);
-      out.appendChild(li);
-    });
+    var out = desktopCards(html);
     if (!out.childNodes.length) return;
     [].forEach.call(list.querySelectorAll('li'), function (li) { li.remove(); });
     list.appendChild(out);
