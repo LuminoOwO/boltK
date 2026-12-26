@@ -121,6 +121,11 @@
   each, the seller and offer type only show once set, and the extra Filters chip is gone (the
   filter button does that). The results change in place and keep their order.
 
+## 0.1.9 (2026-12-26)
+
+- Search results: the heart is back on every card. On some cards (photos the site shows whole)
+  the photo lay over it, so a tap there opened the listing instead of saving it.
+
 ## 0.1.8 (2026-12-26)
 
 - Fewer requests to the site: which ads you saved (for the hearts on cards) is read once and
