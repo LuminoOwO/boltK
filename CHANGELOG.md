@@ -2,6 +2,10 @@
 
 ## 0.2.0 (not released yet)
 
+- Clothes, shoes, toys and everything else under Mode & Beauty or Familie, Kind & Baby show as a
+  grid of two, as in the app, with the size in the category's words ("M (38)") above the price.
+  Other categories keep their rows.
+- Highlighted listings on the app's purple, in rows and in the grid.
 - Results chips as in the app: a set chip says what it is set to ("Berlin +10 km", the category's
   name, "up to 50 €", the chosen type), a category brings its own filters as chips (Type, Brand,
   Size and so on), and changing a chip keeps the place, radius and other filters.

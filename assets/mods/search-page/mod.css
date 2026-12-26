@@ -57,6 +57,32 @@ html[data-boltk-page="item"] #srp-results .adlist--item--title a { font-size: in
 :is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--descarea { justify-content: flex-start !important; gap: 2px; padding-top: 0 !important; }
 :is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--descarea > * { margin-top: 0 !important; margin-bottom: 0 !important; }
 :is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--descarea > * { flex-shrink: 0 !important; }
+/* a highlighted listing (the site's is-feature-highlight) as the app's: on its purple (accent
+   container), with all its text in the colour on it; a row reaches the screen's edges, 4 px of it
+   round a photo 4 px taller, the next row 4 px under it; in the grid only the text under the photo */
+html[data-boltk-page="catalog"] #srp-results > li.is-feature-highlight { background: rgb(var(--kds-sema-color-accent-container-rgb)) !important; border-radius: 4px;
+  margin: -4px 0 4px !important; padding: 4px 8px !important; height: auto !important; max-height: none !important; }
+html[data-boltk-page="catalog"] #srp-results > li.is-feature-highlight .adlist--item--imagebox { height: 128px !important; }
+html[data-boltk-page="catalog"] #srp-results > li.is-feature-highlight :is(.adlist--item--info, .adlist--item--boldtitle, .adlist--item--price, .boltk-size) { color: rgb(var(--kds-sema-color-on-accent-container-rgb)) !important; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results > li.is-feature-highlight { background: none !important; border-radius: 0; margin: 0 !important; padding: 0 !important; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results > li.is-feature-highlight .adlist--item--imagebox { height: auto !important; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results > li.is-feature-highlight .adlist--item--descarea { background: rgb(var(--kds-sema-color-accent-container-rgb)); border-radius: 0 0 4px 4px;
+  min-height: 103.67px; margin-bottom: 14.33px; }
+/* clothes and the like as the app's grid of two (search-page's gridCat), measured against it: photos
+   3:4 with 8 px around and between (4 px higher than the rows), under them place and date, one line
+   of title, the size in bold, the price, the tags; 118 px from a photo to the next row's, which
+   keeps the room of the app's "Versand möglich" line (not on the website) */
+html.boltk-grid[data-boltk-page="catalog"] #srp-results { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0 8px; padding: 0 8px !important; margin: -4px 0 0 !important; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results > li.adlist--item { margin: 0 !important; padding: 0 !important; flex-direction: column !important; min-width: 0 !important; height: auto !important; min-height: 0 !important; max-height: none !important; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results .adlist--item--imagebox { width: 100% !important; min-width: 0 !important; height: auto !important; aspect-ratio: 3 / 4; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results .adlist--item--descarea { width: auto !important; min-width: 0 !important; min-height: 118px; box-sizing: border-box; padding: 4px 4px 0 !important; gap: 0 !important; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results .adlist--item--boldtitle { display: block !important; white-space: nowrap; text-overflow: ellipsis; margin-top: 3px !important; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results .boltk-size { margin-top: 2.33px !important; font-size: 14px; font-weight: 700; line-height: 17px; color: rgb(var(--kds-sema-color-on-surface-rgb));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results .adlist--item--price { margin-top: -0.67px !important; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results .adlist--item--attributes { margin-top: 4px !important; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results .simpletag.boltk-moved { display: none !important; }
+html.boltk-grid[data-boltk-page="catalog"] #srp-results .adlist--item--attributes:not(:has(.simpletag:not(.boltk-moved))) { display: none !important; }
 /* the site's own "no photo" picture does not load (403): a plain tile with a camera, like the app */
 :is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) img[src*="/srp/nopic"] { visibility: hidden !important; }
 :is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .imagebox:has(img[src*="/srp/nopic"]) {

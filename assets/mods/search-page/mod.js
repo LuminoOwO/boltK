@@ -91,7 +91,44 @@ function isFree(price, href) {
   var p = String(price || '').trim();
   return /^zu verschenken$/i.test(p) || (!p && /\/\d+-192-\d+\/?$/.test(href || ''));
 }
+// The app shows clothes, shoes and the like (Mode & Beauty and Familie, Kind & Baby, with all they
+// hold) as a grid of two, other categories as rows: the category's top one is in the breadcrumb
+// (or is the category itself)
+function gridCat() {
+  var form = d.getElementById('headerbar-search'), c = form && form.querySelector('[name=categoryId]');
+  if (c && /^(153|17)$/.test(c.value)) return true;
+  return [].some.call(d.querySelectorAll('.breadcrumbs .breadcrumbs--entry a[href]'), function (a) {
+    return /c(?:153|17)(?:[^0-9]|$)/.test(a.getAttribute('href').split('/').pop());
+  });
+}
+// In the grid the size is a line of its own above the price, in the words of the category's filter
+// ("M (38)"): the site's tag only has the short key ("m")
+var SIZES = window.__boltkSizes || (window.__boltkSizes = {}); // (kept over boltK's passes, as app-look's saved list)
+function sizeWords(attrs) {
+  for (var k in SIZES) delete SIZES[k];
+  (attrs || []).slice().sort(function (a, b) { return /groesse/.test(b.key) - /groesse/.test(a.key); }).forEach(function (a) {
+    (a.options || []).forEach(function (o) { var k = String(o.key).toLowerCase(); if (!(k in SIZES)) SIZES[k] = o.value; });
+  });
+  [].forEach.call(d.querySelectorAll('#srp-results .boltk-size'), sizeText);
+}
+function sizeText(el) {
+  el.textContent = JSON.parse(el.getAttribute('data-keys')).map(function (k) {
+    var w = SIZES[k.toLowerCase()];
+    return w || (k.length <= 4 ? k.toUpperCase() : k);
+  }).join(', ');
+}
+function sizeLine(li) {
+  var at = li.querySelector('.adlist--item--attributes'), pr = li.querySelector('.adlist--item--price');
+  if (!at || !pr || li.querySelector('.boltk-size')) return;
+  var tags = [].filter.call(at.querySelectorAll('.simpletag'), function (t) { return !t.classList.contains('boltk-buynow'); });
+  if (!tags.length) return;
+  var el = d.createElement('div'); el.className = 'boltk-size';
+  el.setAttribute('data-keys', JSON.stringify(tags.map(function (t) { t.classList.add('boltk-moved'); return t.textContent.trim(); })));
+  sizeText(el);
+  pr.parentNode.insertBefore(el, pr);
+}
 function cards() {
+  var grid = d.documentElement.classList.contains('boltk-grid');
   [].forEach.call(d.querySelectorAll('#srp-results li[data-adid]'), function (li) {
     var dt = li.querySelector('.adlist--item--info--date');
     if (dt && !dt.hasAttribute('data-boltk-date')) { var o = dt.textContent.trim(); dt.setAttribute('data-boltk-date', o); dt.textContent = shortDate(o); }
@@ -109,6 +146,7 @@ function cards() {
       s.classList.add('boltk-buynow');
       s.insertAdjacentHTML('afterbegin', SHIELD);
     });
+    if (grid) sizeLine(li);
     var ib = li.querySelector('.adlist--item--imagebox');
     if (ib && /\btopad\b|-topad\b/.test(li.className) && !ib.querySelector('.boltk-top')) {
       var b = d.createElement('span'); b.className = 'boltk-top'; b.textContent = 'TOP'; ib.appendChild(b);
@@ -345,7 +383,8 @@ function results() {
   };
   var chips = d.createElement('div'); chips.id = 'boltk-chips';
   drawChips(chips, null);
-  catAttrs(function (a) { drawChips(chips, a); });
+  if (gridCat()) d.documentElement.classList.add('boltk-grid');
+  catAttrs(function (a) { drawChips(chips, a); sizeWords(a); });
   // the order is chosen on the filter page, as in the app: the phone page only has "newest", the
   // others come from the desktop page
   var sort = sortNow();
