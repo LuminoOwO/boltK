@@ -3,7 +3,8 @@
 ## 0.2.0 (not released yet)
 
 - The photo viewer as the app's: back, the listing's heart and share in a bar at the top, the
-  photo centred above the count ("1/9" after a camera), on the app's near-black.
+  photo centred above the count ("1/9" after a camera), on the app's near-black; back on the
+  listing, its photo is the one last seen.
 - A listing's card as the app's: its spacing, type sizes and weights, the shipping tag centred
   on the price, the date as the listing's age ("3 weeks ago") with white outline icons, and no
   TOP badge over a paid listing's title. The buyer protection band and the Nachricht button

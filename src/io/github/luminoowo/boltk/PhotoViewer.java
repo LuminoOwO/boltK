@@ -306,6 +306,7 @@ final class PhotoViewer {
     void update() {
         counter.setText(urls.size() > 1 ? (pager.index + 1) + "/" + urls.size() : "");
         counter.setVisibility(urls.size() > 1 ? View.VISIBLE : View.GONE);
+        if (!fromCover) page("if(window.__boltkGalleryTo)__boltkGalleryTo(" + pager.index + ")", null); // (the listing shows it too)
         spinner.setVisibility(bitmaps.length > 0 && at(pager.index) == null ? View.VISIBLE : View.GONE);
         for (int i = pager.index - 1; i <= pager.index + 1; i++) load(i);
     }

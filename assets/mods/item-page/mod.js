@@ -31,6 +31,27 @@ if (boltk.page === 'item') (function () {
     var now = ph.toFixed(1) + ',' + pb.toFixed(1);
     if (now !== told && app && app.photoBox) { told = now; app.photoBox(ph, pb); }
   }
+  // The photo viewer's photo on the page too, as in the app (back from the viewer, the listing shows the
+  // photo last seen): the site's gallery is moved as a finger would, one photo at a time, under the viewer
+  var galleryTarget = -1, galleryBusy = false;
+  window.__boltkGalleryTo = function (i) { galleryTarget = i; if (!galleryBusy) galleryStep(); };
+  function galleryStep() {
+    var l = d.getElementById('vip-ad-picture-list'), kids = l ? [].slice.call(l.children) : [];
+    var cur = kids.indexOf(l && l.querySelector('.active'));
+    if (cur < 0 || galleryTarget < 0 || galleryTarget >= kids.length || cur === galleryTarget || !window.TouchEvent) { galleryBusy = false; return; }
+    galleryBusy = true;
+    var t = kids[cur], dir = galleryTarget > cur ? -1 : 1, x = 224;
+    var ev = function (type, cx) {
+      var tc = new Touch({ identifier: 71, target: t, clientX: cx, clientY: 200, pageX: cx, pageY: 200 });
+      t.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [tc],
+        targetTouches: type === 'touchend' ? [] : [tc], changedTouches: [tc] }));
+    };
+    ev('touchstart', x);
+    var n = 0, move = setInterval(function () {
+      x += dir * 40; ev('touchmove', x);
+      if (++n >= 8) { clearInterval(move); ev('touchend', x); setTimeout(galleryStep, 350); }
+    }, 16);
+  }
   function shapePhotos() {
     var ids = [].map.call(d.querySelectorAll('.breadcrump-link, .breadcrumbs a'), function (a) {
       var m = /\/c(\d+)$/.exec(a.getAttribute('href') || ''); return m ? m[1] : '';
