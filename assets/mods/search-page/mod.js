@@ -174,6 +174,7 @@ function saveButton() {
       .then(function (r) {
         if (!r.ok) throw 0;
         if (on) localStorage.removeItem(key); else localStorage.setItem(key, '1');
+        localStorage.setItem('boltk-searches-at', String(Date.now())); // Favourites › Searches loads again when shown
       }).catch(function () { }).then(function () { b.disabled = false; show(); });
   };
   d.body.appendChild(b);

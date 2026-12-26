@@ -29,7 +29,14 @@ if (boltk.page === 'item') (function () {
       if (app && app.share) app.share(location.href.split('#')[0], t.textContent);
     }));
     d.body.appendChild(bar);
-    function paint() { var on = saved(); heart.innerHTML = on ? HEART_ON : HEART; heart.classList.toggle('on', on); }
+    var was = null;
+    function paint() {
+      var on = saved();
+      heart.innerHTML = on ? HEART_ON : HEART; heart.classList.toggle('on', on);
+      // saved or no longer: Favourites, if open in its tab, loads again when next shown (app-look)
+      if (was !== null && was !== on) try { localStorage.setItem('boltk-fav-at', String(Date.now())); } catch (e) { }
+      was = on;
+    }
     paint();
     var w = watch();
     if (w && window.MutationObserver) new MutationObserver(paint).observe(w, { attributes: true });
