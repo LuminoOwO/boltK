@@ -250,6 +250,7 @@ html[data-boltk-page="member"] .userprofile--usersince::before { -webkit-mask: u
 html[data-boltk-page="member"] #boltk-pagebar .t .n { display: flex; flex-direction: column; min-width: 0; }
 html[data-boltk-page="member"] #boltk-pagebar .t .n > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html[data-boltk-page="member"] #boltk-pagebar .t b { font-size: 15px; font-weight: 600; line-height: 18px; }
+html[data-boltk-page="member"] #srp-results .simpletag.boltk-buynow { display: none !important; } /* the app shows no "Direkt kaufen" on a seller's page (it does in results) */
 html[data-boltk-page="member"] #boltk-pagebar .t small { font-size: 12px; font-weight: 400; line-height: 14px; }
 html[data-boltk-page="member"] #boltk-pagebar .back { color: rgb(var(--kds-sema-color-interactive-rgb)); }
 /* the rows */

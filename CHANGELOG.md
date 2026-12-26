@@ -2,6 +2,7 @@
 
 ## 0.2.0 (not released yet)
 
+- A seller's page shows no "Direkt kaufen" tags, as in the app (results still do).
 - The search filters in the app's words: unset filters say "Alle", "Privat & Gewerblich" or
   "Angebote & Gesuche", a set one is in the accent colour, "Anbieter" is "Verkäufer", a
   category's second "Versand" row is gone, and Reset stays grey while only a category is set.
