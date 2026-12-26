@@ -20,8 +20,7 @@
   the outline fitted to it (on phones that can't decode AVIF photos themselves the cover stayed
   blank: boltK notices that once and asks for WebP from then on).
 - Messages closer to the app: listing photos as large as the app's, no "all loaded" line, the
-  Select button in line with the title; a chat read down to the newest message stays there when
-  the keyboard opens.
+  Select button in line with the title.
 - Title bars as tall as the app's (64 px).
 - Search results closer to the app: the TOP badge in the app's lavender, "Direkt kaufen" as the
   app's chip with the buyer protection shield.
@@ -34,6 +33,14 @@
 - Further down a listing, as in the app: the details without the category row and in tighter
   rows, the description cut after three lines with "Show more", a "Message" button in the
   seller's card, and "Similar listings" as the heading of the listings under it.
+
+## 0.1.2 (2026-12-26)
+
+- Search results: some cards (often TOP listings) showed no price. The site cuts a card's
+  description short, sometimes in the middle of a tag, and the price ended up inside the hidden
+  description; it now shows under the title again.
+- A chat read down to its newest message stays there when the keyboard opens (the newest
+  messages used to slide out of view under it).
 
 ## 0.1.1 (2026-12-26)
 
