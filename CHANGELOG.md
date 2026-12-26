@@ -23,6 +23,8 @@
   Select button in line with the title; a chat read down to the newest message stays there when
   the keyboard opens.
 - Title bars as tall as the app's (64 px).
+- Home's Galerie as in the app: larger cards with 4:3 photos, two-line titles and the price
+  under them, the row running from edge to edge.
 - Fast inbox (new mod, on): Messages and your chats show at once, as they looked when you last
   left them, while the live page loads.
 - Save photos (new mod, on): a save button in the photo viewer, for the photo on screen or all of

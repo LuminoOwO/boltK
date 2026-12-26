@@ -110,6 +110,16 @@ html[data-boltk-page="home"] #page-content { display: flex; flex-direction: colu
 html[data-boltk-page="home"] #home-adgallery { margin-top: 16px !important; }
 html[data-boltk-page="home"] #home-adgallery > header { font-size: 17px !important; font-weight: 700 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; margin-bottom: 8px; }
 html[data-boltk-page="home"] #home-adgallery > header * { display: none; }
+/* the gallery's cards as large as the app's: 4:3 photos with small corners, two-line titles, the price under them */
+html[data-boltk-page="home"] #home-adgallery .adgallery--items { scrollbar-width: none; margin: 0 -15px 0 -7px !important; width: auto !important; max-width: none !important; } /* the section is 15 px in: the row starts 8 px from the edge and runs to the other */
+html[data-boltk-page="home"] #home-adgallery .adgallery--items > ul { display: flex !important; gap: 8px; width: max-content !important; padding: 0 8px 0 0 !important; margin: 0 !important; }
+html[data-boltk-page="home"] #home-adgallery .adgallery--items > ul > li { float: none !important; flex: 0 0 145px; width: 145px !important; margin: 0 !important; padding: 0 !important; }
+html[data-boltk-page="home"] #home-adgallery .adgallery--imagecontainer, html[data-boltk-page="home"] #home-adgallery .adgallery--itemimage {
+  width: 145px !important; height: 108px !important; margin: 0 !important; padding: 0 !important; border-radius: 4px; overflow: hidden; }
+html[data-boltk-page="home"] #home-adgallery .adgallery--itemimage img { width: 100% !important; height: 100% !important; object-fit: cover !important; max-width: none !important; max-height: none !important; }
+html[data-boltk-page="home"] #home-adgallery .adgallery--itemtitle { font-size: 15px !important; line-height: 17px !important; height: 34px; margin: 16px 0 0 !important; padding: 0 4px !important;
+  white-space: normal !important; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
+html[data-boltk-page="home"] #home-adgallery .adgallery--itemprice { font-size: 17px !important; line-height: 22px !important; margin: 2px 0 0 !important; padding: 0 4px !important; }
 #boltk-feed { padding: 16px 12px 24px; }
 #boltk-feed h2 { font-size: 17px; font-weight: 700; margin: 0 0 10px; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
 #boltk-feed .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 8px; }
