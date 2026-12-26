@@ -244,16 +244,16 @@ if (boltk.page === 'catalog' && d.body) {
 
 // Back on the filter page closes an open row first (the site shows it by the address's #part only),
 // unless a chip opened it: then Back goes straight back to the results, like the app's sheet
-var chipRow = false;
+// (on the page, not in this script: mods run again on every pass, each in its own scope)
 // a row opens at the top (the site scrolls to where its list was: its search field would sit under the bar)
 if (boltk.page === 'filters') addEventListener('hashchange', function () {
   if (/^#refine-editor/.test(location.hash)) setTimeout(function () { scrollTo(0, 0); }, 0);
 });
-if (boltk.page === 'filters' && boltk.onBack) boltk.onBack(function () {
-  if (chipRow || !/^#refine-editor/.test(location.hash)) return false;
+if (boltk.page === 'filters' && boltk.onBack) boltk.once('filters-back', function () { boltk.onBack(function () {
+  if (h.boltkChipRow || !/^#refine-editor/.test(location.hash)) return false;
   location.hash = '';
   return true;
-});
+}); });
 
 // the filter page opened by a chip: that row opens at once (the site's own row, as if tapped)
 if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () {
@@ -265,7 +265,7 @@ if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () 
     if (lab) lab.textContent = tx.apply || 'Apply';
   }
   history.replaceState(history.state, '', location.pathname + location.search);
-  chipRow = true;
+  h.boltkChipRow = true;
   h.classList.add('boltk-row-opening'); // the list doesn't flash up first
   var shown = function () {
     var ed = /^#refine-editor/.test(location.hash) && d.querySelector(location.hash);
