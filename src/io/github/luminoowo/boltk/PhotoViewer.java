@@ -272,6 +272,8 @@ final class PhotoViewer {
                     ImageCache.Result r = a.images.open(url, null);
                     if (r != null) b = decode(r.in, max);
                 } catch (Exception ignored) { }
+                // the copy the pages loaded may be AVIF, which not every phone can decode: then a JPEG
+                if (b == null) b = jpeg(url, max);
                 final Bitmap bmp = b;
                 a.ui.post(new Runnable() {
                     @Override public void run() {
@@ -283,6 +285,24 @@ final class PhotoViewer {
                 });
             }
         });
+    }
+
+    /** The photo as JPEG, straight from the image server (asked for by type), not kept. */
+    static Bitmap jpeg(String url, int max) {
+        try {
+            java.net.HttpURLConnection con = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            con.setConnectTimeout(15000);
+            con.setReadTimeout(20000);
+            con.setRequestProperty("Accept", "image/jpeg,image/png;q=0.8");
+            try {
+                if (con.getResponseCode() != 200) return null;
+                return decode(con.getInputStream(), max);
+            } finally {
+                con.disconnect();
+            }
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     static Bitmap decode(InputStream in, int max) throws java.io.IOException {

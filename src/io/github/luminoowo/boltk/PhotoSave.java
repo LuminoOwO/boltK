@@ -97,7 +97,37 @@ final class PhotoSave {
         byte[] buf = new byte[16384];
         int n;
         try { while ((n = in.read(buf)) > 0) out.write(buf, 0, n); } finally { in.close(); }
-        return out.size() > 0 ? out.toByteArray() : null;
+        byte[] d = out.size() > 0 ? out.toByteArray() : null;
+        // the copy the pages loaded may be AVIF/HEIF (an "ftyp" box): saved as .jpg it wouldn't open
+        if (d != null && d.length > 12 && d[4] == 'f' && d[5] == 't' && d[6] == 'y' && d[7] == 'p') {
+            byte[] j = jpegFromServer(url);
+            if (j != null) return j;
+        }
+        return d;
+    }
+
+    /** The photo as JPEG, straight from the image server (asked for by type). */
+    static byte[] jpegFromServer(String url) {
+        try {
+            java.net.HttpURLConnection con = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            con.setConnectTimeout(15000);
+            con.setReadTimeout(20000);
+            con.setRequestProperty("Accept", "image/jpeg,image/png;q=0.8");
+            try {
+                if (con.getResponseCode() != 200) return null;
+                InputStream in = con.getInputStream();
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int n;
+                try { while ((n = in.read(buf)) > 0) out.write(buf, 0, n); } finally { in.close(); }
+                byte[] d = out.toByteArray();
+                return d.length > 3 && (d[0] & 0xFF) == 0xFF && (d[1] & 0xFF) == 0xD8 || mime(d).equals("image/png") ? d : null;
+            } finally {
+                con.disconnect();
+            }
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     static byte[] jpeg(byte[] webp) {
