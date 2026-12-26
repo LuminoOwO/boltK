@@ -446,6 +446,7 @@ final class Placeholder {
         // the photos were opened full screen from the cover: the page's own, all of them, take over
         if (a.viewer.fromCover && w == a.visibleWeb()) {
             final String from = w.getUrl();
+            a.viewer.web = w; // (its heart and share)
             w.evaluateJavascript("window.boltk&&boltk.photoList?boltk.photoList():'[]'", new android.webkit.ValueCallback<String>() {
                 @Override public void onReceiveValue(String v) {
                     try { a.viewer.more(new org.json.JSONTokener(v).nextValue().toString(), from); } catch (Exception ignored) { }

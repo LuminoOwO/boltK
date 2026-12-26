@@ -33,15 +33,20 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Full-screen photo viewer for item photos, like the official app's: black, a "Close" pill at the
- * top, photos side by side (swipe), pinch or double-tap to zoom, swipe down to close.
+ * Full-screen photo viewer for item photos, like the official app's: near-black, back, heart and
+ * share in a bar at the top, the photo centred between it and the count (a camera, "1/9"), photos
+ * side by side (swipe), pinch or double-tap to zoom, swipe down to close.
  */
 final class PhotoViewer {
+    /** The app's viewer background. */
+    static final int BG = 0xFF0C0C0B;
     final MainActivity a;
     final FrameLayout view;
     final Pager pager;
-    final TextView close, counter;
-    final android.widget.ImageView save;
+    final TextView counter;
+    final android.widget.ImageView close, save, heart, share;
+    /** The listing the photos are from (its heart and share). */
+    android.webkit.WebView web;
     /** The page the photos are from (names the saved files), and the save mod's settings while it is on. */
     String page;
     org.json.JSONObject saveSettings;
@@ -60,7 +65,7 @@ final class PhotoViewer {
     PhotoViewer(MainActivity act) {
         a = act;
         view = new FrameLayout(a);
-        view.setBackgroundColor(Color.BLACK);
+        view.setBackgroundColor(BG);
         view.setVisibility(View.GONE);
         view.setClickable(true);
         pager = new Pager(a);
@@ -70,46 +75,79 @@ final class PhotoViewer {
         spinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(0x99FFFFFF));
         view.addView(spinner, new FrameLayout.LayoutParams(a.dp(36), a.dp(36), Gravity.CENTER));
 
-        close = new TextView(a);
-        close.setText(R.string.close_viewer);
-        close.setTextColor(Color.WHITE);
-        close.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        close.setGravity(Gravity.CENTER);
-        close.setPadding(a.dp(14), 0, a.dp(14), 0);
-        GradientDrawable pill = new GradientDrawable();
-        pill.setColor(0x33000000);
-        pill.setStroke(a.dp(1), Color.WHITE);
-        pill.setCornerRadius(a.dp(4));
-        close.setBackground(pill);
-        close.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { close(); }
+        // the app's bar: back at the left, the listing's heart and share at the right (the page's own
+        // buttons do the work: heartState(), the page's share)
+        FrameLayout bar = new FrameLayout(a);
+        view.addView(bar, new FrameLayout.LayoutParams(-1, a.dp(64), Gravity.TOP));
+        close = icon(bar, R.drawable.ic_v_back, a.getString(R.string.close_viewer), Gravity.START, 4, new Runnable() {
+            @Override public void run() { close(); }
         });
-        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(-2, a.dp(32), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        cl.topMargin = a.dp(12);
-        view.addView(close, cl);
-
-        save = new android.widget.ImageView(a);
-        save.setImageResource(R.drawable.ic_v_save);
-        save.setScaleType(android.widget.ImageView.ScaleType.CENTER);
-        save.setContentDescription(a.getString(R.string.save_photo));
-        GradientDrawable round = new GradientDrawable();
-        round.setColor(0x33000000);
-        round.setShape(GradientDrawable.OVAL);
-        save.setBackground(round);
-        save.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { saveMenu(); }
+        share = icon(bar, R.drawable.ic_v_share, a.getString(R.string.it_share), Gravity.END, 4, new Runnable() {
+            @Override public void run() { page("var b=document.querySelector('#boltk-itembar .share');if(b)b.click()", null); }
         });
-        FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(a.dp(40), a.dp(40), Gravity.TOP | Gravity.END);
-        sl.topMargin = a.dp(8);
-        sl.rightMargin = a.dp(10);
-        view.addView(save, sl);
+        heart = icon(bar, R.drawable.ic_v_heart, a.getString(R.string.t_save), Gravity.END, 52, new Runnable() {
+            @Override public void run() {
+                page("var b=document.querySelector('#boltk-itembar .heart');if(b)b.click()", null);
+                view.postDelayed(new Runnable() { @Override public void run() { heartState(); } }, 500);
+                view.postDelayed(new Runnable() { @Override public void run() { heartState(); } }, 1600);
+            }
+        });
+        save = icon(bar, R.drawable.ic_v_save, a.getString(R.string.save_photo), Gravity.END, 100, new Runnable() {
+            @Override public void run() { saveMenu(); }
+        });
 
+        // the count under the photo, a camera before it, as in the app
         counter = new TextView(a);
-        counter.setTextColor(0xCCFFFFFF);
+        counter.setTextColor(Color.WHITE);
         counter.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        nl.bottomMargin = a.dp(24);
+        counter.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        counter.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_v_camera, 0, 0, 0);
+        counter.setCompoundDrawablePadding(a.dp(5));
+        counter.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout.LayoutParams nl = new FrameLayout.LayoutParams(-2, a.dp(18), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        nl.bottomMargin = Math.round(111.67f * a.getResources().getDisplayMetrics().density);
         view.addView(counter, nl);
+    }
+
+    /** A 48 dp round icon button in the bar, `from` dp from its side. */
+    android.widget.ImageView icon(FrameLayout bar, int res, String label, int side, int from, final Runnable fn) {
+        android.widget.ImageView b = new android.widget.ImageView(a);
+        b.setImageResource(res);
+        b.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+        b.setContentDescription(label);
+        android.util.TypedValue tv = new android.util.TypedValue();
+        a.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true);
+        if (tv.resourceId != 0) b.setBackgroundResource(tv.resourceId);
+        b.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { fn.run(); } });
+        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(a.dp(48), a.dp(48), Gravity.CENTER_VERTICAL | side);
+        if (side == Gravity.START) l.leftMargin = a.dp(from); else l.rightMargin = a.dp(from);
+        bar.addView(b, l);
+        return b;
+    }
+
+    /** Runs js in the listing the photos are from; its result (a string) to then, if any. */
+    void page(String js, android.webkit.ValueCallback<String> then) {
+        if (web != null) web.evaluateJavascript("(function(){" + js + "})()", then);
+    }
+
+    /** The heart as the listing's: filled when it is saved; gone where the listing has none (yet). */
+    void heartState() {
+        page("var b=document.querySelector('#boltk-itembar .heart');return b?(b.classList.contains('on')?'on':'off'):''", new android.webkit.ValueCallback<String>() {
+            @Override public void onReceiveValue(String v) {
+                boolean on = "\"on\"".equals(v), off = "\"off\"".equals(v);
+                heart.setVisibility(on || off ? View.VISIBLE : View.GONE);
+                share.setVisibility(on || off ? View.VISIBLE : View.GONE);
+                heart.setImageResource(on ? R.drawable.ic_v_heart_on : R.drawable.ic_v_heart);
+                placeSave();
+            }
+        });
+    }
+
+    /** The save button left of the heart (or where the heart would be, without one). */
+    void placeSave() {
+        FrameLayout.LayoutParams l = (FrameLayout.LayoutParams) save.getLayoutParams();
+        l.rightMargin = a.dp(heart.getVisibility() == View.VISIBLE ? 100 : 4);
+        save.setLayoutParams(l);
     }
 
     View view() { return view; }
@@ -131,6 +169,8 @@ final class PhotoViewer {
         if (list.isEmpty()) return;
         saveSettings = PhotoSave.settings(a);
         save.setVisibility(saveSettings != null ? View.VISIBLE : View.GONE);
+        heart.setVisibility(View.GONE); share.setVisibility(View.GONE); placeSave();
+        heartState();
         generation++;
         urls = list;
         bitmaps = new Bitmap[list.size()];
@@ -145,8 +185,8 @@ final class PhotoViewer {
         open = true;
         savedStatus = w.getStatusBarColor();
         savedNav = w.getNavigationBarColor();
-        w.setStatusBarColor(Color.BLACK);
-        w.setNavigationBarColor(Color.BLACK);
+        w.setStatusBarColor(BG);
+        w.setNavigationBarColor(BG);
         // light icons on black; still laid out behind the status bar, so nothing under the viewer moves
         w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
         update();
@@ -190,6 +230,7 @@ final class PhotoViewer {
         if (pager.index != 0) pager.reset(0);
         update();
         pager.invalidate();
+        heartState();
     }
 
     Bitmap at(int i) {
@@ -263,7 +304,8 @@ final class PhotoViewer {
     }
 
     void update() {
-        counter.setText(urls.size() > 1 ? (pager.index + 1) + " / " + urls.size() : "");
+        counter.setText(urls.size() > 1 ? (pager.index + 1) + "/" + urls.size() : "");
+        counter.setVisibility(urls.size() > 1 ? View.VISIBLE : View.GONE);
         spinner.setVisibility(bitmaps.length > 0 && at(pager.index) == null ? View.VISIBLE : View.GONE);
         for (int i = pager.index - 1; i <= pager.index + 1; i++) load(i);
     }
@@ -507,10 +549,12 @@ final class PhotoViewer {
         }
 
         /** The photo's size on screen at scale 1 (fitted). */
+        /** The photo fitted into the app's photo area: under the bar, 192.67 dp above the foot (the count's room). */
         RectF fit(Bitmap b) {
-            float s = Math.min(getWidth() / (float) b.getWidth(), getHeight() / (float) b.getHeight());
-            float w = b.getWidth() * s, h = b.getHeight() * s;
-            return new RectF((getWidth() - w) / 2f, (getHeight() - h) / 2f, (getWidth() + w) / 2f, (getHeight() + h) / 2f);
+            float d = getResources().getDisplayMetrics().density, top = 64 * d, bot = Math.max(top + 1, getHeight() - 192.67f * d);
+            float s = Math.min(getWidth() / (float) b.getWidth(), (bot - top) / (float) b.getHeight());
+            float w = b.getWidth() * s, h = b.getHeight() * s, cy = (top + bot) / 2f;
+            return new RectF((getWidth() - w) / 2f, cy - h / 2f, (getWidth() + w) / 2f, cy + h / 2f);
         }
 
         void clampPan() {

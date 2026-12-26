@@ -1614,6 +1614,7 @@ public class MainActivity extends Activity {
                 @Override public void run() {
                     if (owner != visibleWeb()) return;
                     viewer.page = owner.getUrl();
+                    viewer.web = owner;
                     viewer.show(json, index);
                 }
             });
