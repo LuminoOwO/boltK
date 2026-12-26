@@ -96,6 +96,7 @@ Errors are caught per mod and logged to the console as `boltK mod <id>:`.
 | `boltk.texts` | the app's own UI strings (`inbox`, `favourites`, `myads`, `post`, `save`, `share`, `back`, `settings`, `location`, `category`, `price`, `filters`, …) |
 | `boltk.settings` | this mod's settings values (see Settings) |
 | `boltk.once(key, fn)` | runs `fn` once per document |
+| `boltk.ready()` | says the page is whole: the app shows it at once instead of waiting until it has held still for 200 ms. Call it only when you know nothing visible is still to come (the filter page calls it once the site has drawn the rows of its categories) |
 | `boltk.fetchPage(url)` | `fetch(url)` with the site's cookies, like opening the page. Gives the `Response` |
 | `boltk.ready(el)` | whether you can add to `el` now. The site's React takes over the page's HTML a while after it shows; adding inside a part it hasn't taken over yet makes it throw that part away and build it again (its loading skeleton flashes). When this says `false`, skip the change: the mods run again once `el` is ready. Adding to `document.body` is always fine |
 | `boltk.onBack(fn)` | Back: `fn` is called before the app goes back; return `true` when it closed something of yours (a menu, a sheet) and Back stops there. Register once per page (in `boltk.once`) |

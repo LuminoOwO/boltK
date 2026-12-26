@@ -181,4 +181,48 @@ final class SiteFiles {
             con.disconnect();
         }
     }
+
+    // ---- The category tree ----
+    // The filter page loads the site's whole category tree (538 KB of JSON, the same for everyone,
+    // sent no-store) every time it opens. The page hands its copy to the app (Bridge.keepTree), and
+    // for a day the page's own request for it is answered from that copy. The app never fetches it.
+    static final String TREE_URL = "https://api.kleinanzeigen.de/api/mweb/s-kategorie-baum";
+    static final long TREE_AGE = 24L * 60 * 60 * 1000;
+
+    File treeFile() { return new File(dir, "category-tree.json"); }
+
+    boolean treeFresh() {
+        File f = treeFile();
+        return f.isFile() && f.length() > 0 && System.currentTimeMillis() - f.lastModified() < TREE_AGE;
+    }
+
+    /** Keeps the tree the filter page loaded (only what looks like it: a list starting at "Alle Kategorien"). */
+    void keepTree(final String json) {
+        if (json == null || json.length() > 4 * 1000 * 1000 || !json.startsWith("[{\"id\":0,")) return;
+        fetcher.execute(new Runnable() {
+            @Override public void run() {
+                try {
+                    dir.mkdirs();
+                    File part = new File(dir, "category-tree.json.part");
+                    OutputStream out = new FileOutputStream(part);
+                    try { out.write(json.getBytes("UTF-8")); } finally { out.close(); }
+                    if (!part.renameTo(treeFile())) part.delete();
+                } catch (Exception ignored) { }
+            }
+        });
+    }
+
+    /** The page's request for the tree, answered from the kept copy while it is fresh, else null. */
+    WebResourceResponse tree(WebResourceRequest req) {
+        if (!"GET".equals(req.getMethod()) || !TREE_URL.equals(req.getUrl().toString()) || !treeFresh()) return null;
+        try {
+            Map<String, String> h = new HashMap<String, String>();
+            h.put("Access-Control-Allow-Origin", "https://www.kleinanzeigen.de"); // as the server answers
+            h.put("Access-Control-Allow-Credentials", "true");
+            h.put("Cache-Control", "no-store");
+            return new WebResourceResponse("application/json", "utf-8", 200, "OK", h, new FileInputStream(treeFile()));
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

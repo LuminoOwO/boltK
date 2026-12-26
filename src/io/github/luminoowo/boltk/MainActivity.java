@@ -1433,6 +1433,21 @@ public class MainActivity extends Activity {
          * fetched once per listing, without cookies (it needs no account), and the answer goes to
          * window.__boltkFacts(facts) on the asking page, or null.
          */
+        /** Whether the app has a fresh copy of the site's category tree (SiteFiles.tree). */
+        @android.webkit.JavascriptInterface
+        public boolean treeFresh() { return site.treeFresh(); }
+
+        /** The category tree the filter page loaded, to keep: only from the site's filter page. */
+        @android.webkit.JavascriptInterface
+        public void keepTree(final String json) {
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    String at = pageUrls.get(owner);
+                    if (at != null && "filters".equals(Skeleton.kind(at)) && isSite(Uri.parse(at))) site.keepTree(json);
+                }
+            });
+        }
+
         @android.webkit.JavascriptInterface
         public void listingFacts(final String url) {
             final Uri u = Uri.parse(url);
@@ -1838,6 +1853,8 @@ public class MainActivity extends Activity {
                         null, new ByteArrayInputStream(new byte[0]));
             }
             cookies.onRequest(v, req); // may ask first, for a payment box of another company
+            WebResourceResponse tree = site.tree(req);
+            if (tree != null) return tree;
             WebResourceResponse kept = site.intercept(req);
             return kept != null ? kept : images.intercept(req);
         }

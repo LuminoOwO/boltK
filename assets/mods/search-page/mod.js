@@ -575,6 +575,25 @@ function buyNow() {
 if (boltk.page === 'filters') {
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', sheet); else sheet();
   boltk.once('filter-sheet', function () { addEventListener('hashchange', function () { setTimeout(sheet, 0); }); });
+  // The page is whole once the site has its categories (api.kleinanzeigen.de …/s-kategorie-baum):
+  // a category's own rows are drawn from them a few ms later. Then it is shown at once, not after
+  // holding still for a while.
+  if (boltk.ready && window.PerformanceObserver) boltk.once('filter-ready', function () {
+    var app = window.boltkApp;
+    var go = function () {
+      setTimeout(function () { if (d.readyState === 'loading') return d.addEventListener('DOMContentLoaded', go); sheet(); boltk.ready(); }, 20);
+      // the app keeps the tree for a day (it answers the page's next requests for it from that copy):
+      // once a day it is loaded here again for it, after the page has drawn its rows
+      if (app && app.treeFresh && !app.treeFresh()) setTimeout(function () {
+        fetch('https://api.kleinanzeigen.de/api/mweb/s-kategorie-baum', { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.ok ? r.text() : null; }).then(function (t) { if (t) app.keepTree(t); }).catch(function () { });
+      }, 1500);
+    };
+    var tree = function (l) { return l.some(function (e) { return /\/s-kategorie-baum/.test(e.name); }); };
+    if (tree(performance.getEntriesByType('resource'))) return go();
+    var po = new PerformanceObserver(function (l) { if (tree(l.getEntries())) { po.disconnect(); go(); } });
+    po.observe({ type: 'resource', buffered: true });
+  });
 }
 
 // A listing's similar listings and a seller's ads (the same cards): Direkt kaufen as the app's chip there too

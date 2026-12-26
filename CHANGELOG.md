@@ -89,6 +89,11 @@
 - Favourites with nothing saved (saved ads and saved searches): the picture as large as the
   app's, in the middle and without the shadow under it, so the heading, the text and the button
   sit where the app has them.
+- The filter page opens about 0.2-0.4 s sooner and whole: the page loaded the site's whole list of
+  categories (half a megabyte, the same for everyone) every time it opened, and a category's own
+  rows (Art, Marke...) could appear a moment after the rest. boltK keeps that list for a day (from
+  the page itself; the app never asks the site for it) and shows the page as soon as those rows are
+  there. Mods can say a page is whole with `boltk.ready()`.
 - Sign-in in the colour scheme: its button, links and Passkey button in the scheme's colours, and
   in dark mode the app's background.
 - In a chat, links and email addresses break where the app breaks them (after the "//", before a
