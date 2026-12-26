@@ -100,6 +100,7 @@ function layout() {
   [].forEach.call(d.querySelectorAll('.breadcrumbs .breadcrumbs--entry a[href]'), function (a) {
     var m = /c(\d+)/.exec(a.getAttribute('href').split('/').pop() || ''); if (m) ids.push(m[1]);
   });
+  d.documentElement.setAttribute('data-boltk-shape', window.__boltkPhotoShape(ids)); // (the listing's photo when a card is tapped)
   if (ids.some(function (i) { return i === '153' || i === '17'; })) return 'boltk-grid';
   if (ids.indexOf('195') >= 0) return 'boltk-wide';
   return '';

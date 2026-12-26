@@ -239,6 +239,12 @@
   };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', shutOut); else shutOut();
   var ITEM = /^\/s-anzeige\//;
+  // A listing photo's shape in the app, by its category's ids (a breadcrumb's, the search's): clothes and
+  // the like 3:4, vehicles (Auto, Rad & Boot), homes and jobs 4:3, all else square (item-page, search-page)
+  window.__boltkPhotoShape = function (ids) {
+    var has = function (l) { return ids.some(function (i) { return l.indexOf(i) >= 0; }); };
+    return has(['153', '17']) ? 'tall' : has(['210', '195', '102']) ? 'wide' : 'square';
+  };
   // A listing card's title and price (results, Home, a business's page): the app shows them over the
   // listing's outline at once, as the app does, until the listing is there
   var cardInfo = function (box) {
@@ -246,7 +252,7 @@
     var title = q('.adlist--item--boldtitle, [data-boltk-pro="ti"], #boltk-feed .ti');
     if (!title || title.length > 300) return null;
     return { title: title, price: q('.adlist--item--price, [data-boltk-pro="pr"], #boltk-feed .pr'), top: !!box.querySelector('.boltk-top'),
-      tall: h.classList.contains('boltk-grid') }; // (clothes and the like: the listing's photo is 3:4, search-page's layout)
+      shape: h.getAttribute('data-boltk-shape') || '' }; // (the listing photo's shape by category: search-page / item-page set it)
   };
   var flow = /^\/(gdpr|pur|p-|m-einloggen|m-abmelden|m-passwort|m-registrieren|m-zahlung|zahlung|liberty|sicher-bezahlen|kaufen|checkout)/;
   var pushable = function (u) {

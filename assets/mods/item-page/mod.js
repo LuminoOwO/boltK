@@ -17,22 +17,25 @@ if (boltk.page === 'item') (function () {
     b.setAttribute('aria-label', label); b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fn(); };
     return b;
   }
-  // The photos as in the app: clothes and the like (Mode & Beauty and Familie, Kind & Baby, in the
-  // breadcrumb) 3:4, with the card over the photo's lower edge; anything else 4:3 with the card 16 px
-  // under it. The app's cover on a tap takes the same box (Placeholder.photoBox, pageBox).
+  // The photos as in the app, by the breadcrumb's top category: clothes and the like (Mode & Beauty,
+  // Familie, Kind & Baby) 3:4 and most others square, the card over the photo's lower edge; vehicles
+  // (Auto, Rad & Boot), homes and jobs 4:3 with the card 16 px under it, whatever the photo's own
+  // shape. The app's cover on a tap takes the same box (Placeholder.photoBox, pageBox).
   var told = '';
-  function fitPhoto(tall) {
-    var sb = app && app.statusInset ? app.statusInset() : 0, w = innerWidth || 448;
-    var ph = tall ? Math.min(w * 4 / 3, (innerHeight || 800) * 0.7 + sb) : w * 0.75, pb = tall ? ph : ph + 36;
+  function fitPhoto(shape) {
+    var sb = app && app.statusInset ? app.statusInset() : 0, w = innerWidth || 448, wide = shape === 'wide';
+    var ph = wide ? w * 0.75 : Math.min(shape === 'tall' ? w * 4 / 3 : w, (innerHeight || 800) * 0.7 + sb), pb = wide ? ph + 36 : ph;
+    h.setAttribute('data-boltk-shape', shape); // (its similar listings open in the same shape)
     h.style.setProperty('--boltk-ph', ph.toFixed(1) + 'px');
     h.style.setProperty('--boltk-pb', pb.toFixed(1) + 'px');
     var now = ph.toFixed(1) + ',' + pb.toFixed(1);
     if (now !== told && app && app.photoBox) { told = now; app.photoBox(ph, pb); }
   }
   function shapePhotos() {
-    fitPhoto([].some.call(d.querySelectorAll('.breadcrump-link, .breadcrumbs a'), function (a) {
-      return /\/c(?:153|17)(?:[^0-9]|$)/.test(a.getAttribute('href') || '');
-    }));
+    var ids = [].map.call(d.querySelectorAll('.breadcrump-link, .breadcrumbs a'), function (a) {
+      var m = /\/c(\d+)$/.exec(a.getAttribute('href') || ''); return m ? m[1] : '';
+    });
+    fitPhoto(window.__boltkPhotoShape(ids));
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', shapePhotos); else shapePhotos();
   function watch() { return d.getElementById('vip-action-watchlist'); }

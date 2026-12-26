@@ -66,7 +66,7 @@ html[data-boltk-page="item"] .ctacontainer--cta:only-child, html[data-boltk-page
   background: rgb(var(--kds-sema-color-primary-rgb)) !important; color: rgb(var(--kds-sema-color-on-primary-rgb)) !important; border-color: transparent !important; }
 /* The photos as the app has them, from the top of the screen (under the status bar): 3:4 for clothes
    and the like with the card over the photo's foot, else 4:3 with the card 16 px under it (mod.js). */
-html[data-boltk-page="item"] { --boltk-ph: 75vw; --boltk-pb: calc(75vw + 36px); } /* 4:3 until item-page knows the category */
+html[data-boltk-page="item"] { --boltk-ph: 100vw; --boltk-pb: 100vw; } /* square (most listings) until item-page knows the category */
 html[data-boltk-page="item"] #vip-ad-picture-box, html[data-boltk-page="item"] #vip-ad-picture-list, html[data-boltk-page="item"] #vip-ad-picture-list > li { height: var(--boltk-pb) !important; max-height: none !important; }
 html[data-boltk-page="item"] #vip-ad-picture-list > li img { width: 100% !important; height: var(--boltk-ph) !important; min-height: 0 !important; align-self: flex-start !important; object-fit: cover !important; max-height: none !important; } /* (the gallery script sets min-height: 100%; its slide centres the photo) */
 /* if the site's gallery script has not started (seen once, right after an install): a plain swipeable strip */
