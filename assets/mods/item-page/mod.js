@@ -15,6 +15,26 @@ if (boltk.page === 'item') (function () {
     b.setAttribute('aria-label', label); b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fn(); };
     return b;
   }
+  // The photos as tall as the first one is at full width, as in the app, up to a square (and 70 % of
+  // the screen): the tapped card's photo tells its shape at once (inject.js keeps it), the page's own
+  // once it has loaded. Shorter than that: shown whole, the card 16 px under it. Placeholder.java
+  // covers a loading listing the same way (photoBox).
+  function fitPhoto(r) {
+    if (!(r > 0.2 && r < 5)) return;
+    var sb = app && app.statusInset ? app.statusInset() : 0, w = innerWidth || 448;
+    var cap = Math.min(w, (innerHeight || 800) * 0.7 + sb), ph = w * r, pb = ph + 36;
+    if (pb > cap) ph = pb = cap;
+    h.style.setProperty('--boltk-ph', ph.toFixed(1) + 'px');
+    h.style.setProperty('--boltk-pb', pb.toFixed(1) + 'px');
+  }
+  var adId = (location.pathname.match(/\/(\d+)-\d+-\d+\/?$/) || [])[1];
+  try { fitPhoto((JSON.parse(localStorage.getItem('boltk-ratio') || '{}') || {})[adId]); } catch (e) { }
+  (function first(tries) {
+    var i = d.querySelector('#vip-ad-picture-list img');
+    if (!i) { if (d.readyState === 'loading' || tries < 20) setTimeout(function () { first(tries + 1); }, 50); return; }
+    var got = function () { if (i.naturalWidth) fitPhoto(i.naturalHeight / i.naturalWidth); };
+    if (i.complete) got(); else i.addEventListener('load', got, { once: true });
+  })(0);
   function watch() { return d.getElementById('vip-action-watchlist'); }
   function saved() { var w = watch(); return !!w && (w.getAttribute('data-is-on-watchlist') === 'true' || w.classList.contains('is-on-watchlist')); }
   function build() {
@@ -36,7 +56,12 @@ if (boltk.page === 'item') (function () {
     var pics = d.getElementById('vip-ad-pictures');
     function scrolled() {
       var edge = pics ? pics.getBoundingClientRect().bottom : 0;
-      bar.classList.toggle('solid', !pics || edge < 60);
+      var solid = !pics || edge < (bar.offsetHeight || 60);
+      if (solid !== bar.classList.contains('solid') || !bar.hasAttribute('data-told')) {
+        bar.classList.toggle('solid', solid);
+        bar.setAttribute('data-told', '');
+        if (app && app.barSolid) app.barSolid(solid); // the status bar's icons follow (dark on a light bar)
+      }
     }
     d.addEventListener('scroll', scrolled, { passive: true, capture: true }); scrolled();
     // the location goes above the title, as in the app

@@ -5,8 +5,8 @@ html[data-boltk-page="item"] section.bordered-section-spaced.unpadded:not(#vip-a
 html[data-boltk-page="item"] #page, html[data-boltk-page="item"] #page-content { margin-top: 0 !important; padding-top: 0 !important; }
 html[data-boltk-page="item"] body { padding-bottom: 76px !important; }
 /* the bar: over the photo at first, solid with the title once it has scrolled away */
-#boltk-itembar { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 2147482000; display: flex; align-items: center;
-  padding: 0 4px; color: #fff; background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,0)); transition: background-color .15s; }
+#boltk-itembar { position: fixed; top: 0; left: 0; right: 0; height: calc(64px + var(--boltk-sb, 0px)); box-sizing: border-box; z-index: 2147482000; display: flex; align-items: center;
+  padding: var(--boltk-sb, 0px) 4px 0; color: #fff; background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,0)); transition: background-color .15s; }
 #boltk-itembar button { width: 48px; height: 48px; border: 0; background: none; color: inherit; display: flex; align-items: center; justify-content: center; padding: 0; flex: none; }
 #boltk-itembar svg { width: 24px; height: 24px; filter: drop-shadow(0 0 2px rgba(0,0,0,.45)); }
 #boltk-itembar .t { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 8px; opacity: 0; }
@@ -16,13 +16,15 @@ html[data-boltk-page="item"] body { padding-bottom: 76px !important; }
 #boltk-itembar.solid button:not(.back) { color: rgb(var(--kds-sema-color-interactive-rgb)); }
 /* the photo and its counter, a dark pill like the app's */
 html[data-boltk-page="item"] #vip-ad-pictures { margin: 0 !important; }
-html[data-boltk-page="item"] .imagegallery--counter { right: 10px !important; bottom: 26px !important; /* above the card that lies over the photo */ left: auto !important; top: auto !important;
+html[data-boltk-page="item"] .imagegallery--counter { right: 10px !important;
+  /* 16 px above the photo's foot, or 6 px above the card where that lies over the photo */
+  bottom: max(calc(var(--boltk-pb) - var(--boltk-ph) + 16px), 26px) !important; left: auto !important; top: auto !important;
   background: rgba(0,0,0,.6) !important; color: #fff !important; border-radius: 6px !important; padding: 2px 7px !important;
   font-size: 13px !important; font-weight: 600 !important; line-height: 18px !important; height: auto !important; width: auto !important; box-shadow: none !important; }
 html[data-boltk-page="item"] .imagegallery--counter::before, html[data-boltk-page="item"] .imagegallery--counter i { display: none !important; }
 /* the key facts in a card: place (a link-coloured line), title, price, date and views */
 /* it lies over the photo's lower edge, as in the app */
-html[data-boltk-page="item"] #vip-ad-header { margin: -16px 16px 4px !important; padding: 14px 16px 10px !important; position: relative; z-index: 2;
+html[data-boltk-page="item"] #vip-ad-header { margin: -20px 16px 4px !important; padding: 14px 16px 10px !important; position: relative; z-index: 2;
   border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; border-radius: 16px !important; overflow: hidden;
   background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
 html[data-boltk-page="item"] #vip-ad-address { order: -1; font-size: 13px !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important;
@@ -49,9 +51,12 @@ html[data-boltk-page="item"] .ctacontainer { position: fixed !important; left: 0
 html[data-boltk-page="item"] .ctacontainer--cta { flex: 1 !important; height: 48px !important; border-radius: 24px !important; font-size: 16px !important; font-weight: 600 !important; margin: 0 !important; width: auto !important; }
 html[data-boltk-page="item"] .ctacontainer--cta:only-child, html[data-boltk-page="item"] .ctacontainer:not(:has(#vip-buy-now)) #vip-contact-mail {
   background: rgb(var(--kds-sema-color-primary-rgb)) !important; color: rgb(var(--kds-sema-color-on-primary-rgb)) !important; border-color: transparent !important; }
-/* the photo as tall as the app's (almost square) */
-html[data-boltk-page="item"] #vip-ad-picture-box, html[data-boltk-page="item"] #vip-ad-picture-list, html[data-boltk-page="item"] #vip-ad-picture-list > li { height: 92vw !important; max-height: 70vh; }
-html[data-boltk-page="item"] #vip-ad-picture-list > li img { width: 100% !important; height: 100% !important; object-fit: cover !important; max-height: none !important; }
+/* The photos as the app has them, from the top of the screen (under the status bar): as tall as the
+   first photo is at full width, up to a square (mod.js measures it; until then a square). A photo
+   shorter than that is shown whole, with the page's background under it down to the card. */
+html[data-boltk-page="item"] { --boltk-ph: min(100vw, calc(70vh + var(--boltk-sb, 0px))); --boltk-pb: var(--boltk-ph); }
+html[data-boltk-page="item"] #vip-ad-picture-box, html[data-boltk-page="item"] #vip-ad-picture-list, html[data-boltk-page="item"] #vip-ad-picture-list > li { height: var(--boltk-pb) !important; max-height: none !important; }
+html[data-boltk-page="item"] #vip-ad-picture-list > li img { width: 100% !important; height: var(--boltk-ph) !important; object-fit: cover !important; max-height: none !important; }
 /* if the site's gallery script has not started (seen once, right after an install): a plain swipeable strip */
 html[data-boltk-page="item"] .imagegallery:not(.ui-swipeslide) #vip-ad-picture-list { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 100% !important; }
 html[data-boltk-page="item"] .imagegallery:not(.ui-swipeslide) #vip-ad-picture-list > li { flex: 0 0 100% !important; width: 100% !important; scroll-snap-align: start; }

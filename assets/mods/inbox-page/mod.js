@@ -30,8 +30,18 @@ if (boltk.page === 'chat') (function title(tries) {
 // Opened by a listing's "Preis vorschlagen" (#boltk-offer): the chat starts the site's own offer
 // step, as tapping its "Preis vorschlagen" button would. Once only.
 if (boltk.page === 'chat' && location.hash === '#boltk-offer') (function offer(tries) {
-  var b = [].filter.call(d.querySelectorAll('button'), function (x) { return /Preis vorschlagen|Make an offer/.test(x.textContent); })[0];
+  var b = [].filter.call(document.querySelectorAll('button'), function (x) { return /Preis vorschlagen|Make an offer/.test(x.textContent); })[0];
   if (!b) { if ((tries || 0) < 60) setTimeout(function () { offer((tries || 0) + 1); }, 150); return; }
   history.replaceState(history.state, '', location.pathname + location.search);
   b.click();
 })();
+
+// The keyboard makes the chat shorter: a chat read down to its newest message stays there, as in
+// the app (the browser keeps the old scroll position, which hides the newest messages).
+if (boltk.page === 'chat' && window.ResizeObserver) (function pin(tries) {
+  var l = document.querySelector('[data-testid="conversation-wrapper"] .overflow-y-scroll');
+  if (!l) { if ((tries || 0) < 40) setTimeout(function () { pin((tries || 0) + 1); }, 150); return; }
+  var end = true;
+  l.addEventListener('scroll', function () { end = l.scrollHeight - l.scrollTop - l.clientHeight < 48; }, {passive: true});
+  new ResizeObserver(function () { if (end) l.scrollTop = l.scrollHeight; }).observe(l);
+})(0);

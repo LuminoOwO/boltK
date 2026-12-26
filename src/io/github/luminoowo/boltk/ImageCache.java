@@ -52,6 +52,21 @@ final class ImageCache {
         return prefs.getString(MODE, "session");
     }
 
+    /**
+     * The phone could not decode an AVIF photo the pages loaded (seen once, then kept): from then on
+     * photos are asked for without AVIF (WebP instead, about as small), so the app's own views can show
+     * them too (the cover on a tap). The pages show either.
+     */
+    boolean noAvif() { return prefs.getBoolean("no_avif", false); }
+
+    void avifFailed() { if (!noAvif()) prefs.edit().putBoolean("no_avif", true).apply(); }
+
+    /** Whether these are an AVIF file's first bytes (an "ftyp" box of brand avif or avis). */
+    static boolean isAvif(byte[] b) {
+        return b != null && b.length > 12 && b[4] == 'f' && b[5] == 't' && b[6] == 'y' && b[7] == 'p'
+                && b[8] == 'a' && b[9] == 'v' && b[10] == 'i';
+    }
+
     static boolean isPhoto(Uri u) {
         String h = u.getHost();
         return "https".equals(u.getScheme()) && h != null
@@ -175,8 +190,10 @@ final class ImageCache {
         if (headers != null) {
             for (Map.Entry<String, String> e : headers.entrySet()) {
                 String k = e.getKey();
+                String v = e.getValue();
+                if (k.equalsIgnoreCase("Accept") && v != null && noAvif()) v = v.replaceAll("image/avif[^,]*,?\\s*", "");
                 if (k.equalsIgnoreCase("User-Agent") || k.equalsIgnoreCase("Accept") || k.equalsIgnoreCase("Referer")
-                        || k.equalsIgnoreCase("Accept-Language")) con.setRequestProperty(k, e.getValue());
+                        || k.equalsIgnoreCase("Accept-Language")) con.setRequestProperty(k, v);
             }
         }
         if (con.getResponseCode() != 200) {

@@ -105,6 +105,15 @@ public class MainActivity extends Activity {
     final ArrayList<Layer>[] stacks = new ArrayList[5];
     int tab = 0;
     FrameLayout content;
+    /**
+     * Listings draw their photo under the status bar, as in the app: the window lays out behind it,
+     * content is padded by its height, and a listing's page alone gets as much negative margin
+     * (fitTop). The status bar keeps its colour except over such a page, where it turns clear.
+     */
+    int statusH, normalStatus;
+    boolean statusKnown, statusEdge, statusPhoto;
+    /** Pages whose bar turned solid (scrolled past the photo): dark status icons there in light mode. */
+    final java.util.WeakHashMap<WebView, Boolean> solidBars = new java.util.WeakHashMap<WebView, Boolean>();
     View navBar, navLine;
     /** The WebView on screen, or the last one shown (never null after onCreate). */
     WebView web;
@@ -229,6 +238,23 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         Ui.apply(root);
+        content.setClipToPadding(false);
+        applySystemBars();
+        // laid out behind the status bar (listings draw their photo there): pages start under it, and
+        // the keyboard's room is kept here (adjustResize does not shrink a window laid out like this)
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets in) {
+                int top = in.getSystemWindowInsetTop(), bottom = in.getSystemWindowInsetBottom();
+                if (top != statusH) {
+                    statusH = top;
+                    content.setPadding(0, top, 0, 0);
+                    fitAll();
+                    updateChrome();
+                }
+                if (v.getPaddingBottom() != bottom) v.setPadding(0, 0, 0, bottom);
+                return in;
+            }
+        });
         // while the keyboard is up the tab bar goes (as in the app): it would ride on the keyboard
         root.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
             @Override public void onGlobalLayout() {
@@ -733,11 +759,16 @@ public class MainActivity extends Activity {
     void freeze(View v) {
         int h = v.getHeight();
         if (h == 0 || v.getLayoutParams().height == h) return;
-        v.setLayoutParams(new FrameLayout.LayoutParams(-1, h, Gravity.TOP));
+        FrameLayout.LayoutParams f = new FrameLayout.LayoutParams(-1, h, Gravity.TOP);
+        f.topMargin = topMargin(v);
+        v.setLayoutParams(f);
     }
 
     void unfreeze(View v) {
-        if (v.getLayoutParams().height != -1) v.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
+        if (v.getLayoutParams().height == -1) return;
+        FrameLayout.LayoutParams f = new FrameLayout.LayoutParams(-1, -1);
+        f.topMargin = topMargin(v);
+        v.setLayoutParams(f);
     }
 
     // ---------- Loading on touch ----------
@@ -761,6 +792,7 @@ public class MainActivity extends Activity {
         preloaded = newWeb();
         preloaded.setVisibility(View.GONE);
         content.addView(preloaded, content.indexOfChild(placeholder.view), new FrameLayout.LayoutParams(-1, -1));
+        fitTop(preloaded, url);
         preloaded.loadUrl(url);
         ui.postDelayed(dropPreload, 4000);
     }
@@ -857,6 +889,7 @@ public class MainActivity extends Activity {
         if (l.web != null) return;
         l.web = newWeb();
         content.addView(l.web, content.indexOfChild(placeholder.view), new FrameLayout.LayoutParams(-1, -1));
+        fitTop(l.web, l.url);
         l.web.loadUrl(l.url);
     }
 
@@ -1174,6 +1207,7 @@ public class MainActivity extends Activity {
         }
         boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/checkout.html") || p.startsWith("/s-suche-eingrenzen") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
                 || (p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId="));
+        statusFor(v, cur);
         int vis = full || imeOpen ? View.GONE : View.VISIBLE;
         if (navBar.getVisibility() != vis) {
             navBar.setVisibility(vis);
@@ -1372,6 +1406,21 @@ public class MainActivity extends Activity {
                     ui.post(new Runnable() { @Override public void run() { owner.evaluateJavascript(js, null); } });
                 }
             }).start();
+        }
+
+        /** The status bar's height in CSS px: a listing (drawn under it) keeps its own bar below it. */
+        @android.webkit.JavascriptInterface
+        public float statusInset() { return statusH / getResources().getDisplayMetrics().density; }
+
+        /** A listing's bar turned solid (true) or clear over the photo again: the status icons follow. */
+        @android.webkit.JavascriptInterface
+        public void barSolid(final boolean solid) {
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    solidBars.put(owner, solid);
+                    if (owner == visibleWeb()) updateChrome();
+                }
+            });
         }
 
         /** The site's "network temporarily shut out" page showed (inject.js): boltK stops asking for a while. */
@@ -1707,6 +1756,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageStarted(WebView v, String url, Bitmap favicon) {
             pageUrls.put(v, url);
+            fitTop(v, url);
             cookies.leave(v); // a new document: third-party cookies off again
             // the page on screen goes to a new document of its own (not a tap: those are covered already)
             if (built(v) && v == visibleWeb() && v.getAlpha() >= 1f && isSite(Uri.parse(url))) placeholder.freeze(v);
@@ -2273,10 +2323,52 @@ public class MainActivity extends Activity {
             getWindow().setStatusBarColor(Color.BLACK);
             getWindow().setNavigationBarColor(Color.BLACK);
         }
-        int f = 0;
-        if (getResources().getBoolean(R.bool.light_bars))
-            f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        if (!statusKnown) { normalStatus = getWindow().getStatusBarColor(); statusKnown = true; }
+        if (oled) normalStatus = Color.BLACK;
+        applyStatus();
+    }
+
+    void applyStatus() {
+        int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        if (getResources().getBoolean(R.bool.light_bars)) {
+            f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            if (!statusPhoto) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; // over a photo: light icons
+        }
+        if (viewer != null && viewer.isOpen()) return; // the photo viewer keeps its black bars
         getWindow().getDecorView().setSystemUiVisibility(f);
+        getWindow().setStatusBarColor(statusEdge ? Color.TRANSPARENT : normalStatus);
+    }
+
+    /** Whether a page draws under the status bar (a listing, with its photo at the top). */
+    static boolean edgeToEdge(String url) {
+        return url != null && "item".equals(Skeleton.kind(url));
+    }
+
+    /** A page's place: from the top of the screen (a listing) or under the status bar. */
+    void fitTop(WebView w, String url) {
+        if (w == null || !(w.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
+        FrameLayout.LayoutParams f = (FrameLayout.LayoutParams) w.getLayoutParams();
+        int m = edgeToEdge(url) ? -statusH : 0;
+        if (f.topMargin != m) { f.topMargin = m; w.setLayoutParams(f); }
+    }
+
+    static int topMargin(View v) {
+        return v != null && v.getLayoutParams() instanceof FrameLayout.LayoutParams ? ((FrameLayout.LayoutParams) v.getLayoutParams()).topMargin : 0;
+    }
+
+    void fitAll() {
+        for (int k = 0; k < 5; k++) for (Layer l : stacks[k]) if (l.web != null) fitTop(l.web, l.web.getUrl() != null ? l.web.getUrl() : l.url);
+        if (preloaded != null) fitTop(preloaded, preloadUrl);
+    }
+
+    /** Status bar for the page on screen: clear over a listing, its icons light while over the photo. */
+    void statusFor(WebView v, String url) {
+        boolean edge = v != null && edgeToEdge(url) && topMargin(v) < 0;
+        boolean photo = edge && !Boolean.TRUE.equals(solidBars.get(v));
+        if (edge == statusEdge && photo == statusPhoto) return;
+        statusEdge = edge;
+        statusPhoto = photo;
+        applyStatus();
     }
 
     void toast(int res) {

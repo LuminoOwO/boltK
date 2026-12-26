@@ -22,7 +22,7 @@ body { overflow-x: clip; }
 html.boltk-titled body { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
 
 /* ---- The title bar ---- */
-#boltk-pagebar { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 2147482000; display: flex; align-items: center;
+#boltk-pagebar { position: fixed; top: 0; left: 0; right: 0; height: 64px; /* the app's top bar */ z-index: 2147482000; display: flex; align-items: center;
   padding: 0 4px; box-sizing: border-box; background: rgb(var(--kds-sema-color-surface-rgb)); color: rgb(var(--kds-sema-color-on-surface-rgb));
   font: 600 20px/1.2 system-ui, -apple-system, Roboto, sans-serif; }
 #boltk-pagebar button { width: 48px; height: 48px; border: 0; background: none; color: inherit; display: flex; align-items: center; justify-content: center; padding: 0; flex: none; }
@@ -32,7 +32,7 @@ html.boltk-titled body { background: rgb(var(--kds-sema-color-surface-rgb)) !imp
 html[data-boltk-page="mine"] #boltk-stats .gap { visibility: hidden; }
 html.boltk-root #boltk-pagebar .back { display: none; }
 html.boltk-root #boltk-pagebar .t { padding-left: 12px; }
-html.boltk-titled body { padding-top: 56px !important; }
+html.boltk-titled body { padding-top: 64px !important; }
 /* the page's own big heading repeats the bar's title */
 html.boltk-root main h1:first-of-type, html.boltk-root #main h1:first-of-type { display: none !important; }
 
@@ -68,12 +68,12 @@ html[data-boltk-page="mine"] #tab-panel-ADS :is(h1, h2):first-of-type { display:
 html.boltk-titled .bg-backgroundSubdued, html.boltk-titled #main, html.boltk-titled main { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
 
 /* Favourites: Saved ads | Saved searches under the bar, the chosen one underlined in the accent */
-#boltk-subtabs { position: fixed; top: 56px; left: 0; right: 0; height: 48px; z-index: 2147482000; display: flex;
+#boltk-subtabs { position: fixed; top: 64px; left: 0; right: 0; height: 48px; z-index: 2147482000; display: flex;
   background: rgb(var(--kds-sema-color-surface-rgb)); border-bottom: 1px solid rgb(var(--kds-sema-color-utility-nonessential-rgb)); }
 #boltk-subtabs a { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none !important;
   font: 500 15px system-ui, Roboto, sans-serif; color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); border-bottom: 3px solid transparent; }
 #boltk-subtabs a.on { color: rgb(var(--kds-sema-color-on-surface-rgb)); font-weight: 600; border-bottom-color: rgb(var(--kds-sema-color-primary-rgb)); }
-html.boltk-subtabbed body { padding-top: 104px !important; }
+html.boltk-subtabbed body { padding-top: 112px !important; }
 html.boltk-titled { background: rgb(rgb(var(--kds-sema-color-surface-rgb))) !important; }
 
 /* ---- Home as in the app: a search pill with a bell, the categories as a row of icons, the gallery,

@@ -12,6 +12,17 @@
   regular type, and the count without the search words after it.
 - Listings closer to the app: the key-facts card lies over the photo's lower edge, the date line
   and the buyer protection band run the card's whole width, title and price a little smaller.
+- Listings reach the top of the screen as in the app: the photo lies under a clear status bar
+  (its icons light over the photo, dark again once the bar turns solid), as tall as the first
+  photo is at full width up to a square, so wide photos show whole instead of cut at the sides.
+  The tapped card's photo shape is known at once, so nothing jumps while the listing loads.
+- Tapping a listing shows its card's photo straight away again, where the listing's will be, with
+  the outline fitted to it (on phones that can't decode AVIF photos themselves the cover stayed
+  blank: boltK notices that once and asks for WebP from then on).
+- Messages closer to the app: listing photos as large as the app's, no "all loaded" line, the
+  Select button in line with the title; a chat read down to the newest message stays there when
+  the keyboard opens.
+- Title bars as tall as the app's (64 px).
 
 ## 0.1.1 (2026-12-26)
 

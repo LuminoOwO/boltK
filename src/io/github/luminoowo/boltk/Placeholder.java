@@ -15,7 +15,6 @@ import android.widget.ImageView;
 
 import org.json.JSONObject;
 
-import java.io.InputStream;
 import java.util.HashMap;
 
 /**
@@ -37,6 +36,12 @@ final class Placeholder {
     String photoUrl;
     Bitmap photoBmp;
     boolean gridMode;
+    /** The tapped card's photo shape (height / width; 0 not known yet), its page's status bar inset (px). */
+    float ratio;
+    int sbPx;
+    /** The last listing's outline as measured (its width in CSS px), before it is fitted to this photo. */
+    Skeleton.Shape[] itemShapes;
+    float itemW;
     /** The cover is the page's picture from last time (Fast inbox): the live page waits for its content. */
     boolean shotMode;
     /** For the page under the cover: shown (styled), and built (the site took it over, mods ran). */
@@ -51,7 +56,8 @@ final class Placeholder {
         photo = new ImageView(a) {
             @Override protected void onMeasure(int w, int h) {
                 int width = MeasureSpec.getSize(w);
-                setMeasuredDimension(width, width * 4 / 3); // the item page's photo is 3:4
+                float d = getResources().getDisplayMetrics().density;
+                setMeasuredDimension(width, Math.round(photoBox(ratio, width, MeasureSpec.getSize(h), sbPx, d)[0]));
             }
         };
         photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -247,6 +253,43 @@ final class Placeholder {
         }
     }
 
+    /**
+     * The listing's photo and photo box heights, as the item-page mod makes them (fitPhoto): as tall as
+     * the photo is at w wide (r: height / width), with room for 36 CSS px (css: px per CSS px) under it
+     * down to the card; at most a square, or 70 % of the page's height h plus its status bar sb.
+     * r not known: that most (the page's start too).
+     */
+    static float[] photoBox(float r, float w, float h, float sb, float css) {
+        float cap = Math.min(w, h * 0.7f + sb);
+        if (!(r > 0.2f && r < 5f)) return new float[]{cap, cap};
+        float ph = w * r, pb = ph + 36 * css;
+        if (pb > cap) ph = pb = cap;
+        return new float[]{ph, pb};
+    }
+
+    /**
+     * The last listing's outline moved to this one's photo: the photo as tall as this one, its card
+     * and everything under it that much higher or lower. Shapes in CSS px, the outline cssw wide.
+     */
+    Skeleton.Shape[] fitted(Skeleton.Shape[] sh, float cssw) {
+        if (sh == null || view.getWidth() == 0) return sh;
+        Skeleton.Shape g = null;
+        for (Skeleton.Shape s : sh) if (s.type == 'i' && s.y < 1 && s.w > cssw * 0.9f) { g = s; break; }
+        if (g == null) return sh;
+        float k = view.getWidth() / cssw, hc = view.getHeight() / k, sb = sbPx / k;
+        float[] now = photoBox(ratio, cssw, hc, sb, 1);
+        float cap = photoBox(0, cssw, hc, sb, 1)[0], oldPb = g.h + 36 > cap ? g.h : g.h + 36;
+        float from = Math.min(g.h, oldPb - 22) - 1, dy = now[1] - oldPb;
+        Skeleton.Shape[] out = new Skeleton.Shape[sh.length];
+        for (int i = 0; i < sh.length; i++) {
+            Skeleton.Shape s = sh[i];
+            if (s == g) out[i] = new Skeleton.Shape(s.type, s.x, s.y, s.w, now[0], s.r);
+            else if (s.y >= from) out[i] = new Skeleton.Shape(s.type, s.x, s.y + dy, s.w, s.h, s.r);
+            else out[i] = s;
+        }
+        return out;
+    }
+
     /** A list page (search results, a category) is loading in w: its outline until it is built. */
     void grid(WebView w) {
         if (a.built(w)) return;
@@ -316,6 +359,14 @@ final class Placeholder {
 
     void start(WebView w, final String url, JSONObject info) {
         forWeb = w;
+        // where that page is: a listing reaches up under the status bar (MainActivity.fitTop)
+        if (view.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams f = (FrameLayout.LayoutParams) view.getLayoutParams();
+            int m = MainActivity.topMargin(w);
+            if (f.topMargin != m) { f.topMargin = m; view.setLayoutParams(f); }
+            sbPx = -m;
+        }
+        ratio = 0;
         // a page prepared while the finger rested may be showing already: then only its build is awaited
         pageShown = w.getAlpha() >= 1f;
         pageBuilt = false;
@@ -328,7 +379,10 @@ final class Placeholder {
             sh = Skeleton.grid(454, a.content.getHeight() / (a.content.getWidth() / 454f));
             cw[0] = 454;
         }
-        skel.set(sh, cw[0], mod != null && mod.optBoolean("shine", true));
+        // a listing's: moved to the tapped card's photo once its shape is known (a square until then)
+        itemShapes = url != null ? sh : null;
+        itemW = cw[0];
+        skel.set(url != null ? fitted(sh, cw[0]) : sh, cw[0], mod != null && mod.optBoolean("shine", true));
         skel.setVisibility(sh != null ? View.VISIBLE : View.GONE);
         still.setVisibility(View.GONE);
         still.setImageDrawable(null);
@@ -373,17 +427,27 @@ final class Placeholder {
         new Thread(new Runnable() {
             @Override public void run() {
                 Bitmap b = null;
+                byte[] got = null;
                 try {
-                    ImageCache.Result r = a.images.open(url, new HashMap<String, String>());
-                    InputStream in = r.in;
-                    b = BitmapFactory.decodeStream(in);
-                    in.close();
+                    got = a.images.bytes(url, new HashMap<String, String>());
+                    if (got != null) b = BitmapFactory.decodeByteArray(got, 0, got.length);
                 } catch (Exception ignored) { }
+                // the copy the page loaded is AVIF and the phone can't decode it: a JPEG (as the viewer)
+                if (b == null && ImageCache.isAvif(got)) a.images.avifFailed();
+                if (b == null) b = PhotoViewer.jpeg(url, 1600);
                 final Bitmap bmp = b;
                 a.ui.post(new Runnable() {
                     @Override public void run() {
                         if (my != token) return;
-                        if (bmp != null) { photo.setImageBitmap(bmp); photoBmp = bmp; }
+                        if (bmp != null) {
+                            photo.setImageBitmap(bmp);
+                            photoBmp = bmp;
+                            if (bmp.getWidth() > 0) {
+                                ratio = bmp.getHeight() / (float) bmp.getWidth();
+                                photo.requestLayout();
+                                if (itemShapes != null) { skel.shapes = fitted(itemShapes, itemW); skel.invalidate(); }
+                            }
+                        }
                         a.ui.removeCallbacks(start);
                         start.run();
                     }
@@ -490,6 +554,7 @@ final class Placeholder {
         skel.set(null, 0, false);
         photoUrl = null;
         photoBmp = null;
+        itemShapes = null;
         shotMode = false;
     }
 }

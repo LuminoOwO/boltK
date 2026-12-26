@@ -142,11 +142,13 @@ final class PhotoViewer {
         view.setVisibility(View.VISIBLE);
         view.animate().alpha(1f).setDuration(150).start();
         Window w = a.getWindow();
+        open = true;
         savedStatus = w.getStatusBarColor();
         savedNav = w.getNavigationBarColor();
         w.setStatusBarColor(Color.BLACK);
         w.setNavigationBarColor(Color.BLACK);
-        w.getDecorView().setSystemUiVisibility(0); // light icons on black
+        // light icons on black; still laid out behind the status bar, so nothing under the viewer moves
+        w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
         update();
         load(pager.index);
     }
@@ -196,8 +198,14 @@ final class PhotoViewer {
         return i < lows.length ? lows[i] : null;
     }
 
+    /** Open, and not on its way out (close() has not been called). */
+    boolean open;
+
+    boolean isOpen() { return open; }
+
     void close() {
         if (!visible()) return;
+        open = false;
         generation++;
         view.animate().alpha(0f).setDuration(150).withEndAction(new Runnable() {
             @Override public void run() {

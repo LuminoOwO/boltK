@@ -6,7 +6,7 @@ html:is([data-boltk-page="inbox"], [data-boltk-page="chat"]) #messagebox-bundle 
 html:is([data-boltk-page="inbox"], [data-boltk-page="chat"]) #messagebox-bundle [class*="min-h-[700px]"] { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] > :not(.flex-1),
 html[data-boltk-page="chat"] #messagebox-bundle [class*="h-[32px]"], html[data-boltk-page="chat"] #messagebox-bundle > div > div > header { display: none !important; }
-html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] { height: calc(100vh - 56px) !important; }
+html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] { height: calc(100vh - 64px) !important; }
 html[data-boltk-page="chat"] .Revision, html[data-boltk-page="inbox"] .Revision { display: none !important; }
 html[data-boltk-page="chat"] body { overflow: hidden !important; }
 /* the old site frame of this page keeps its computer width otherwise */
@@ -15,13 +15,21 @@ html.boltk-chat-ready [data-testid="conversation-wrapper"] header { display: non
 html[data-boltk-page="chat"] #boltk-pagebar .t { display: flex; align-items: center; gap: 10px; }
 html[data-boltk-page="chat"] #boltk-pagebar .t img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; }
 html[data-boltk-page="chat"] #boltk-pagebar .t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] { height: calc(100vh - 56px) !important; }
+html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] { height: calc(100vh - 64px) !important; }
 /* the send button's arrow in the button's own ink (the site draws it in the accent, on the accent) */
 [data-testid="conversation-wrapper"] button.bg-primary svg { color: rgb(var(--kds-sema-color-on-primary-rgb)) !important; }
 /* "Select" sits at the right of the title bar, as in the app; no row is highlighted (nothing is open beside the list) */
-html[data-boltk-page="inbox"] #messagebox-bundle [class*="h-[32px]"] { position: fixed !important; top: 4px; right: 4px; z-index: 2147482001; min-height: 0 !important; height: 48px !important; background: none !important; }
+html[data-boltk-page="inbox"] #messagebox-bundle [class*="h-[32px]"] { position: fixed !important; top: 8px; right: 4px; z-index: 2147482001; min-height: 0 !important; height: 48px !important; background: none !important; }
 html[data-boltk-page="inbox"] #messagebox-bundle [class*="h-[32px]"] button { border: 0 !important; background: none !important; text-transform: uppercase; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
 html[data-boltk-page="inbox"] #messagebox-bundle > div > div > header { display: none !important; }
 html[data-boltk-page="inbox"] .ConversationListItem { background: none !important; border-left: 0 !important; box-shadow: none !important; }
 html[data-boltk-page="inbox"] .ConversationListItem.is-highlighted::before, html[data-boltk-page="inbox"] .ConversationListItem::before { display: none !important; }
 html[data-boltk-page="inbox"] #conversation-list, html[data-boltk-page="inbox"] #conversation-list * { border-color: rgba(var(--kds-sema-color-on-surface-rgb), .12) !important; }
+/* the photo of each conversation as big as the app's (56 px), the text where it was */
+html[data-boltk-page="inbox"] .ConversationListItem .AdImage, html[data-boltk-page="inbox"] .ConversationListItem .AdImage img { width: 56px !important; height: 56px !important; }
+html[data-boltk-page="inbox"] .ConversationListItem .AdImage img { object-fit: cover; }
+/* no "all conversations loaded" line under the list, as in the app (an empty list keeps its words) */
+html[data-boltk-page="inbox"] .infinite-scroll-component:has(.ConversationListItem) > p.text-center { display: none !important; }
+/* "Select" on the title's middle line */
+html[data-boltk-page="inbox"] #messagebox-bundle [class*="h-[32px]"] { display: flex !important; align-items: center !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+html[data-boltk-page="inbox"] #messagebox-bundle [class*="h-[32px]"] button { margin: 0 !important; }
