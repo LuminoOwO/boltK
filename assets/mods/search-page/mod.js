@@ -452,6 +452,19 @@ function results() {
 if (boltk.page === 'catalog' && d.body) {
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', results); else results();
 }
+// a listing's similar listings: the same cards as the results (the facts line, short dates, TOP)
+if (boltk.page === 'item') {
+  var similar = function () {
+    var srp = d.getElementById('srp-results');
+    if (!srp || srp.hasAttribute('data-boltk-cards')) return;
+    srp.setAttribute('data-boltk-cards', '');
+    cards();
+    var qs = 0;
+    if (window.MutationObserver) new MutationObserver(function () { if (!qs) qs = setTimeout(function () { qs = 0; cards(); }, 100); })
+      .observe(srp, { childList: true, subtree: true });
+  };
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', similar); else similar();
+}
 
 // Back on the filter page closes an open row first (the site shows it by the address's #part only),
 // unless a chip opened it: then Back goes straight back to the results, like the app's sheet

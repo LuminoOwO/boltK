@@ -2,6 +2,8 @@
 
 ## 0.2.0 (not released yet)
 
+- A listing's similar listings as the results' cards: the facts line, short dates and the
+  results' photo size.
 - The photo counter on a listing as the app's: "1/9" on a dark pill.
 - A listing's details as in the app: rows of the app's height in its type size, eight of them and
   "More details" for the rest, a car's in the app's order.
