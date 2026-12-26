@@ -59,6 +59,7 @@ if (boltk.page === 'item') (function () {
     // The buyer protection box, as in the app: the fee comes from the site's desktop page (its
     // mobile page leaves it out). No fee known: no box, and no space kept for one.
     window.__boltkFacts = function (f) {
+      if (f && f.buy) buyBar(f);
       if (f && f.offer) offerButtons();
       if (!f || !f.buy || !f.fee || d.getElementById('boltk-protect')) return;
       var line = d.querySelector('.ad-keydetails--ad-line') || d.getElementById('vip-ad-header');
@@ -78,12 +79,23 @@ if (boltk.page === 'item') (function () {
     // bottom, and "Nachricht" as a wide button in the card. On the website an offer is made in the
     // chat: an existing chat about this listing opens and starts the site's offer step; without one,
     // the first message comes first (the contact page).
+    // a listing to buy, as in the app: its price at the left of the bottom bar ("plus buyer protection")
+    function buyBar(f) {
+      var bar = d.querySelector('.ctacontainer'), price = d.getElementById('vip-ad-price');
+      if (!bar || !price || !d.getElementById('vip-buy-now') || d.getElementById('boltk-barprice')) return;
+      var b = d.createElement('div'); b.id = 'boltk-barprice';
+      var p = d.createElement('strong'); p.textContent = price.textContent.replace(/\s+/g, ' ').trim(); b.appendChild(p);
+      if (f.fee) { var n = d.createElement('span'); n.textContent = tx.plusprotect || 'Plus buyer protection'; b.appendChild(n); }
+      bar.insertBefore(b, bar.firstChild);
+      h.classList.add('boltk-buybar');
+    }
     function offerButtons() {
       var bar = d.querySelector('.ctacontainer'), mail = d.getElementById('vip-contact-mail'), buy = d.getElementById('vip-buy-now');
       if (!bar || !mail || !buy || d.getElementById('boltk-offer')) return;
       var off = d.createElement('button'); off.type = 'button'; off.id = 'boltk-offer';
       off.className = 'ctacontainer--cta button-secondary fullsize';
       off.innerHTML = OFFER + '<span>' + (tx.offer || 'Make an offer') + '</span>';
+      off.setAttribute('aria-label', tx.offer || 'Make an offer'); // a round icon next to the price (CSS)
       off.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); offer(mail); }, true);
       bar.insertBefore(off, buy);
       h.classList.add('boltk-offers');

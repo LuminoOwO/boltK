@@ -168,6 +168,7 @@
     <string name="t_write">Write a message</string>
     <string name="t_protect">Buyer protection for {fee} extra</string>
     <string name="t_offer">Make an offer</string>
+    <string name="t_plusprotect">Plus buyer protection</string>
     <string name="t_message">Message</string>
     <string name="t_results">Show results</string>
     <string name="t_apply">Apply</string>

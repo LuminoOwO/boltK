@@ -320,6 +320,7 @@ public class MainActivity extends Activity {
                         + ",send:" + jsString(getString(R.string.t_send))
                         + ",protect:" + jsString(getString(R.string.t_protect))
                         + ",offer:" + jsString(getString(R.string.t_offer))
+                        + ",plusprotect:" + jsString(getString(R.string.t_plusprotect))
                         + ",results:" + jsString(getString(R.string.t_results))
                         + ",apply:" + jsString(getString(R.string.t_apply))
                         + ",sort:" + jsString(getString(R.string.t_sort))

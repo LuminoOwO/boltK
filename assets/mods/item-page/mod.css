@@ -100,3 +100,11 @@ html[data-boltk-page="item"] #boltk-message {
   border-radius: 22px; border: 1.5px solid rgb(var(--kds-sema-color-on-surface-rgb)); background: transparent;
   color: rgb(var(--kds-sema-color-interactive-rgb)); font: inherit; font-size: 16px; font-weight: 600;
 }
+
+/* to buy: price | round offer button | Direkt kaufen, as in the app */
+html.boltk-buybar[data-boltk-page="item"] #boltk-barprice { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; margin: 0 4px 0 6px; }
+html.boltk-buybar[data-boltk-page="item"] #boltk-barprice strong { font-size: 18px; font-weight: 700; color: rgb(var(--kds-sema-color-interactive-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.boltk-buybar[data-boltk-page="item"] #boltk-barprice span { font-size: 13px; color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.boltk-buybar[data-boltk-page="item"] #boltk-offer { flex: none !important; width: 48px !important; padding: 0 !important; border-radius: 50% !important; }
+html.boltk-buybar[data-boltk-page="item"] #boltk-offer span { display: none; }
+html.boltk-buybar[data-boltk-page="item"] #vip-buy-now { flex: 0 0 auto !important; min-width: 44%; padding: 0 20px !important; }
