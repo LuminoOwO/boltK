@@ -2,10 +2,6 @@
 
 ## 0.2.0 (not released yet)
 
-- Fixed: going Back to search results could show them half built (an empty search field, the
-  cards and the count as the site draws them, no "Save search"), and after Back the page could
-  save or filter another search's words. A page is now built once all of it is there, and the
-  search form keeps what the address says.
 - Infinite scroll: results keep coming as you near the end of the list, as in the app, also when
   sorted; one page at a time, with a pause between, and a "Show more" button after 10 pages (a
   setting: 5, 10, 25 or never).
@@ -72,6 +68,13 @@
 - Favourites with nothing saved as in the app: its words, its smaller picture and tighter
   spacing. The site asked you to tap a star, which boltK doesn't show: an empty Merkliste speaks
   of the heart, empty saved searches of the "Save search" button under the results.
+
+## 0.1.5 (2026-12-26)
+
+- Going Back to search results could show them half built (an empty search field, the cards and
+  the count as the site draws them, no "Save search"), and after Back the page could save or
+  filter another search's words. A page is now built once all of it is there, and the search
+  form keeps what the address says.
 
 ## 0.1.4 (2026-12-26)
 
