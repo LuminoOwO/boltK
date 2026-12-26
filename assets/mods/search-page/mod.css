@@ -82,6 +82,7 @@ html.boltk-sorting #srp-results li { visibility: hidden; }
   background: rgba(var(--kds-sema-color-interactive-rgb), .12); }
 
 /* "Direkt kaufen" as the app's chip: a shield, in the primary colour's container */
-#srp-results .simpletag.boltk-buynow { display: inline-flex !important; align-items: center; gap: 4px; padding: 1px 6px !important; border-radius: 4px !important;
-  background: rgb(var(--kds-sema-color-primary-container-rgb)) !important; color: rgb(var(--kds-sema-color-on-primary-container-rgb)) !important; font-weight: 500 !important; }
+#srp-results .simpletag.boltk-buynow { display: inline-flex !important; align-items: center; gap: 3px; padding: 0 5px !important; min-height: 18px; border-radius: 4px !important;
+  background: rgb(var(--kds-sema-color-primary-container-rgb)) !important; color: rgb(var(--kds-sema-color-on-primary-container-rgb)) !important;
+  font-size: 12px !important; font-weight: 700 !important; }
 #srp-results .simpletag.boltk-buynow svg { width: 14px; height: 14px; flex: none; }

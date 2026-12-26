@@ -33,6 +33,9 @@
 - Further down a listing, as in the app: the details without the category row and in tighter
   rows, the description cut after three lines with "Show more", a "Message" button in the
   seller's card, and "Similar listings" as the heading of the listings under it.
+- Saved ads as the app's rows: a smaller photo with its count, the district and date over title,
+  price and chips (no description), and delete, message and share as icons below.
+- "Direkt kaufen" chips with the app's shield with the euro sign, in its bold type.
 - Favourites with nothing saved as in the app: its words, its smaller picture and tighter
   spacing. The site asked you to tap a star, which boltK doesn't show: an empty Merkliste speaks
   of the heart, empty saved searches of the "Save search" button under the results.

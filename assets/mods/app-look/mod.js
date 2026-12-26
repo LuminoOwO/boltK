@@ -110,6 +110,7 @@ function run() {
       np.textContent = tx.favnonetext;
     }
   }
+  if (boltk.page === 'favourites') favRows();
   // ...and with no saved searches: the app's heading, and the way to save one in boltK (the site's
   // and the app's speak of a star, which neither boltK nor the phone site has)
   var sn = boltk.page === 'searches' && tx.searchnone && d.getElementById('empty-list-message');
@@ -307,6 +308,39 @@ function toggleSaved(id, btn) {
   }).catch(function () {
     if (on) delete savedIds[id]; else savedIds[id] = 1;
     btn.classList.toggle('on', !on); savedStore();
+  });
+}
+// Saved ads as the app's rows (mod.css): the district without its postcode, the date without the
+// comma ("Gestern 22:36"), Direkt kaufen as the app's chip, and a share button beside Message
+function favRows() {
+  // (here: run() first comes before the file's later lines have run)
+  var FAV_SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 2.2 6 2.25V11c0 3.9-2.5 7.6-6 8.9-3.5-1.3-6-5-6-8.9V6.45l6-2.25Zm1.7 4.3c-1.9 0-3.3 1.1-3.8 2.7H9v1.3h.7v.5H9v1.3h.9c.5 1.6 1.9 2.7 3.8 2.7.7 0 1.3-.1 1.8-.4l-.4-1.3c-.4.2-.9.3-1.4.3-1 0-1.9-.5-2.3-1.3h2.6V13h-2.9v-.5h2.9v-1.3h-2.6c.4-.8 1.3-1.3 2.3-1.3.5 0 1 .1 1.4.3l.4-1.3c-.5-.3-1.1-.4-1.8-.4Z" fill="currentColor"/></svg>';
+  var FAV_SHARE = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg>'; // item-page's
+  [].forEach.call(d.querySelectorAll('main li > article:not([data-boltk])'), function (a) {
+    var link = a.querySelector('h2 a[href*="/s-anzeige/"]');
+    if (!link) return;
+    a.setAttribute('data-boltk', '');
+    var info = a.querySelectorAll(':scope > div:nth-child(2) > .justify-between > span');
+    var text = function (span, f) {
+      [].forEach.call(span.childNodes, function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue = f(n.nodeValue.trim()); });
+    };
+    if (info[0]) text(info[0], function (t) { return t.replace(/^\d{5}\s+/, ''); });
+    if (info[1]) text(info[1], function (t) { return t.replace(/^(Heute|Gestern),\s*/, '$1 '); });
+    [].forEach.call(a.querySelectorAll(':scope > div:nth-child(2) > div.gap-xxsmall > span'), function (s) {
+      if (/^Direkt kaufen$/.test(s.textContent.trim()) && !s.classList.contains('boltk-buynow')) {
+        s.classList.add('boltk-buynow'); s.insertAdjacentHTML('afterbegin', FAV_SHIELD);
+      }
+    });
+    var acts = a.querySelector(':scope > div:nth-child(2) > div.mt-auto'), right = acts && acts.lastElementChild;
+    if (right && app && app.share) {
+      var b = d.createElement('button'); b.type = 'button'; b.className = 'boltk-favshare';
+      b.setAttribute('aria-label', tx.share || 'Share'); b.innerHTML = FAV_SHARE;
+      b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); app.share(link.href.split('#')[0], link.textContent.trim()); };
+      right.appendChild(b);
+    }
+    [].forEach.call(a.querySelectorAll(':scope > div:nth-child(2) > div.mt-auto :is(button, a)'), function (b) {
+      if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.textContent.trim());
+    });
   });
 }
 // Favourites on screen again: the site makes the page on its server, so what was saved since it loaded
