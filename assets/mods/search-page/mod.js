@@ -84,7 +84,13 @@ function shortDate(t) {
   if (when >= day(6) && when < day(1)) {
     try { return when.toLocaleDateString(navigator.language, { weekday: 'long' }); } catch (e) { }
   }
-  return m[1] + '.' + m[2] + '.' + m[3].slice(2);
+  var short = m[1] + '.' + m[2] + '.' + m[3].slice(2);
+  // a listing's similar listings have the weekday before it, as in the app ("Sa., 24.08.24")
+  if (boltk.page === 'item') try {
+    var wd = when.toLocaleDateString(navigator.language, { weekday: 'short' });
+    return wd + (/^de/i.test(navigator.language) && !/\.$/.test(wd) ? '.' : '') + ', ' + short; // (the WebView's German has no dot: "So")
+  } catch (e) { }
+  return short;
 }
 var SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 2.2 6 2.25V11c0 3.9-2.5 7.6-6 8.9-3.5-1.3-6-5-6-8.9V6.45l6-2.25Zm1.7 4.3c-1.9 0-3.3 1.1-3.8 2.7H9v1.3h.7v.5H9v1.3h.9c.5 1.6 1.9 2.7 3.8 2.7.7 0 1.3-.1 1.8-.4l-.4-1.3c-.4.2-.9.3-1.4.3-1 0-1.9-.5-2.3-1.3h2.6V13h-2.9v-.5h2.9v-1.3h-2.6c.4-.8 1.3-1.3 2.3-1.3.5 0 1 .1 1.4.3l.4-1.3c-.5-.3-1.1-.4-1.8-.4Z" fill="currentColor"/></svg>'; // with €, as the app's (item-page's band)
 function isFree(price, href) {

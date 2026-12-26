@@ -11,8 +11,8 @@
   Nachricht button only on listings whose bottom bar holds the offer and buy buttons.
   A business's "Rechtliche Angaben" as a link at the card's foot.
 - A listing's similar listings as the results' cards: the facts line, short dates and the
-  results' photo size; "Versand möglich" as the app's grey tag, and no "Nur Abholung" (the app
-  never shows it).
+  results' photo size, the weekday before older dates ("Sa., 24.08.24"); "Versand möglich" as
+  the app's grey tag, and no "Nur Abholung" (the app never shows it).
 - The photo counter on a listing as the app's: "1/9" on a dark pill.
 - A listing's details as in the app: rows of the app's height in its type size, eight of them and
   "More details" for the rest, a car's in the app's order.
