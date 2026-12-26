@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.10 (2026-12-26)
+
+- The end of a long listing could not be scrolled out from under the bottom bar (for a business,
+  its "Rechtliche Angaben"): the room for the bar now lies under the listing.
+- The site's dialogs on a listing (such as a business's "Rechtliche Angaben") lay under boltK's
+  top and bottom bars, their close button under the status bar.
+
 ## 0.1.9 (2026-12-26)
 
 - Search results: the heart is back on every card. On some cards (photos the site shows whole)

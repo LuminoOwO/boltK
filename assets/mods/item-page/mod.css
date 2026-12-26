@@ -3,7 +3,9 @@ html[data-boltk-page="item"] #headerbar, html[data-boltk-page="item"] #vip-ad-sh
 html[data-boltk-page="item"] .vip-ctas, html[data-boltk-page="item"] #vip-ad-pictures + .bordered-section-spaced.unpadded,
 html[data-boltk-page="item"] section.bordered-section-spaced.unpadded:not(#vip-ad-similar) { display: none !important; }
 html[data-boltk-page="item"] #page, html[data-boltk-page="item"] #page-content { margin-top: 0 !important; padding-top: 0 !important; }
-html[data-boltk-page="item"] body { padding-bottom: 76px !important; }
+/* room for the bottom bar: on #page, as the site's body is a 100 % tall flex box that #page overflows (its padding
+   would lie under the content, and the page's last lines under the bar) */
+html[data-boltk-page="item"] #page { padding-bottom: 76px !important; }
 /* the bar: over the photo at first, solid with the title once it has scrolled away */
 #boltk-itembar { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 2147482000; display: flex; align-items: center;
   padding: 0 4px; color: #fff; background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,0)); transition: background-color .15s; }
@@ -112,3 +114,6 @@ html.boltk-buybar[data-boltk-page="item"] #boltk-barprice span { font-size: 13px
 html.boltk-buybar[data-boltk-page="item"] #boltk-offer { flex: none !important; width: 48px !important; padding: 0 !important; border-radius: 50% !important; }
 html.boltk-buybar[data-boltk-page="item"] #boltk-offer span { display: none; }
 html.boltk-buybar[data-boltk-page="item"] #vip-buy-now { flex: 0 0 auto !important; min-width: 44%; padding: 0 20px !important; }
+/* the site's dialogs (Rechtliche Angaben, ...) over boltK's bars, under the status bar */
+html[data-boltk-page="item"] #modal { z-index: 2147483000 !important; padding-top: var(--boltk-sb, 0px) !important; box-sizing: border-box !important;
+  background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
