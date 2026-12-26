@@ -7,6 +7,7 @@
     <color name="bar_bg">#201F1D</color>
     <color name="page_bg">#201F1D</color>
     <color name="nav_inactive">#F4F2EF</color>
+    <color name="tab_inactive">#F4F2EF</color>
     <color name="text">#FFFFFF</color>
     <color name="field">#0C0C0B</color>
     <color name="gap">#0C0C0B</color>

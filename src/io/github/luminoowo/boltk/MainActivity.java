@@ -202,7 +202,7 @@ public class MainActivity extends Activity {
             applySystemBars();
         }
         accent = accent(this);
-        inactive = getColor(R.color.nav_inactive);
+        inactive = getColor(R.color.tab_inactive);
         loadAssets();
 
         images = new ImageCache(this);
@@ -232,11 +232,16 @@ public class MainActivity extends Activity {
         content.addView(viewer.view(), new FrameLayout.LayoutParams(-1, -1));
         root.addView(content, new LinearLayout.LayoutParams(-1, 0, 1f));
 
+        // the app's bar casts a faint shadow on the page instead of a line
         navLine = new View(this);
-        navLine.setBackgroundColor(col(R.color.divider));
-        root.addView(navLine, new LinearLayout.LayoutParams(-1, 1));
+        navLine.setBackground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0x00000000, 0x09000000}));
+        content.addView(navLine, new FrameLayout.LayoutParams(-1, dpf(5 / 3f), Gravity.BOTTOM));
         navBar = buildNav();
-        root.addView(navBar, new LinearLayout.LayoutParams(-1, dp(NAV_DP)));
+        // the app's five tabs are 1/5 of a row 8dp wider than the screen (centres 4dp further out)
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, dp(NAV_DP));
+        nl.leftMargin = nl.rightMargin = -dp(4);
+        root.addView(navBar, nl);
 
         setContentView(root);
         Ui.apply(root);
@@ -303,7 +308,7 @@ public class MainActivity extends Activity {
     }
 
     /** Bottom bar height, as in the official app. */
-    static final int NAV_DP = 52;
+    static final int NAV_DP = 56;
 
     String base() {
         return "https://www.kleinanzeigen." + market;
@@ -456,7 +461,7 @@ public class MainActivity extends Activity {
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
-            item.setPadding(0, dp(6), 0, 0);
+            item.setPadding(0, dpf(16 / 3f), 0, 0);
             item.setBackgroundResource(ripple.resourceId);
 
             ImageView icon = new ImageView(this);
@@ -485,7 +490,7 @@ public class MainActivity extends Activity {
             label.setText(TAB_LABELS[i]);
             label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             label.setIncludeFontPadding(false);
-            label.setPadding(0, dp(3), 0, 0);
+            label.setPadding(0, dp(8), 0, 0);
             label.setGravity(Gravity.CENTER);
             label.setSingleLine(true);
             item.addView(label, new LinearLayout.LayoutParams(-2, -2));
@@ -2456,6 +2461,10 @@ public class MainActivity extends Activity {
     }
 
     int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    int dpf(float v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 }

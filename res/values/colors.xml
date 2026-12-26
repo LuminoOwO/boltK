@@ -9,6 +9,8 @@
     <color name="bar_bg">#FFFFFF</color>
     <color name="page_bg">#FFFFFF</color>
     <color name="nav_inactive">#77756F</color>
+    <!-- the tab bar's unselected tabs (on-surface-strong) -->
+    <color name="tab_inactive">#33322E</color>
     <color name="text">#0C0C0B</color>
     <color name="field">#F4F2EF</color>
     <color name="gap">#F4F2EF</color>

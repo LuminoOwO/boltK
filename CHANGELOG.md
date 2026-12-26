@@ -77,6 +77,10 @@
 - Tapping a listing card shows its title and price at once, as the app does: over the photo's
   stand-in and the listing's outline, where the listing will have them (a TOP listing's a little
   lower), until the listing is there.
+- The tab bar as the app's: its icons (a lens filled in when selected, a heart, a tag with a
+  plus, a message bubble that turns into two when selected, a person), 56 dp tall with the tabs
+  spread as wide as the app's, the unselected tabs in its darker colour in light mode, and a soft
+  shadow at its top edge instead of a line.
 
 ## 0.1.5 (2026-12-26)
 
