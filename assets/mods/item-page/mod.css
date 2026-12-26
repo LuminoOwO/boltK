@@ -96,12 +96,13 @@ html.boltk-offers[data-boltk-page="item"] #vip-contact-mail { display: none !imp
 html[data-boltk-page="item"] #boltk-offer { display: flex !important; align-items: center; justify-content: center; gap: 8px; }
 html[data-boltk-page="item"] #boltk-offer svg, html[data-boltk-page="item"] #boltk-message svg { width: 20px; height: 20px; flex-shrink: 0; }
 html[data-boltk-page="item"] #boltk-message {
-  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; margin: 12px 0 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 24px); height: 44px; margin: 12px 12px 4px; box-sizing: border-box;
   border-radius: 22px; border: 1.5px solid rgb(var(--kds-sema-color-on-surface-rgb)); background: transparent;
   color: rgb(var(--kds-sema-color-interactive-rgb)); font: inherit; font-size: 16px; font-weight: 600;
 }
 
-/* to buy: price | round offer button | Direkt kaufen, as in the app */
+/* to buy, scrolled past the price: price | round offer button | Direkt kaufen, as in the app */
+html[data-boltk-page="item"]:not(.boltk-buybar) #boltk-barprice { display: none; }
 html.boltk-buybar[data-boltk-page="item"] #boltk-barprice { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; margin: 0 4px 0 6px; }
 html.boltk-buybar[data-boltk-page="item"] #boltk-barprice strong { font-size: 18px; font-weight: 700; color: rgb(var(--kds-sema-color-interactive-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.boltk-buybar[data-boltk-page="item"] #boltk-barprice span { font-size: 13px; color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

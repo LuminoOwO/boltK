@@ -87,7 +87,11 @@ if (boltk.page === 'item') (function () {
       var p = d.createElement('strong'); p.textContent = price.textContent.replace(/\s+/g, ' ').trim(); b.appendChild(p);
       if (f.fee) { var n = d.createElement('span'); n.textContent = tx.plusprotect || 'Plus buyer protection'; b.appendChild(n); }
       bar.insertBefore(b, bar.firstChild);
-      h.classList.add('boltk-buybar');
+      // as in the app: once the price in the card has scrolled away, the bar shows it
+      if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+        h.classList.toggle('boltk-buybar', !es[0].isIntersecting);
+      }).observe(price);
+      else h.classList.add('boltk-buybar');
     }
     function offerButtons() {
       var bar = d.querySelector('.ctacontainer'), mail = d.getElementById('vip-contact-mail'), buy = d.getElementById('vip-buy-now');
@@ -102,8 +106,9 @@ if (boltk.page === 'item') (function () {
       var wide = d.createElement('button'); wide.type = 'button'; wide.id = 'boltk-message';
       wide.innerHTML = CHAT + '<span>' + (tx.message || 'Message') + '</span>';
       wide.addEventListener('click', function () { mail.click(); });
-      var anchor = d.getElementById('boltk-protect') || d.querySelector('.ad-keydetails--ad-line');
-      if (anchor) anchor.parentNode.insertBefore(wide, anchor.nextSibling);
+      // under the card, as in the app
+      var card = d.getElementById('vip-ad-header');
+      if (card) card.parentNode.insertBefore(wide, card.nextSibling);
     }
     function offer(mail) {
       var cfg = window.Belen && Belen.Config;
