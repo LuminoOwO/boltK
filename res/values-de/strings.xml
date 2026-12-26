@@ -26,6 +26,8 @@
     <string name="t_adcount">{n} Anzeigen</string>
     <string name="t_savesearch">Suche speichern</string>
     <string name="t_yesterday">Gestern</string>
+    <string name="t_statads">Anzeigen</string>
+    <string name="t_statfollowers">Follower</string>
     <string name="t_fship">Versand</string>
     <string name="t_fbuynow">Direkt kaufen</string>
     <string name="t_fseller">Anbieter</string>

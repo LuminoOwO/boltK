@@ -40,6 +40,7 @@ function tintIcons() {
   });
 }
 function run() {
+  if (boltk.page === 'mine') stats(); // its profile is drawn by the site's script, after load
   tintIcons();
   var on = !OWN[boltk.page] && !!d.body, bar = d.getElementById('boltk-pagebar');
   h.classList.toggle('boltk-titled', on);
@@ -182,6 +183,29 @@ function home() {
   };
   load();
   if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting) load(); }, { rootMargin: '1200px' }).observe(feed.querySelector('.more'));
+}
+// My ads: the counts as a row of numbers, as in the app (the site's page data has them)
+function stats() {
+  var posted = d.querySelector('[data-testid="posted-ads"]');
+  if (!posted || d.getElementById('boltk-stats')) return;
+  var data = null;
+  [].some.call(d.querySelectorAll('script[type="application/json"]'), function (sc) {
+    if (!/followersCounter/.test(sc.textContent)) return false;
+    var m = /"postedAds":(\d+)/.exec(sc.textContent), f = /"followersCounter":(\d+)/.exec(sc.textContent);
+    data = { ads: m ? m[1] : null, followers: f ? f[1] : null };
+    return true;
+  });
+  var ads = data && data.ads !== null ? data.ads : ((/\d+/.exec(posted.textContent) || [])[0]);
+  if (ads === undefined || ads === null) return;
+  var row = d.createElement('div'); row.id = 'boltk-stats';
+  var cell = function (n, label) {
+    var c = d.createElement('div'); var b = d.createElement('strong'); b.textContent = n; var l = d.createElement('span'); l.textContent = label;
+    c.appendChild(b); c.appendChild(l); row.appendChild(c);
+  };
+  cell(ads, tx.statads || 'Listings');
+  if (data && data.followers !== null) cell(data.followers, tx.statfollowers || 'Followers');
+  posted.parentNode.insertBefore(row, posted);
+  posted.style.display = 'none';
 }
 run();
 if (boltk.page === 'home') home();

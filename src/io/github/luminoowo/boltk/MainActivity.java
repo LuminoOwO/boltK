@@ -325,6 +325,8 @@ public class MainActivity extends Activity {
                         + ",adcount:" + jsString(getString(R.string.t_adcount))
                         + ",savesearch:" + jsString(getString(R.string.t_savesearch))
                         + ",yesterday:" + jsString(getString(R.string.t_yesterday))
+                        + ",statads:" + jsString(getString(R.string.t_statads))
+                        + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))
                         + ",fship:" + jsString(getString(R.string.t_fship))
                         + ",fbuynow:" + jsString(getString(R.string.t_fbuynow))
                         + ",fseller:" + jsString(getString(R.string.t_fseller))

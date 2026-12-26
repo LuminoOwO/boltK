@@ -52,6 +52,10 @@ html[data-boltk-page="mine"] .ownprofile-header > .UserProfile { display: flex !
 html[data-boltk-page="mine"] .ownprofile-header > .UserProfile > div { margin-top: 0 !important; gap: 2px !important; padding-left: 14px !important; }
 html[data-boltk-page="mine"] .ownprofile-header h2 { font-size: 17px !important; font-weight: 700 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
 html[data-boltk-page="mine"] [data-testid="posted-ads"] { font-size: 14px !important; }
+html[data-boltk-page="mine"] #boltk-stats { display: flex; gap: 24px; margin: 2px 0 0; }
+html[data-boltk-page="mine"] #boltk-stats div { display: flex; flex-direction: column; align-items: center; }
+html[data-boltk-page="mine"] #boltk-stats strong { font-size: 16px; font-weight: 600; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+html[data-boltk-page="mine"] #boltk-stats span { font-size: 13px; color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); }
 html[data-boltk-page="mine"] [data-testid="user-info"] { flex-direction: column !important; gap: 6px !important; padding-top: 12px !important; font-size: 13px !important; }
 html[data-boltk-page="mine"] [data-testid="user-info"] > li:nth-child(n+3) { display: none !important; }
 html[data-boltk-page="mine"] [data-testid="user-info"] svg { width: 16px !important; height: 16px !important; }
