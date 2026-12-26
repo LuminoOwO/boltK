@@ -162,6 +162,11 @@
   each, the seller and offer type only show once set, and the extra Filters chip is gone (the
   filter button does that). The results change in place and keep their order.
 
+## 0.1.13 (2026-12-27)
+
+- Back from a filter opened by a results chip (such as Preis) put a second copy of the results on
+  top, so it took one more Back to leave them; it now returns to the results you came from.
+
 ## 0.1.12 (2026-12-26)
 
 - The room under the filters, the message form and a listing showed as a lighter band at the end
