@@ -208,7 +208,7 @@ html[data-boltk-page="home"] #home-adgallery .adgallery--itemprice { font-size: 
 /* hearts on the cards */
 .adlist--item--imagebox, #boltk-feed .ph { position: relative !important; }
 /* as the app's: a 24px disc in the page's colour, 8px in from the photo's corner; saved = a lavender heart */
-.boltk-heart { position: absolute !important; top: 8px !important; right: 8px !important; left: auto !important; width: 24px !important; height: 24px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; box-sizing: border-box !important; border-radius: 50% !important; border: 0 !important; padding: 0 !important; z-index: 2;
+.boltk-heart { position: absolute !important; top: 8px !important; right: 8px !important; left: auto !important; width: 24px !important; height: 24px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; box-sizing: border-box !important; border-radius: 50% !important; border: 0 !important; padding: 0 !important; z-index: 4; /* (over the site's photo, z-index 3 in its un-cropped boxes) */
   background: rgb(var(--kds-sema-color-surface-rgb)) !important; outline: 0 !important; box-shadow: none !important; display: flex; align-items: center; justify-content: center; } /* (the site's button:hover/:focus would colour it after a tap) */
 .boltk-heart svg { width: 24px; height: 24px; fill: none; stroke: rgb(var(--kds-sema-color-on-surface-rgb)); stroke-width: 1.6; stroke-linejoin: round; }
 .boltk-heart .f, .boltk-heart .m, .boltk-heart.on .o { display: none; }
