@@ -23,6 +23,8 @@
   Select button in line with the title; a chat read down to the newest message stays there when
   the keyboard opens.
 - Title bars as tall as the app's (64 px).
+- Search results closer to the app: the TOP badge in the app's lavender, "Direkt kaufen" as the
+  app's chip with the buyer protection shield.
 - Home's Galerie as in the app: larger cards with 4:3 photos, two-line titles and the price
   under them, the row running from edge to edge.
 - Fast inbox (new mod, on): Messages and your chats show at once, as they looked when you last

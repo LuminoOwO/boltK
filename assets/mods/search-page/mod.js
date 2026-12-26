@@ -110,6 +110,7 @@ function shortDate(t) {
   }
   return m[1] + '.' + m[2] + '.' + m[3].slice(2);
 }
+var SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 2.2 6 2.25V11c0 3.9-2.5 7.6-6 8.9-3.5-1.3-6-5-6-8.9V6.45l6-2.25Z"/></svg>';
 function cards() {
   [].forEach.call(d.querySelectorAll('#srp-results li[data-adid]'), function (li) {
     var dt = li.querySelector('.adlist--item--info--date');
@@ -118,6 +119,12 @@ function cards() {
     // they go back under the title, where the app has them
     var desc = li.querySelector('.adlist--item--description');
     if (desc) [].forEach.call(desc.querySelectorAll('.adlist--item--price, .adlist--item--attributes'), function (e) { desc.parentNode.appendChild(e); });
+    // "Direkt kaufen" as the app's chip: the buyer protection shield, in the accent colour
+    [].forEach.call(li.querySelectorAll('.adlist--item--attributes .simpletag'), function (s) {
+      if (s.classList.contains('boltk-buynow') || !/^Direkt kaufen$/.test(s.textContent.trim())) return;
+      s.classList.add('boltk-buynow');
+      s.insertAdjacentHTML('afterbegin', SHIELD);
+    });
     var ib = li.querySelector('.adlist--item--imagebox');
     if (ib && /\btopad\b|-topad\b/.test(li.className) && !ib.querySelector('.boltk-top')) {
       var b = d.createElement('span'); b.className = 'boltk-top'; b.textContent = 'TOP'; ib.appendChild(b);

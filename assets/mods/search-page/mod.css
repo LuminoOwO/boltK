@@ -75,8 +75,13 @@ html.boltk-sorting #srp-results li { visibility: hidden; }
 /* paid listings, as in the app */
 #srp-results .adlist--item--imagebox { position: relative; }
 #srp-results .boltk-top { position: absolute; left: 6px; top: 6px; z-index: 2; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: 700; line-height: 16px;
-  background: rgb(var(--kds-sema-color-primary-container-rgb)); color: rgb(var(--kds-sema-color-on-primary-container-rgb)); }
+  background: rgb(var(--kds-sema-color-accent-rgb)); color: rgb(var(--kds-sema-color-on-accent-rgb)); } /* the app's lavender */
 
 /* a chip whose filter is set */
 #boltk-chips button.on { border-color: rgb(var(--kds-sema-color-interactive-rgb)); color: rgb(var(--kds-sema-color-interactive-rgb));
   background: rgba(var(--kds-sema-color-interactive-rgb), .12); }
+
+/* "Direkt kaufen" as the app's chip: a shield, in the primary colour's container */
+#srp-results .simpletag.boltk-buynow { display: inline-flex !important; align-items: center; gap: 4px; padding: 1px 6px !important; border-radius: 4px !important;
+  background: rgb(var(--kds-sema-color-primary-container-rgb)) !important; color: rgb(var(--kds-sema-color-on-primary-container-rgb)) !important; font-weight: 500 !important; }
+#srp-results .simpletag.boltk-buynow svg { width: 14px; height: 14px; flex: none; }
