@@ -83,6 +83,9 @@
   shadow at its top edge instead of a line.
 - Hearts on result and Home cards as the app's: a small disc in the page's colour 8 px in from
   the photo's corner, with the app's heart, filled in lavender once saved.
+- The results bar as the app's: its outline lens, clear and filter icons, its back arrow (also on
+  the other bars), and the field as wide as the app's, which keeps the room of its assistant
+  button (not on the website) before the filter.
 
 ## 0.1.6 (2026-12-26)
 

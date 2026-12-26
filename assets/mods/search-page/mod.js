@@ -1,10 +1,11 @@
 // Search results like the app: Back, the search as a pill (with ✕ to clear) and the filter button at
 // the top; under it chips that open the site's filters; the site's own header and button go.
 var d = document, h = d.documentElement, app = window.boltkApp, tx = boltk.texts || {};
-var BACK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M20 12H4.5M11 5l-7 7 7 7"/></svg>';
-var SEARCH = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>';
-var CLEAR = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
-var TUNE = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>';
+var BACK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5.06 12H19.67M12.36 4.71 5.06 12l7.3 7.29"/></svg>';
+// the app's outline icons, measured on its results bar (lens, clear, filter)
+var SEARCH = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.34" stroke-linecap="round" d="M5.68 11a5.32 5.32 0 1 1 10.65 0 5.32 5.32 0 1 1-10.65 0ZM14.77 14.77l3.06 3.06"/></svg>';
+var CLEAR = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" d="M7.76 7.76l8.48 8.48m0-8.48-8.48 8.48"/></svg>';
+var TUNE = '<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h3m6 0h9M3 16h9m6 0h3"/><circle cx="9" cy="8" r="3"/><circle cx="15" cy="16" r="3"/></g></svg>';
 var SORT = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z"/></svg>';
 var SORTS = [['RECOMMENDED', 'sortbest', 'Relevance'], ['SORTING_DATE', 'sortnew', 'Newest'], ['PRICE_AMOUNT', 'sortcheap', 'Lowest price'],
   ['PRICE_AMOUNT_DESC', 'sortdear', 'Highest price'], ['DISTANCE', 'sortnear', 'Distance']];
