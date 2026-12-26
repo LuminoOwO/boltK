@@ -29,6 +29,8 @@ final class Placeholder {
     /** The page as it last looked, while the same page loads again (the site moved on to a new document). */
     final ImageView still;
     final Skeleton skel;
+    /** The listing's card where it lies over the photo's lower edge, as on the page: over the photo. */
+    final Skeleton over;
     final Card card;
     WebView forWeb;
     int token;
@@ -73,6 +75,9 @@ final class Placeholder {
         skel = new Skeleton(a, a.col(R.color.skeleton), a.dark);
         view.addView(skel, new FrameLayout.LayoutParams(-1, -1));
         view.addView(photo, new FrameLayout.LayoutParams(-1, -2));
+        over = new Skeleton(a, a.col(R.color.skeleton), a.dark);
+        over.fill = a.col(R.color.page_bg);
+        view.addView(over, new FrameLayout.LayoutParams(-1, -1));
         still = new ImageView(a);
         still.setScaleType(ImageView.ScaleType.FIT_START);
         still.setVisibility(View.GONE);
@@ -230,7 +235,26 @@ final class Placeholder {
         boxPh = ph;
         boxPb = pb;
         photo.requestLayout();
-        if (itemShapes != null) { skel.shapes = fitted(itemShapes, itemW); skel.invalidate(); }
+        if (itemShapes != null) { skel.shapes = fitted(itemShapes, itemW); skel.invalidate(); overPhoto(); }
+    }
+
+    /**
+     * The outline's boxes that lie over the bottom of the photo (the listing's card), with what is in
+     * them: drawn again over the photo, filled, so the card covers the photo's edge as the page's does.
+     */
+    void overPhoto() {
+        Skeleton.Shape[] sh = skel.getVisibility() == View.VISIBLE && photo.getVisibility() == View.VISIBLE ? skel.shapes : new Skeleton.Shape[0];
+        Skeleton.Shape g = null;
+        for (Skeleton.Shape s : sh) if (s.type == 'i' && s.y < 1 && s.w > skel.cssw * 0.9f) { g = s; break; }
+        java.util.ArrayList<Skeleton.Shape> out = new java.util.ArrayList<>();
+        if (g != null) for (Skeleton.Shape b : sh) {
+            if (b.type != 'o' || !(b.y < g.h && b.y + b.h > g.h)) continue;
+            for (Skeleton.Shape s : sh)
+                if (s == b || (s != g && s.x >= b.x - 0.5f && s.y >= b.y - 0.5f && s.x + s.w <= b.x + b.w + 0.5f && s.y + s.h <= b.y + b.h + 0.5f)) out.add(s);
+        }
+        over.set(out.isEmpty() ? null : out.toArray(new Skeleton.Shape[0]), skel.cssw, skel.shining);
+        over.t0 = skel.t0;
+        over.setVisibility(out.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     /** A list page (search results, a category) is loading in w: its outline until it is built. */
@@ -334,6 +358,8 @@ final class Placeholder {
         itemW = cw[0];
         skel.set(url != null ? fitted(sh, cw[0]) : sh, cw[0], mod != null && mod.optBoolean("shine", true));
         skel.setVisibility(sh != null ? View.VISIBLE : View.GONE);
+        photo.setVisibility(url != null ? View.VISIBLE : View.GONE);
+        overPhoto();
         still.setVisibility(View.GONE);
         still.setImageDrawable(null);
         // the Inbox, Notifications or a chat: as it looked last time (Fast inbox mod)
@@ -343,6 +369,7 @@ final class Placeholder {
             still.setImageBitmap(shot);
             still.setVisibility(View.VISIBLE);
             skel.setVisibility(View.GONE);
+            overPhoto();
         }
         photo.setVisibility(url != null ? View.VISIBLE : View.GONE);
         photoUrl = url;
@@ -501,6 +528,7 @@ final class Placeholder {
         still.setImageDrawable(null);
         still.setVisibility(View.GONE);
         skel.set(null, 0, false);
+        overPhoto();
         photoUrl = null;
         photoBmp = null;
         itemShapes = null;

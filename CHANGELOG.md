@@ -2,6 +2,8 @@
 
 ## 0.2.0 (not released yet)
 
+- While a listing opens, its outline's card lies over the photo's lower edge, as the listing's
+  card does, so nothing jumps when the listing shows.
 - Clothes, shoes, toys and everything else under Mode & Beauty or Familie, Kind & Baby show as a
   grid of two, as in the app, with the size in the category's words ("M (38)") above the price.
   Other categories keep their rows.

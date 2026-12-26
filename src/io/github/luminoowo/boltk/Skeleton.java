@@ -39,6 +39,9 @@ final class Skeleton extends View {
     final RectF rf = new RectF();
     final Matrix m = new Matrix();
     final boolean dark;
+    /** A colour the bordered boxes are filled with first (0: none, see-through). */
+    int fill;
+    final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Shape[] shapes = new Shape[0];
     float cssw = 448;
     LinearGradient grad;
@@ -91,6 +94,7 @@ final class Skeleton extends View {
             float r = s.r * k;
             switch (s.type) {
                 case 'o':
+                    if (fill != 0) { fillPaint.setColor(fill); c.drawRoundRect(rf, r, r, fillPaint); }
                     rf.inset(k / 2, k / 2);
                     c.drawRoundRect(rf, r, r, line);
                     break;
