@@ -5,7 +5,8 @@
 - A listing's card as the app's: its spacing, type sizes and weights, the shipping tag centred
   on the price, the date as the listing's age ("3 weeks ago") with white outline icons, and no
   TOP badge over a paid listing's title. The buyer protection band and the Nachricht button
-  under the card as in the app.
+  under the card as in the app. Section headings in the app's size, the first one as far under
+  the card.
 - The seller's card as the app's: its type sizes and spacing, "Privater Anbieter", the rating as
   a "TOP Zufriedenheit" badge under the chips, a business's logo next to its name, and its
   Nachricht button only on listings whose bottom bar holds the offer and buy buttons.

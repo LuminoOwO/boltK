@@ -26,7 +26,7 @@ html[data-boltk-page="item"] .imagegallery--counter { right: 16px !important; wo
 html[data-boltk-page="item"] .imagegallery--counter::before, html[data-boltk-page="item"] .imagegallery--counter i { display: none !important; }
 /* the key facts in a card: place (a link-coloured line), title, price, date and views */
 /* it lies over the photo's lower edge, as in the app */
-html[data-boltk-page="item"] #vip-ad-header { margin: -20px 16px 4px !important; padding: 10px 16px 5px !important; position: relative; z-index: 4; /* (over the photo: the site gives it z-index 3) */
+html[data-boltk-page="item"] #vip-ad-header { margin: -20px 16px 17.33px !important; padding: 10px 16px 5px !important; position: relative; z-index: 4; /* (over the photo: the site gives it z-index 3) */
   border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; border-radius: 16px !important; overflow: hidden;
   background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
 html[data-boltk-page="item"] #vip-ad-address { order: -1; font-size: 12px !important; line-height: 16px !important; font-weight: 600 !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important;
@@ -48,7 +48,7 @@ html[data-boltk-page="item"] #vip-ad-creationdate::before, html[data-boltk-page=
 html[data-boltk-page="item"] #vip-visit-counter i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/g%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/g%3E%3C/svg%3E"); }
 /* sections: a plain bold heading, no lines; the details as label | value rows */
 html[data-boltk-page="item"] .bordered-section-spaced, html[data-boltk-page="item"] .bordered-section-flex-spaced { border: 0 !important; box-shadow: none !important; }
-html[data-boltk-page="item"] .bordered-section--headline { font-size: 19px !important; font-weight: 700 !important; border: 0 !important; margin-bottom: 4px !important; padding-bottom: 0 !important; }
+html[data-boltk-page="item"] .bordered-section--headline { font-size: 18px !important; font-weight: 700 !important; border: 0 !important; margin-bottom: 5px !important; padding-bottom: 0 !important; }
 html[data-boltk-page="item"] .bordered-section--headline::after { display: none !important; }
 html[data-boltk-page="item"] .definition-list-addetails { display: grid !important; grid-template-columns: 40% 1fr; margin: 0 !important; padding-top: 8px !important; }
 html[data-boltk-page="item"] .definition-list-addetails > dt, html[data-boltk-page="item"] .definition-list-addetails > dd {
