@@ -113,7 +113,7 @@ html[data-boltk-page="filters"] #refine-home { display: flex; flex-direction: co
 html[data-boltk-page="filters"] #refine-home:not([style*="none"]) { display: flex !important; } /* the site shows it again with its own display */
 /* the button in a band of the page's colour, 16 px in, as the app's; the last group can scroll up above it */
 html[data-boltk-page="filters"] #boltk-sendbar { left: 16px; right: 16px; bottom: 16px; height: 44px; border-radius: 22px; box-shadow: 0 8px 0 16px rgb(var(--kds-sema-color-surface-rgb)); }
-html[data-boltk-page="filters"] body { padding-bottom: 84px !important; }
+html[data-boltk-page="filters"] #page { padding-bottom: 84px !important; } /* (not on body: the site's body is a 100 % tall flex box that #page overflows) */
 html[data-boltk-page="filters"] #refine-home > nav, html[data-boltk-page="filters"] #refine-home .filternav--list { display: contents; }
 html[data-boltk-page="filters"] #refine-home li { position: relative; margin: 0 !important; padding: 0 !important; list-style: none; border: 0 !important;
   border-top: 1px solid var(--boltk-line) !important; box-shadow: inset 1px 0 var(--boltk-line), inset -1px 0 var(--boltk-line); }

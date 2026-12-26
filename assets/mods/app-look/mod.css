@@ -221,7 +221,7 @@ html[data-boltk-page="contact"] #page { margin-top: 0 !important; }
   display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600;
   background: rgb(var(--kds-sema-color-primary-rgb)); color: rgb(var(--kds-sema-color-on-primary-rgb)); }
 #boltk-sendbar svg { width: 20px; height: 20px; }
-html[data-boltk-page="contact"] body { padding-bottom: 80px !important; }
+html[data-boltk-page="contact"] #page { padding-bottom: 80px !important; } /* (not on body: the site's body is a 100 % tall flex box that #page overflows) */
 html[data-boltk-page="contact"] .textarea, html[data-boltk-page="contact"] .inputfield { border-radius: 8px !important; background: transparent !important; font-size: 16px !important; }
 #boltk-sendbar { width: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; }
 html[data-boltk-page="contact"] ::placeholder { color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)) !important; opacity: 1; }

@@ -2,6 +2,8 @@
 
 ## 0.2.0 (not released yet)
 
+- The filters' last row and the message form's last lines could lie under their bottom buttons
+  (the same cause as 0.1.10's listing fix).
 - A listing's card as the app's: its spacing, type sizes and weights, the shipping tag centred
   on the price, the date as the listing's age ("3 weeks ago") with white outline icons, and no
   TOP badge over a paid listing's title. The buyer protection band and the Nachricht button
