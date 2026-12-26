@@ -752,6 +752,7 @@ public class MainActivity extends Activity {
 
     /** Starts loading a page the finger rests on; push() uses it if the tap follows. */
     void preload(String url) {
+        if (SiteGuard.paused(this)) return;
         if (url.equals(preloadUrl) && preloaded != null) return;
         cancelPreload();
         preloadUrl = url;
@@ -768,7 +769,7 @@ public class MainActivity extends Activity {
      */
     final Runnable preloadInbox = new Runnable() {
         @Override public void run() {
-            if (!stacks[3].isEmpty() || tab == 3 || !foreground) return;
+            if (!stacks[3].isEmpty() || tab == 3 || !foreground || SiteGuard.paused(MainActivity.this)) return;
             if (prefs.getString("user_login_" + market, "").length() == 0) return;
             Layer l = new Layer(base() + TAB_PATHS[3]);
             stacks[3].add(l);
@@ -1007,40 +1008,37 @@ public class MainActivity extends Activity {
         @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, String> e) { return size() > 50; }
     };
 
-    static String fetchListingFacts(String url) {
+    /** A listing's buying facts from its desktop page (DesktopPages), or null. Worker thread. */
+    static String fetchListingFacts(Context c, String market, String url) {
+        String page = DesktopPages.get(c, market, url);
+        return page == null ? null : listingFacts(page);
+    }
+
+    /**
+     * The facts in a desktop listing page: the seller's "Aktiv seit" day, and the site's
+     * trxVipSection (a JSON object in a script; older pages wrote it as a JS object literal).
+     */
+    static String listingFacts(String page) {
         try {
-            java.net.HttpURLConnection con = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-            con.setConnectTimeout(10000);
-            con.setReadTimeout(15000);
-            con.setUseCaches(false);
-            con.setInstanceFollowRedirects(false);
-            // the desktop page: only it carries the facts (a phone browser gets the mobile page)
-            con.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36");
-            con.setRequestProperty("Accept-Language", "de-DE,de;q=0.9");
-            try {
-                if (con.getResponseCode() != 200) return null;
-                BufferedReader r = new BufferedReader(new InputStreamReader(con.getInputStream(), "UTF-8"));
-                StringBuilder b = new StringBuilder();
-                String l;
-                while ((l = r.readLine()) != null && b.length() < 600000) {
-                    b.append(l).append('\n');
-                    if (l.contains("Aktiv seit")) break; // the seller's line comes after the buying facts
-                }
-                r.close();
-                JSONObject o = new JSONObject();
-                java.util.regex.Matcher since = java.util.regex.Pattern.compile("Aktiv seit (\\d{2}\\.\\d{2}\\.\\d{4})").matcher(b);
-                if (since.find()) o.put("since", since.group(1));
-                int i = b.indexOf("window.trxVipSection");
-                if (i < 0) return o.length() > 0 ? o.toString() : null;
-                String t = b.substring(i);
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("buyerFeeInEuroCent:\\s*(\\d+)").matcher(t);
-                if (m.find()) o.put("fee", Integer.parseInt(m.group(1)));
-                o.put("buy", t.matches("(?s).*isBuyNowEnabled:\\s*true.*"));
-                o.put("offer", t.matches("(?s).*isOfferEnabled:\\s*true.*"));
-                return o.toString();
-            } finally {
-                con.disconnect();
+            JSONObject o = new JSONObject();
+            java.util.regex.Matcher since = java.util.regex.Pattern.compile("Aktiv seit (?:<!--.*?-->|\\s)*(\\d{2}\\.\\d{2}\\.\\d{4})").matcher(page);
+            if (since.find()) o.put("since", since.group(1));
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("trxVipSection\\s*=\\s*\\{").matcher(page);
+            if (!m.find()) return o.length() > 0 ? o.toString() : null;
+            String t = page.substring(m.end() - 1, Math.min(page.length(), m.end() + 4000));
+            JSONObject trx = null;
+            try { trx = (JSONObject) new org.json.JSONTokener(t).nextValue(); } catch (Exception ignored) { }
+            if (trx != null) {
+                if (trx.has("buyerFeeInEuroCent")) o.put("fee", trx.optInt("buyerFeeInEuroCent"));
+                o.put("buy", trx.optBoolean("isShippableBuyNowEnabled") || trx.optBoolean("isF2fBuyNowEnabled") || trx.optBoolean("isBuyNowEnabled"));
+                o.put("offer", trx.optBoolean("isShippableOfferEnabled") || trx.optBoolean("isF2fOfferEnabled") || trx.optBoolean("isOfferEnabled"));
+            } else {
+                java.util.regex.Matcher f = java.util.regex.Pattern.compile("buyerFeeInEuroCent\"?:\\s*(\\d+)").matcher(t);
+                if (f.find()) o.put("fee", Integer.parseInt(f.group(1)));
+                o.put("buy", t.matches("(?s).*BuyNowEnabled\"?:\\s*true.*"));
+                o.put("offer", t.matches("(?s).*OfferEnabled\"?:\\s*true.*"));
             }
+            return o.toString();
         } catch (Exception e) {
             return null;
         }
@@ -1057,35 +1055,14 @@ public class MainActivity extends Activity {
      * page sorts (?sortingField=). It is fetched without cookies, and only its listings come back, with
      * pictures, scripts, styles and classes taken out (a few kB instead of 700).
      */
-    static String fetchSorted(String url) {
-        try {
-            java.net.HttpURLConnection con = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-            con.setConnectTimeout(10000);
-            con.setReadTimeout(15000);
-            con.setUseCaches(false);
-            con.setInstanceFollowRedirects(false);
-            con.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36");
-            con.setRequestProperty("Accept-Language", "de-DE,de;q=0.9");
-            try {
-                if (con.getResponseCode() != 200) return null;
-                BufferedReader r = new BufferedReader(new InputStreamReader(con.getInputStream(), "UTF-8"));
-                StringBuilder b = new StringBuilder();
-                char[] buf = new char[16384];
-                int n;
-                while ((n = r.read(buf)) > 0 && b.length() < 3000000) b.append(buf, 0, n);
-                r.close();
-                int i = b.indexOf("<article"), j = b.lastIndexOf("</article>");
-                if (i < 0 || j < i) return "";
-                String t = b.substring(i, j + 10);
-                t = t.replaceAll("(?s)<svg.*?</svg>", "").replaceAll("(?s)<script.*?</script>", "")
-                        .replaceAll("(?s)<style.*?</style>", "").replaceAll(" (class|style)=\"[^\"]*\"", "").replaceAll("\\s+", " ");
-                return t;
-            } finally {
-                con.disconnect();
-            }
-        } catch (Exception e) {
-            return null;
-        }
+    static String fetchSorted(Context c, String market, String url) {
+        String b = DesktopPages.get(c, market, url);
+        if (b == null) return null;
+        int i = b.indexOf("<article"), j = b.lastIndexOf("</article>");
+        if (i < 0 || j < i) return "";
+        String t = b.substring(i, j + 10);
+        return t.replaceAll("(?s)<svg.*?</svg>", "").replaceAll("(?s)<script.*?</script>", "")
+                .replaceAll("(?s)<style.*?</style>", "").replaceAll(" (class|style)=\"[^\"]*\"", "").replaceAll("\\s+", " ");
     }
 
     /** Each WebView's page, for the request thread (WebView.getUrl() is main-thread only). */
@@ -1357,7 +1334,7 @@ public class MainActivity extends Activity {
                     String facts;
                     synchronized (LISTING_FACTS) { facts = LISTING_FACTS.get(key); }
                     if (facts == null) {
-                        facts = fetchListingFacts("https://www.kleinanzeigen." + market + key);
+                        facts = fetchListingFacts(MainActivity.this, market, "https://www.kleinanzeigen." + market + key);
                         if (facts != null) synchronized (LISTING_FACTS) { LISTING_FACTS.put(key, facts); }
                     }
                     final String js = "window.__boltkFacts&&window.__boltkFacts(" + (facts == null ? "null" : facts) + ")";
@@ -1381,13 +1358,23 @@ public class MainActivity extends Activity {
                     String html;
                     synchronized (SORTED) { html = SORTED.get(key); }
                     if (html == null) {
-                        html = fetchSorted("https://www.kleinanzeigen." + market + key);
+                        html = fetchSorted(MainActivity.this, market, "https://www.kleinanzeigen." + market + key);
                         if (html != null) synchronized (SORTED) { SORTED.put(key, html); }
                     }
                     final String js = "window.__boltkSorted&&window.__boltkSorted(" + (html == null ? "null" : JSONObject.quote(html)) + ")";
                     ui.post(new Runnable() { @Override public void run() { owner.evaluateJavascript(js, null); } });
                 }
             }).start();
+        }
+
+        /** The site's "network temporarily shut out" page showed (inject.js): boltK stops asking for a while. */
+        @android.webkit.JavascriptInterface
+        public void siteBlocked() {
+            if (!SiteGuard.blocked(MainActivity.this)) return;
+            DesktopPages.close();
+            ui.post(new Runnable() {
+                @Override public void run() { cancelPreload(); toast(R.string.site_blocked); }
+            });
         }
 
         @android.webkit.JavascriptInterface
@@ -2150,6 +2137,7 @@ public class MainActivity extends Activity {
         if (web == null || prefs.getString("user_login_" + market, "").length() == 0) return;
         long now = System.currentTimeMillis();
         if (!force && now - countsAt < 60000) return;
+        if (SiteGuard.paused(this)) return;
         countsAt = now;
         final WebFetch f = WebFetch.on(web, null);
         final String m = market;
@@ -2262,6 +2250,7 @@ public class MainActivity extends Activity {
         ui.removeCallbacksAndMessages(null);
         // Images of this session go unless the user keeps them (a crash is cleaned up on the next start)
         if (isFinishing()) {
+            DesktopPages.close();
             images.endSession();
             if (!prefs.getBoolean("keep_site_files", true)) {
                 if (web != null) web.clearCache(true);

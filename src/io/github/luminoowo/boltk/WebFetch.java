@@ -50,6 +50,11 @@ final class WebFetch {
      * thread; returns null if it could not be set up in time.
      */
     static WebFetch blank(final Context c, final String market, JSONObject headers) {
+        return blank(c, market, headers, null);
+    }
+
+    /** As blank(), with another User-Agent (null: the WebView's own). */
+    static WebFetch blank(final Context c, final String market, JSONObject headers, final String userAgent) {
         final WebView[] w = new WebView[1];
         final CountDownLatch ready = new CountDownLatch(1);
         new Handler(Looper.getMainLooper()).post(new Runnable() {
@@ -57,6 +62,7 @@ final class WebFetch {
                 try {
                     WebView v = new WebView(c);
                     v.getSettings().setJavaScriptEnabled(true);
+                    if (userAgent != null) v.getSettings().setUserAgentString(userAgent);
                     v.setWebViewClient(new WebViewClient() {
                         @Override public void onPageFinished(WebView view, String url) { ready.countDown(); }
                     });
@@ -82,7 +88,7 @@ final class WebFetch {
         final String start = "(function(id,url,h){var r=window.__boltkRes||(window.__boltkRes={});"
                 + "var x=new XMLHttpRequest();x.open('GET',url);x.withCredentials=true;"
                 + "for(var k in h)x.setRequestHeader(k,h[k]);"
-                + "x.onloadend=function(){r[id]={s:x.status,b:x.status===200?x.responseText:''}};x.send()})("
+                + "x.onloadend=function(){var s=x.status,b=x.responseText||'';r[id]={s:s,b:s===200||/IP-Bereich/.test(b)?b:''}};x.send()})("
                 + id + "," + JSONObject.quote(url) + "," + headers + ")";
         final String poll = "(function(){var r=window.__boltkRes&&window.__boltkRes[" + id + "];"
                 + "if(r)delete window.__boltkRes[" + id + "];return r||null})()";
@@ -97,8 +103,14 @@ final class WebFetch {
             try {
                 JSONObject r = new JSONObject(out[0]);
                 status = r.optInt("s");
+                String body = r.optString("b");
+                if (SiteGuard.isBlockPage(body)) { // the site shut this network out: boltK stops asking
+                    SiteGuard.blocked(web.getContext());
+                    status = 403;
+                    return null;
+                }
                 if (BuildConfig.DEBUG && status != 200) Log.d(MainActivity.TAG, "GET " + url.replaceAll("\\?.*", "") + " -> " + status);
-                return status == 200 ? r.optString("b") : null;
+                return status == 200 ? body : null;
             } catch (Exception e) {
                 return null;
             }

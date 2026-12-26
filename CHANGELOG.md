@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.1 (2026-12-26)
+
+- Kleinanzeigen could shut out a network for a while ("IP-Bereich vorübergehend gesperrt"), probably
+  because of boltK's own requests: the desktop pages it reads for buyer protection, Buy now and
+  sorting were fetched outside the browser, without cookies and with a made-up desktop browser
+  name. They now load in a hidden browser view with the same engine and sign-in as the app's
+  pages, one at a time and paced, as Chrome's "Desktop site" would. Home's new listings and the
+  place name are asked for with cookies too, in the place Home is set to.
+- If the site shows that page anyway, boltK makes no requests of its own for six hours (no desktop
+  pages, no preloading, no background checks) and says so once.
+- Buyer protection, Buy now, Make an offer and "Active since" work again with the site's new
+  desktop listing page.
+
 ## 0.1.0 (2026-12-26)
 
 The first boltK build: the boltV shell on the Kleinanzeigen website, laid out like the official

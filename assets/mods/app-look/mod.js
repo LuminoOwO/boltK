@@ -117,7 +117,8 @@ function placeShow(f) {
   var known = {}; try { known = JSON.parse(localStorage.getItem('boltk-place') || '{}'); } catch (e) { }
   if (known.id === p.id && known.name) return set(known.name);
   set('');
-  fetch('/s-suche-eingrenzen?searchContext=' + encodeURIComponent(placeContext(p)), { credentials: 'omit' })
+  // with the session's cookies, as the site's own pages ask (a filter page keeps the place as it is)
+  fetch('/s-suche-eingrenzen?searchContext=' + encodeURIComponent(placeContext(p)), { credentials: 'include' })
     .then(function (r) { return r.text(); }).then(function (t) {
       var m = /"currentLocation":\s*\{[^}]*?"name":\s*"([^"]*)"/.exec(t);
       if (!m) return;
@@ -163,8 +164,10 @@ function home() {
   var load = function () {
     if (busy || done) return;
     busy = true; pageNo++;
-    // without cookies: a search sent with them would also become the place the site keeps (all Germany)
-    fetch(pageNo === 1 ? '/s-k0' : '/s-seite:' + pageNo + '/k0', { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (t) {
+    // with the session's cookies, as the site's own pages ask; a search also becomes the place the
+    // site keeps, so it is sent in the place Home is set to (radius twice: in the path and as distance)
+    var p = placeNow(f), at = p.id ? 'l' + p.id + (p.r ? 'r' + p.r : '') : '', dist = p.id && p.r ? '?distance=' + p.r : '';
+    fetch((pageNo === 1 ? '/s-k0' : '/s-seite:' + pageNo + '/k0') + at + dist, { credentials: 'include' }).then(function (r) { return r.text(); }).then(function (t) {
       var doc = new DOMParser().parseFromString(t, 'text/html'), out = '', n = 0;
       [].forEach.call(doc.querySelectorAll('li[data-adid]'), function (li) {
         var id = li.getAttribute('data-adid'), href = li.getAttribute('data-href');

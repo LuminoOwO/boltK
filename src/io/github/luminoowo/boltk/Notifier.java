@@ -143,6 +143,7 @@ final class Notifier {
         String m = market(c);
         // Paused after a refusal, or never signed in: wait for the app
         if (meta.getBoolean("paused", false) || !meta.getBoolean("signed_in", false)) return false;
+        if (SiteGuard.paused(c)) return false; // the site shut this network out a short while ago
         WebFetch f = WebFetch.blank(c, m, null);
         if (f == null) return false;
         try {

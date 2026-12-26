@@ -47,6 +47,7 @@
     <string name="pick_photos">Fotos auswählen</string>
     <string name="download_started">Download gestartet</string>
     <string name="download_unsupported">Dieser Download wird nicht unterstützt</string>
+    <string name="site_blocked">Kleinanzeigen hat dieses Netzwerk vorübergehend gesperrt. boltK stellt bis dahin eigene Anfragen ein.</string>
     <string name="no_app">Keine App kann diesen Link öffnen</string>
     <string name="offline_title">Keine Verbindung</string>
     <string name="offline_text">Prüfe deine Internetverbindung.</string>

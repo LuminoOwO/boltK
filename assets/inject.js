@@ -209,6 +209,12 @@
   // page underneath exactly as it was, like the official app. Flows that must stay in one page
   // (consent, posting an ad, payment, sign-in) are left alone.
   var app = window.boltkApp;
+  // The site's "network temporarily shut out" page: boltK makes no requests of its own for a while
+  var shutOut = function () {
+    var t = d.title + ' ' + (d.body ? d.body.textContent.slice(0, 600) : '');
+    if (/IP-Bereich vor\S{1,12}bergehend gesperrt/.test(t) && app && app.siteBlocked) app.siteBlocked();
+  };
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', shutOut); else shutOut();
   var ITEM = /^\/s-anzeige\//;
   var flow = /^\/(gdpr|pur|p-|m-einloggen|m-abmelden|m-passwort|m-registrieren|m-zahlung|zahlung|liberty|sicher-bezahlen|kaufen|checkout)/;
   var pushable = function (u) {
