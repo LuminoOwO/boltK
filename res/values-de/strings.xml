@@ -27,6 +27,10 @@
     <string name="t_savesearch">Suche speichern</string>
     <string name="t_showmore">Mehr anzeigen</string>
     <string name="t_similar">Ähnliche Anzeigen</string>
+    <string name="t_favnone">Behalte Favoriten im Blick</string>
+    <string name="t_searchnone">Noch nichts Passendes gefunden?</string>
+    <string name="t_searchnonetext">Wir bleiben für dich dran: Tippe unter deinen Suchergebnissen auf „Suche speichern“. Wir informieren dich dann über neue Ergebnisse.</string>
+    <string name="t_favnonetext">Einfach auf das Herz einer Anzeige tippen, Anzeige speichern und über Preissenkungen informiert werden.</string>
     <string name="t_yesterday">Gestern</string>
     <string name="t_statads">Anzeigen</string>
     <string name="t_statfollowing">Folge ich</string>

@@ -100,6 +100,25 @@ function run() {
     gear.onclick = function () { app.settings(); };
     bar.appendChild(gear);
   } else if (boltk.page !== 'mine' && gear) gear.remove();
+  // Favourites with nothing saved: the app's words (the site's ask to tap a star; boltK shows hearts)
+  if (boltk.page === 'favourites' && tx.favnone) {
+    var none = d.querySelector('main .mx-auto.flex-col.items-center[class*="max-w-[520px]"]');
+    var nh = none && none.querySelector(':scope > h2'), np = none && none.querySelector(':scope > p');
+    if (nh && np && !nh.hasAttribute('data-boltk') && /\bStern\b/.test(np.textContent)) {
+      nh.setAttribute('data-boltk', '');
+      nh.textContent = tx.favnone;
+      np.textContent = tx.favnonetext;
+    }
+  }
+  // ...and with no saved searches: the app's heading, and the way to save one in boltK (the site's
+  // and the app's speak of a star, which neither boltK nor the phone site has)
+  var sn = boltk.page === 'searches' && tx.searchnone && d.getElementById('empty-list-message');
+  var sh = sn && sn.querySelector('p.text-title4'), sp = sh && sh.nextElementSibling;
+  if (sh && sp && !sh.hasAttribute('data-boltk') && /\bStern\b/.test(sp.textContent)) {
+    sh.setAttribute('data-boltk', '');
+    sh.textContent = tx.searchnone;
+    sp.textContent = tx.searchnonetext;
+  }
 }
 // Home: the search pill's icon and the bell (saved searches, whose new results the site e-mails),
 // and the newest listings below the gallery, more as you scroll (the site's own results, /s-k0)

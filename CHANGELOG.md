@@ -33,6 +33,9 @@
 - Further down a listing, as in the app: the details without the category row and in tighter
   rows, the description cut after three lines with "Show more", a "Message" button in the
   seller's card, and "Similar listings" as the heading of the listings under it.
+- Favourites with nothing saved as in the app: its words, its smaller picture and tighter
+  spacing. The site asked you to tap a star, which boltK doesn't show: an empty Merkliste speaks
+  of the heart, empty saved searches of the "Save search" button under the results.
 
 ## 0.1.3 (2026-12-26)
 

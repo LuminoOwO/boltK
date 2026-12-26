@@ -175,6 +175,10 @@
     <string name="t_savesearch">Save search</string>
     <string name="t_showmore">Show more</string>
     <string name="t_similar">Similar listings</string>
+    <string name="t_favnone">Keep an eye on your favourites</string>
+    <string name="t_searchnone">Nothing that fits yet?</string>
+    <string name="t_searchnonetext">We\'ll keep looking for you: tap “Save search” under your search results, and we\'ll tell you about new ones.</string>
+    <string name="t_favnonetext">Tap the heart on a listing to save it and hear when its price drops.</string>
     <string name="t_yesterday">Yesterday</string>
     <string name="t_statads">Listings</string>
     <string name="t_statfollowing">Following</string>
