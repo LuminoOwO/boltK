@@ -385,7 +385,7 @@ public class MainActivity extends Activity {
                         + ",statads:" + jsString(getString(R.string.t_statads))
                         + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))
                         + ",statfollowing:" + jsString(getString(R.string.t_statfollowing))
-                        + ",foryou:" + jsString(getString(R.string.t_foryou)) + ",allcats:" + jsString(getString(R.string.t_allcats))
+                        + ",notifications:" + jsString(getString(R.string.t_notifications)) + ",foryou:" + jsString(getString(R.string.t_foryou)) + ",allcats:" + jsString(getString(R.string.t_allcats))
                         + ",icons:" + jsString(android.text.TextUtils.join(",", Schemes.SVG_TO[scheme(this)] != null ? Schemes.SVG_TO[scheme(this)] : Schemes.SVG_FROM))
                         + ",fship:" + jsString(getString(R.string.t_fship))
                         + ",fcarrier:" + jsString(getString(R.string.t_fcarrier))
@@ -1282,9 +1282,9 @@ public class MainActivity extends Activity {
         }
         boolean chat = p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId=");
         boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/checkout.html") || p.startsWith("/s-suche-eingrenzen") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
-                || p.startsWith("/s-bestandsliste") || p.startsWith("/pro/") || chat; // a seller's page (a business's too): no tabs, as in the app
+                || p.startsWith("/s-bestandsliste") || p.startsWith("/pro/") || p.startsWith("/m-benachrichtigungen") || chat; // a seller's page (a business's too), the notifications: no tabs, as in the app
         statusFor(v, cur);
-        navFor(chat);
+        navFor(chat || p.startsWith("/m-benachrichtigungen")); // (the notifications too: the page's gap colour below the list)
         int vis = full || imeOpen ? View.GONE : View.VISIBLE;
         if (navBar.getVisibility() != vis) {
             navBar.setVisibility(vis);

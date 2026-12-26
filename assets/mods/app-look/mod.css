@@ -359,3 +359,27 @@ html[data-boltk-page="checkout"] #transactions-web [class*="w-[585px]"],
 html[data-boltk-page="checkout"] #transactions-web form { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
 html[data-boltk-page="checkout"] #transactions-web section.items-center { padding-left: 0 !important; padding-right: 0 !important; align-items: stretch !important; }
 html[data-boltk-page="checkout"] #transactions-web [class*="min-h-[930px]"] { min-height: 0 !important; }
+
+/* Home's bell: the notifications as the app's list (rows with a small photo, no checkboxes, no delete
+   buttons, no heading: the bar has it) */
+html[data-boltk-page="notifications"] #notification-center-list > h1, html[data-boltk-page="notifications"] [data-testid="notification-center"] .mt-small:has(#select-all-notifications),
+html[data-boltk-page="notifications"] [data-testid="notification"] > div:first-child:has(input[type="checkbox"]), html[data-boltk-page="notifications"] [data-testid="notification"] > .ml-auto,
+html[data-boltk-page="notifications"] [data-testid="notification-imagebox"] + .absolute, html[data-boltk-page="notifications"] [data-testid="notification"] time ~ *, html[data-boltk-page="notifications"] [data-testid="notification"] p.mt-xsmall > svg { display: none !important; }
+html[data-boltk-page="notifications"] main#main, html[data-boltk-page="notifications"] main#main ~ div, html[data-boltk-page="notifications"] [class*="w-[970px]"] { padding: 0 !important; margin: 0 !important; width: 100% !important; }
+html[data-boltk-page="notifications"] [data-testid="notification-center"] [role="group"] { padding: 16px 16px 12px; gap: 8px !important; }
+html[data-boltk-page="notifications"] [data-testid="notification-center"] ul { margin: 0 !important; }
+html[data-boltk-page="notifications"] [data-testid="notification-parent"] { margin: 0 !important; border: 0 !important; border-bottom: 1px solid var(--boltk-line, rgba(var(--kds-sema-color-on-surface-rgb), .12)) !important; border-radius: 0 !important;
+  background: none !important; padding: 12px 16px 16px !important; }
+html[data-boltk-page="notifications"] [data-testid="notification"] { flex-wrap: nowrap !important; align-items: flex-start; padding: 0 !important; }
+html[data-boltk-page="notifications"] [data-testid="notification-imagebox"] { width: 75px !important; height: 56px !important; border-radius: 4px !important; }
+html[data-boltk-page="notifications"] [data-testid="notification"] .flex-1 { padding: 0 8px 0 4px !important; /* (two boxes: 8 in all) */ min-width: 0 !important; }
+html[data-boltk-page="notifications"] [data-testid="notification"] h2 { margin: 0 !important; font-size: 15px !important; line-height: 18px !important; font-weight: 700 !important; }
+html[data-boltk-page="notifications"] [data-testid="notification"] h2 a { display: block !important; }
+html[data-boltk-page="notifications"] [data-testid="notification"] p.line-clamp-2 { margin: -1px 0 0 !important; font-size: 12px !important; line-height: 13.67px !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
+html[data-boltk-page="notifications"] [data-testid="notification"] p.mt-xsmall { margin: 7px 0 0 !important; gap: 4px !important; flex-wrap: nowrap !important; font-size: 12.5px !important; }
+html[data-boltk-page="notifications"] [data-testid="notification"] p.mt-xsmall > span { font-size: 12px !important; }
+html[data-boltk-page="notifications"] [data-testid="notification"] time { font-size: 12.5px !important; white-space: nowrap; color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)) !important; }
+html[data-boltk-page="notifications"] [data-testid="notification-parent"] > .absolute { top: 50% !important; right: 16px !important; margin-top: -9px; }
+html[data-boltk-page="notifications"], html[data-boltk-page="notifications"] body, html[data-boltk-page="notifications"] [class*="w-[970px]"] { background: rgb(var(--kds-sema-color-surface-subdued-rgb)) !important; }
+html[data-boltk-page="notifications"] [data-testid="notification-center"] { background: rgb(var(--kds-sema-color-surface-rgb)); }
+html[data-boltk-page="notifications"] [data-testid="notification-parent"]:last-child { border-bottom: 0 !important; }

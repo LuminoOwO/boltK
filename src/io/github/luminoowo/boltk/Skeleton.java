@@ -134,6 +134,7 @@ final class Skeleton extends View {
         if (p.startsWith("/nachrichten/s-anbieter-kontaktieren")) return "contact";
         if (p.startsWith("/m-merkliste")) return "favourites";
         if (p.startsWith("/m-meine-suchen")) return "searches";
+        if (p.startsWith("/m-benachrichtigungen")) return "notifications";
         if (p.startsWith("/m-meine-anzeigen")) return "mine";
         if (p.startsWith("/m-einstellungen")) return "settings";
         if (p.startsWith("/p-anzeige-aufgeben")) return "sell";

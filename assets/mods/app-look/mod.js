@@ -413,8 +413,8 @@ function home() {
     } });
   }
   if (!d.getElementById('boltk-bell')) {
-    var b = d.createElement('a'); b.id = 'boltk-bell'; b.href = '/m-meine-suchen.html'; b.innerHTML = BELL;
-    b.setAttribute('aria-label', tx.favsearches || 'Saved searches');
+    var b = d.createElement('a'); b.id = 'boltk-bell'; b.href = '/m-benachrichtigungen.html'; b.innerHTML = BELL; // the app's bell: the notifications
+    b.setAttribute('aria-label', tx.notifications || 'Notifications');
     var bn = d.createElement('span'); bn.className = 'n'; b.appendChild(bn);
     hb.appendChild(b);
     // the site's new notifications on it, as the app's bell (MainActivity.showBadge sends the count)
@@ -461,6 +461,18 @@ function home() {
   load();
   if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting) load(); }, { rootMargin: '1200px' }).observe(feed.querySelector('.more'));
 }
+// the notifications' times as the app writes them: "Heute 00:16" (the site: "Heute, 00:16")
+// (the list comes after the page: done again as it changes)
+if (boltk.page === 'notifications') boltk.once('notif-times', function () {
+  var fix = function () {
+    [].forEach.call(d.querySelectorAll('[data-testid="notification"] time'), function (t) {
+      var v = t.textContent, w = v.replace(/^(Heute|Gestern|Today|Yesterday),\s*/, '$1 ');
+      if (w !== v) t.textContent = w;
+    });
+  };
+  fix();
+  if (window.MutationObserver) new MutationObserver(fix).observe(d.body || h, { childList: true, subtree: true, characterData: true });
+});
 // the user's own id, from My ads' page data
 function myId() {
   var id = null;
