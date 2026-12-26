@@ -200,9 +200,15 @@ function filters(row) {
   u = location.origin + u + (typeof row === 'string' ? '#boltk-row=' + encodeURIComponent(row) : '');
   if (app && app.open) app.open(u); else location.href = u;
 }
-if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) {
+// The results page as the app's. Built once its parts are all there: boltK's first pass can come while
+// the page is still arriving (a page loaded again by Back, from the cache), with no field and no list yet.
+function results() {
+  if (d.getElementById('boltk-searchbar')) return;
   if (d.activeElement && d.activeElement.blur) d.activeElement.blur(); // the keyboard from the search before
   var site = d.getElementById('headerbar-search-query'), form = d.getElementById('headerbar-search');
+  // the search the address says, also after Back: the browser would put back what the fields held
+  // when the page was left (another search's words, a suggestion's category)
+  if (form) form.setAttribute('autocomplete', 'off');
   var bar = d.createElement('div'); bar.id = 'boltk-searchbar';
   bar.innerHTML = '<button type="button" class="back">' + BACK + '</button><form class="pill"><span class="i">' + SEARCH + '</span>'
     + '<input type="search" enterkeyhint="search" autocomplete="off"><button type="button" class="x">' + CLEAR + '</button></form>'
@@ -264,6 +270,9 @@ if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) 
   if (srp && window.MutationObserver) new MutationObserver(function () {
     if (!qd) qd = setTimeout(function () { qd = 0; cards(); }, 100);
   }).observe(srp, { childList: true, subtree: true, characterData: true });
+}
+if (boltk.page === 'catalog' && d.body) {
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', results); else results();
 }
 
 // Back on the filter page closes an open row first (the site shows it by the address's #part only),
