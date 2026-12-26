@@ -171,6 +171,12 @@
     <string name="t_message">Message</string>
     <string name="t_results">Show results</string>
     <string name="t_apply">Apply</string>
+    <string name="t_sort">Sort</string>
+    <string name="t_sortbest">Relevance</string>
+    <string name="t_sortnew">Newest</string>
+    <string name="t_sortcheap">Lowest price</string>
+    <string name="t_sortdear">Highest price</string>
+    <string name="t_sortnear">Distance</string>
     <string name="t_send">Send</string>
     <string name="t_sent">Message sent</string>
     <string name="s_third_party">Third-party cookies</string>

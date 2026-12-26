@@ -47,3 +47,16 @@ html[data-boltk-page="catalog"] #srp-header * { color: inherit !important; font:
 
 /* a chip opens its row on the filter page: the list stays hidden until then */
 html.boltk-row-opening #refine-home { visibility: hidden !important; }
+
+/* the order: a chip with its name, and a sheet to choose it (a dialog: Back closes it) */
+#boltk-chips .sort { display: flex; align-items: center; gap: 6px; padding: 0 14px 0 10px; }
+#boltk-chips .sort svg { width: 18px; height: 18px; }
+#boltk-sort { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; box-sizing: border-box; border: 0; border-radius: 20px 20px 0 0;
+  padding: 8px 0 16px; background: rgb(var(--kds-sema-color-surface-rgb)); color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+#boltk-sort::backdrop { background: rgba(0, 0, 0, .45); }
+#boltk-sort h2 { font-size: 18px; font-weight: 600; margin: 12px 20px 8px; }
+#boltk-sort button { display: flex; align-items: center; width: 100%; height: 52px; padding: 0 20px; border: 0; background: none; color: inherit; font-size: 16px; text-align: left; }
+#boltk-sort button::after { content: ""; margin-left: auto; width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; border: 2px solid rgb(var(--kds-sema-color-on-surface-subdued-rgb)); }
+#boltk-sort button.on::after { border: 6px solid rgb(var(--kds-sema-color-interactive-rgb)); }
+/* while the listings in the chosen order come: the newest-first ones don't show */
+html.boltk-sorting #srp-results li { visibility: hidden; }

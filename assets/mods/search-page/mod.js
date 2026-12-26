@@ -5,6 +5,88 @@ var BACK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" str
 var SEARCH = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>';
 var CLEAR = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
 var TUNE = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>';
+var SORT = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z"/></svg>';
+var SORTS = [['RECOMMENDED', 'sortbest', 'Relevance'], ['SORTING_DATE', 'sortnew', 'Newest'], ['PRICE_AMOUNT', 'sortcheap', 'Lowest price'],
+  ['PRICE_AMOUNT_DESC', 'sortdear', 'Highest price'], ['DISTANCE', 'sortnear', 'Distance']];
+function sortNow() {
+  var m = /[?&]sortingField=([A-Z_]+)/.exec(location.search);
+  return m && SORTS.some(function (o) { return o[0] === m[1]; }) ? m[1] : 'SORTING_DATE';
+}
+function sortName(v) { for (var i = 0; i < SORTS.length; i++) if (SORTS[i][0] === v) return tx[SORTS[i][1]] || SORTS[i][2]; return ''; }
+// a search with a place (".../k0l3331r20"): only then is there a distance to sort by
+function hasPlace() { var m = /l(\d+)(r\d+)?$/.exec(location.pathname); return !!(m && m[1] !== '0'); }
+function sortSheet() {
+  var dl = d.getElementById('boltk-sort');
+  if (!dl) {
+    dl = d.createElement('dialog'); dl.id = 'boltk-sort';
+    var hd = d.createElement('h2'); hd.textContent = tx.sort || 'Sort'; dl.appendChild(hd);
+    SORTS.forEach(function (o) {
+      if (o[0] === 'DISTANCE' && !hasPlace()) return;
+      var b = d.createElement('button'); b.type = 'button'; b.textContent = sortName(o[0]);
+      if (o[0] === sortNow()) b.className = 'on';
+      b.onclick = function () {
+        dl.close();
+        if (o[0] === sortNow()) return;
+        // the same search in the new order, in place of this one (Back doesn't step through orders)
+        location.replace(location.pathname + (o[0] === 'SORTING_DATE' ? '' : '?sortingField=' + o[0]));
+      };
+      dl.appendChild(b);
+    });
+    dl.addEventListener('click', function (e) { if (e.target === dl) dl.close(); }); // outside the sheet
+    d.body.appendChild(dl);
+  }
+  dl.showModal();
+}
+// the listings of this page in that order: built like the site's own, in place of its newest-first ones
+function sorted(sort) {
+  var list = d.getElementById('srp-results');
+  if (!list || !app || !app.sortedResults) return;
+  h.classList.add('boltk-sorting');
+  // the pages before and after this one keep the order
+  var pages = function () {
+    [].forEach.call(d.querySelectorAll('#srp-pagination a[href]'), function (a) {
+      var u = a.getAttribute('href').split('?')[0];
+      if (a.getAttribute('href') !== u + '?sortingField=' + sort) a.setAttribute('href', u + '?sortingField=' + sort);
+    });
+  };
+  pages();
+  window.__boltkSorted = function (html) {
+    h.classList.remove('boltk-sorting');
+    pages();
+    if (html === null) return; // not to be had: the page stays newest first
+    var box = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+    var t = function (e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+    var out = d.createDocumentFragment();
+    [].forEach.call(box.querySelectorAll('article[data-adid]'), function (a) {
+      var href = a.getAttribute('data-href'), id = a.getAttribute('data-adid');
+      if (!href || !/^\/s-anzeige\//.test(href)) return;
+      var img = a.querySelector('img'), src = img ? (img.getAttribute('src') || '').replace(/rule=\$_\d+\.AUTO/, 'rule=$_35.AUTO') : '';
+      var col = a.children[1] || a, top = col.children[0], h3 = a.querySelector('h3');
+      var count = a.querySelector('[data-image-container] > div');
+      var price = h3 && h3.parentElement.querySelector(':scope > div p'); // under the title: its description, then the price
+      var li = d.createElement('li'); li.className = 'j-adlistitem adlist--item'; li.setAttribute('data-adid', id); li.setAttribute('data-href', href);
+      li.innerHTML = '<div class="adlist--item--imagebox adlist--item--imagebox-noBackground adlist--item--imagebox-viewport"></div>'
+        + '<div class="adlist--item--descarea"><div class="adlist--item--info"><div class="adlist--item--info--location"></div><div class="adlist--item--info--date"></div></div>'
+        + '<strong class="adlist--item--boldtitle"><a></a></strong><div class="adlist--item--price"></div></div>';
+      var ib = li.firstChild;
+      if (/^https:\/\/img\.kleinanzeigen\.de\//.test(src)) {
+        var im = d.createElement('img'); im.loading = 'lazy'; im.src = src; im.alt = h3 ? t(h3) : ''; ib.appendChild(im);
+      }
+      if (count && /^\d+$/.test(t(count))) { var c = d.createElement('div'); c.className = 'has-image-count'; c.textContent = t(count); ib.appendChild(c); }
+      // "13409 Reinickendorf" "(6 km)": the place and how far, as the phone page has it
+      var where = top && top.children[0] ? [].map.call(top.children[0].querySelectorAll('span'), t).join(' ') : '';
+      li.querySelector('.adlist--item--info--location').textContent = where.replace(/^\d{5}\s*/, '');
+      li.querySelector('.adlist--item--info--date').textContent = top && top.children[1] ? t(top.children[1]) : '';
+      var ta = li.querySelector('.adlist--item--boldtitle a'); ta.href = href; ta.textContent = h3 ? t(h3) : '';
+      li.querySelector('.adlist--item--price').textContent = t(price);
+      out.appendChild(li);
+    });
+    if (!out.childNodes.length) return;
+    [].forEach.call(list.querySelectorAll('li'), function (li) { li.remove(); });
+    list.appendChild(out);
+  };
+  app.sortedResults(location.href);
+}
 // the site's filter page (its filter button only has the address); a chip opens it at its own row
 function filters(row) {
   var b = d.querySelector('.filterbutton'), u = b && b.getAttribute('data-href');
@@ -37,8 +119,15 @@ if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) 
   [[tx.location || 'Location', 'Ort'], [tx.category || 'Category', 'Kategorie'], [tx.price || 'Price', 'Preis'], [tx.filters || 'Filters']].forEach(function (t) {
     var c = d.createElement('button'); c.type = 'button'; c.textContent = t[0]; c.onclick = function () { filters(t[1]); }; chips.appendChild(c);
   });
+  // the order, as in the app: the phone page only has "newest"; the others come from the desktop page
+  var sort = sortNow(), sc = d.createElement('button'); sc.type = 'button'; sc.className = 'sort';
+  sc.innerHTML = SORT + '<span></span>';
+  sc.lastChild.textContent = sortName(sort);
+  sc.onclick = sortSheet;
+  chips.insertBefore(sc, chips.firstChild);
   d.body.appendChild(bar);
   d.body.appendChild(chips);
+  if (sort !== 'SORTING_DATE') sorted(sort);
 }
 
 // Back on the filter page closes an open row first (the site shows it by the address's #part only),

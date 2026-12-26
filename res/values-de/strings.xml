@@ -24,6 +24,12 @@
     <string name="t_message">Nachricht</string>
     <string name="t_results">Ergebnisse anzeigen</string>
     <string name="t_apply">Übernehmen</string>
+    <string name="t_sort">Sortieren</string>
+    <string name="t_sortbest">Relevanz</string>
+    <string name="t_sortnew">Neueste</string>
+    <string name="t_sortcheap">Niedrigster Preis</string>
+    <string name="t_sortdear">Höchster Preis</string>
+    <string name="t_sortnear">Entfernung</string>
     <string name="t_send">Senden</string>
     <string name="t_sent">Nachricht gesendet</string>
     <string name="pick_photos">Fotos auswählen</string>

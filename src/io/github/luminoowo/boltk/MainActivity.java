@@ -315,6 +315,12 @@ public class MainActivity extends Activity {
                         + ",offer:" + jsString(getString(R.string.t_offer))
                         + ",results:" + jsString(getString(R.string.t_results))
                         + ",apply:" + jsString(getString(R.string.t_apply))
+                        + ",sort:" + jsString(getString(R.string.t_sort))
+                        + ",sortbest:" + jsString(getString(R.string.t_sortbest))
+                        + ",sortnew:" + jsString(getString(R.string.t_sortnew))
+                        + ",sortcheap:" + jsString(getString(R.string.t_sortcheap))
+                        + ",sortdear:" + jsString(getString(R.string.t_sortdear))
+                        + ",sortnear:" + jsString(getString(R.string.t_sortnear))
                         + ",message:" + jsString(getString(R.string.t_message))
                         + ",favads:" + jsString(getString(R.string.t_favads))
                         + ",searchall:" + jsString(getString(R.string.t_searchall))
@@ -1019,6 +1025,48 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Sorted result pages (Bridge.sortedResults), the last 12. */
+    static final java.util.LinkedHashMap<String, String> SORTED = new java.util.LinkedHashMap<String, String>(16, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, String> e) { return size() > 12; }
+    };
+    static final java.util.regex.Pattern SORTS = java.util.regex.Pattern.compile("RECOMMENDED|SORTING_DATE|PRICE_AMOUNT|PRICE_AMOUNT_DESC|DISTANCE");
+
+    /**
+     * The listings of a result page in another order. The phone page knows only "newest"; the desktop
+     * page sorts (?sortingField=). It is fetched without cookies, and only its listings come back, with
+     * pictures, scripts, styles and classes taken out (a few kB instead of 700).
+     */
+    static String fetchSorted(String url) {
+        try {
+            java.net.HttpURLConnection con = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            con.setConnectTimeout(10000);
+            con.setReadTimeout(15000);
+            con.setUseCaches(false);
+            con.setInstanceFollowRedirects(false);
+            con.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36");
+            con.setRequestProperty("Accept-Language", "de-DE,de;q=0.9");
+            try {
+                if (con.getResponseCode() != 200) return null;
+                BufferedReader r = new BufferedReader(new InputStreamReader(con.getInputStream(), "UTF-8"));
+                StringBuilder b = new StringBuilder();
+                char[] buf = new char[16384];
+                int n;
+                while ((n = r.read(buf)) > 0 && b.length() < 3000000) b.append(buf, 0, n);
+                r.close();
+                int i = b.indexOf("<article"), j = b.lastIndexOf("</article>");
+                if (i < 0 || j < i) return "";
+                String t = b.substring(i, j + 10);
+                t = t.replaceAll("(?s)<svg.*?</svg>", "").replaceAll("(?s)<script.*?</script>", "")
+                        .replaceAll("(?s)<style.*?</style>", "").replaceAll(" (class|style)=\"[^\"]*\"", "").replaceAll("\\s+", " ");
+                return t;
+            } finally {
+                con.disconnect();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** Each WebView's page, for the request thread (WebView.getUrl() is main-thread only). */
     final java.util.Map<WebView, String> pageUrls =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<WebView, String>());
@@ -1279,6 +1327,30 @@ public class MainActivity extends Activity {
                         if (facts != null) synchronized (LISTING_FACTS) { LISTING_FACTS.put(key, facts); }
                     }
                     final String js = "window.__boltkFacts&&window.__boltkFacts(" + (facts == null ? "null" : facts) + ")";
+                    ui.post(new Runnable() { @Override public void run() { owner.evaluateJavascript(js, null); } });
+                }
+            }).start();
+        }
+
+        /**
+         * A result page in the order asked for (?sortingField= in its address), from the desktop page:
+         * window.__boltkSorted(html of its listings) on the asking page, or null when it can't be had.
+         */
+        @android.webkit.JavascriptInterface
+        public void sortedResults(final String url) {
+            final Uri u = Uri.parse(url);
+            final String sort = u.getQueryParameter("sortingField");
+            if (!isSite(u) || !"catalog".equals(Skeleton.kind(url)) || sort == null || !SORTS.matcher(sort).matches()) return;
+            final String key = u.getPath() + "?sortingField=" + sort;
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    String html;
+                    synchronized (SORTED) { html = SORTED.get(key); }
+                    if (html == null) {
+                        html = fetchSorted("https://www.kleinanzeigen." + market + key);
+                        if (html != null) synchronized (SORTED) { SORTED.put(key, html); }
+                    }
+                    final String js = "window.__boltkSorted&&window.__boltkSorted(" + (html == null ? "null" : JSONObject.quote(html)) + ")";
                     ui.post(new Runnable() { @Override public void run() { owner.evaluateJavascript(js, null); } });
                 }
             }).start();
