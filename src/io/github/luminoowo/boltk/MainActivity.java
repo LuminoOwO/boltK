@@ -382,6 +382,7 @@ public class MainActivity extends Activity {
                         + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))
                         + ",statfollowing:" + jsString(getString(R.string.t_statfollowing))
                         + ",fship:" + jsString(getString(R.string.t_fship))
+                        + ",fcarrier:" + jsString(getString(R.string.t_fcarrier))
                         + ",fbuynow:" + jsString(getString(R.string.t_fbuynow))
                         + ",fseller:" + jsString(getString(R.string.t_fseller))
                         + ",fadtype:" + jsString(getString(R.string.t_fadtype))
@@ -1741,6 +1742,15 @@ public class MainActivity extends Activity {
                 String host = u.getHost() == null ? "" : u.getHost();
                 if (host.equals("play.google.com") || host.equals("apps.apple.com")) return true;
                 if (req.isForMainFrame() && filtersDone(v, u)) return true;
+                // a chip sets or takes off a filter (search-page's refilter): the results go on in place, in
+                // their order, and the old ones leave Back
+                if (req.isForMainFrame() && isSite(u) && u.getPath() != null && u.getPath().startsWith("/s-suche-veraendern")
+                        && "catalog".equals(Skeleton.kind(pageUrls.get(v)))) {
+                    String sort = Uri.parse(pageUrls.get(v)).getQueryParameter("sortingField");
+                    if (sort != null && SORTS.matcher(sort).matches() && !sort.equals("SORTING_DATE")) keepSort.put(v, sort);
+                    replacing.put(v, Boolean.TRUE);
+                    return false;
+                }
                 // the site's search address sends on to the results, without the order: it goes along
                 if (req.isForMainFrame() && keepSort.containsKey(v) && "catalog".equals(Skeleton.kind(u.toString()))
                         && u.getPath() != null && !u.getPath().startsWith("/s-suche-veraendern")) {

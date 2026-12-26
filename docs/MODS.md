@@ -10,7 +10,7 @@ settings and can't be turned off. The others can.
 | id | What it does |
 |---|---|
 | `app-look` | *always on*: no site header, menu or footer; a title bar on pages you open (the tab's name on Favourites, Messages, My ads and Post); Favourites with Saved ads \| Saved searches tabs; Home with the search pill, bell, category icons and a feed of new listings; hearts on cards (the site's watchlist); pages made for computers fitted to the phone |
-| `search-page` | *always on*: results with Back, the search field and filter chips (Location, Category, Price, Filters) at the top; compact cards |
+| `search-page` | *always on*: results with Back, the search field and filter chips (the filters set first, with an X) at the top; compact cards; the filter page as the app's sheet, with the order |
 | `item-page` | *always on*: the listing with its photo from the top, Back, save and share over it, a title bar once scrolled, the key facts in a card and one bar for contacting the seller |
 | `post-page` | *always on*: the ad form laid out for the phone, each field under its name |
 | `privacy` | rejects the cookie banner for you (only what is needed), blocks ad and tracking requests, hides empty ad slots; each with its own switch |

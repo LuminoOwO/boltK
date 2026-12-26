@@ -28,7 +28,7 @@ Updates only install over a build signed with that key. What changed: [CHANGELOG
   listings and followers as a row of numbers
 - **What the website leaves out on phones:** sorting results (relevance, newest, lowest and highest
   price, distance), the place for Home, chips for every filter (place, category, price, shipping,
-  Buy now, seller, ad type) that show when they are set, saving a search, buyer protection, Buy now
+  parcel service, Buy now, seller, ad type), the ones set first with an X, saving a search, buyer protection, Buy now
   and Make an offer on listings, the seller's "Active since", TOP badges and short dates on cards
 - **Privacy first:** the cookie banner is answered with "reject all" for you; ads, trackers and the
   site's usage statistics never leave the phone; third-party cookies are off. Only before a payment

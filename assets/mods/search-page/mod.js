@@ -140,12 +140,43 @@ function chipOn(row) {
     case 'Ort': return num(/l(\d+)/);
     case 'Kategorie': return num(/c(\d+)/);
     case 'Preis': return /\/s-(?:[^/]*\/)*preis:|[/-]preis:/.test(p);
-    case 'Versand': return /versand:|paketdienst:/.test(p);
+    case 'Versand': return /versand:/.test(p);
+    case 'Paketdienst': return /paketdienst:/.test(p);
     case 'Direkt kaufen': return /direktkaufen:/.test(p);
     case 'Anbieter': return /anbieter:/.test(p);
     case 'Angebotstyp': return /anzeige:/.test(p);
   }
   return false;
+}
+// the chips: [text, in English, the filter page's row, only once set]
+var CHIPS = [['location', 'Location', 'Ort'], ['category', 'Category', 'Kategorie'], ['price', 'Price', 'Preis'],
+  ['fbuynow', 'Buy now', 'Direkt kaufen'], ['fship', 'Shipping', 'Versand'], ['fcarrier', 'Carrier', 'Paketdienst'],
+  ['fseller', 'Seller', 'Anbieter', 1], ['fadtype', 'Offer type', 'Angebotstyp', 1]];
+// what a chip's X sets on the site's filter form (a category takes its own filters with it)
+var CHIP_OFF = { 'Ort': { locationId: '0', distance: '0' }, 'Kategorie': { categoryId: '0', own: 1 }, 'Preis': { minPrice: '', maxPrice: '' },
+  'Versand': { shippable: '' }, 'Paketdienst': { shippingCarrier: '' }, 'Anbieter': { posterType: '' }, 'Angebotstyp': { adType: '' } };
+var CHIP_X = '<svg viewBox="0 0 18 18"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M4.5 4.5l9 9m0-9-9 9"/></svg>';
+// a filter set or taken off from a chip: the site's own filter page tells this search's filters, and
+// its form goes with this one changed (as the filter page's button would send it); the results
+// show again in place (the app keeps the order and leaves the old ones out of Back)
+function refilter(chip, change) {
+  var b = d.querySelector('.filterbutton'), u = b && b.getAttribute('data-href');
+  if (!u || h.classList.contains('boltk-sorting')) return;
+  chip.classList.toggle('on');
+  h.classList.add('boltk-sorting'); // the old results go, as the app's do
+  fetch(u, { credentials: 'include' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+    var form = new DOMParser().parseFromString(t, 'text/html').querySelector('form[action="/s-suche-veraendern"]');
+    if (!form) throw 0;
+    var q = [];
+    [].forEach.call(form.elements, function (e) {
+      if (!e.name || (e.type === 'checkbox' || e.type === 'radio') && !e.checked) return;
+      var v = e.name in change ? change[e.name] : change.own && e.name !== 'q' && !(e.name in BASE) ? '' : e.value;
+      q.push(encodeURIComponent(e.name) + '=' + encodeURIComponent(v));
+    });
+    location.href = '/s-suche-veraendern?' + q.join('&');
+  }).catch(function () {
+    chip.classList.toggle('on'); h.classList.remove('boltk-sorting');
+  });
 }
 // "Save search" at the bottom, as in the app. The phone page has none; the site's desktop button
 // posts the search to /m-suche-abonnieren.json (and the same to /m-suche-loeschen.json to delete it)
@@ -222,11 +253,18 @@ function results() {
     if (site && form) { site.value = inp.value; form.submit(); }
   };
   var chips = d.createElement('div'); chips.id = 'boltk-chips';
-  [[tx.location || 'Location', 'Ort'], [tx.category || 'Category', 'Kategorie'], [tx.price || 'Price', 'Preis'],
-    [tx.fship || 'Shipping', 'Versand'], [tx.fbuynow || 'Buy now', 'Direkt kaufen'], [tx.fseller || 'Seller', 'Anbieter'],
-    [tx.fadtype || 'Offer type', 'Angebotstyp'], [tx.filters || 'Filters']].forEach(function (t) {
-    var c = d.createElement('button'); c.type = 'button'; c.textContent = t[0]; c.onclick = function () { filters(t[1]); };
-    if (t[1] && chipOn(t[1])) c.className = 'on'; // set, as the app shows it
+  // as in the app: the filters set first, filled, with an X that takes them off; then the others
+  // (the seller and offer type only once set); "Buy now" goes on and off with a tap
+  var set = CHIPS.filter(function (c) { return chipOn(c[2]); }), unset = CHIPS.filter(function (c) { return !chipOn(c[2]) && !c[3]; });
+  set.concat(unset).forEach(function (t) {
+    var on = chipOn(t[2]), c = d.createElement('button'); c.type = 'button';
+    c.textContent = tx[t[0]] || t[1];
+    if (on) { c.className = 'on'; c.insertAdjacentHTML('beforeend', '<span class="x">' + CHIP_X + '</span>'); }
+    c.onclick = function (e) {
+      if (t[2] === 'Direkt kaufen') return refilter(c, { buyNowOnly: on ? 'false' : 'true' });
+      if (on && e.target.closest('.x')) return refilter(c, CHIP_OFF[t[2]]);
+      filters(t[2]);
+    };
     chips.appendChild(c);
   });
   // the order is chosen on the filter page, as in the app: the phone page only has "newest", the

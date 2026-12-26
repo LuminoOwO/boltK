@@ -198,6 +198,7 @@
     <string name="t_statfollowing">Following</string>
     <string name="t_statfollowers">Followers</string>
     <string name="t_fship">Shipping</string>
+    <string name="t_fcarrier">Carrier</string>
     <string name="t_fbuynow">Buy now</string>
     <string name="t_fseller">Seller</string>
     <string name="t_fadtype">Offer type</string>

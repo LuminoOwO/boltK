@@ -50,6 +50,7 @@
     <string name="t_statfollowing">Folge ich</string>
     <string name="t_statfollowers">Follower</string>
     <string name="t_fship">Versand</string>
+    <string name="t_fcarrier">Paketdienst</string>
     <string name="t_fbuynow">Direkt kaufen</string>
     <string name="t_fseller">Anbieter</string>
     <string name="t_fadtype">Angebotstyp</string>

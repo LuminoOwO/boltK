@@ -139,8 +139,11 @@ html.boltk-sorting #srp-results li { visibility: hidden; }
   background: rgb(var(--kds-sema-color-accent-rgb)); color: rgb(var(--kds-sema-color-on-accent-rgb)); } /* the app's lavender */
 
 /* a chip whose filter is set */
-#boltk-chips button.on { border-color: rgb(var(--kds-sema-color-interactive-rgb)); color: rgb(var(--kds-sema-color-interactive-rgb));
-  background: rgba(var(--kds-sema-color-interactive-rgb), .12); }
+/* a filter set: filled in the colour of links and choices, with the X that takes it off */
+#boltk-chips button.on { border-color: rgb(var(--kds-sema-color-interactive-rgb)); color: rgb(var(--kds-sema-color-on-interactive-rgb));
+  background: rgb(var(--kds-sema-color-interactive-rgb)); display: flex; align-items: center; padding-right: 6px; }
+#boltk-chips button .x { display: flex; width: 18px; height: 18px; margin-left: 7.33px; }
+#boltk-chips button .x svg { width: 18px; height: 18px; }
 
 /* "Direkt kaufen" as the app's chip: a shield, in the primary colour's container */
 #srp-results .simpletag.boltk-buynow { display: inline-flex !important; align-items: center; gap: 3px; padding: 0 5px !important; min-height: 18px; border-radius: 4px !important;
