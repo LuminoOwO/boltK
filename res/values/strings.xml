@@ -186,6 +186,10 @@
     <string name="t_chatprofile">%s’s profile</string>
     <string name="t_adsonline1">1 ad online</string>
     <string name="t_adsonline">%d ads online</string>
+    <string name="t_recent">Recent searches</string>
+    <string name="t_recentclear">Clear</string>
+    <string name="t_searchwhat">What are you looking for?</string>
+    <string name="t_voice">Search by voice</string>
     <string name="t_favnonetext">Tap the heart on a listing to save it and hear when its price drops.</string>
     <string name="t_yesterday">Yesterday</string>
     <string name="t_statads">Listings</string>

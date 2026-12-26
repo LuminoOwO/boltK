@@ -44,6 +44,10 @@
   and facts on a card under it ("Aktiv seit" with a short year), their ads as the app's rows with
   the heart at the row's foot, and no tab bar; no follower count or popular searches (the app
   shows neither).
+- The app's search screen: Home's search field opens it, with Back, the field and a mic for voice
+  search in the bar (when the phone has speech input, in the phone's language), and your last
+  searches under it, kept on the phone only, with "Clear"; the site's own search panel no longer
+  opens over Home.
 - Home's Galerie as in the app: larger cards with 4:3 photos, two-line titles and the price
   under them, the row running from edge to edge.
 - Fast inbox (new mod, on): Messages and your chats show at once, as they looked when you last

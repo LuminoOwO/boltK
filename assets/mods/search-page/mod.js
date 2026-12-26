@@ -354,3 +354,14 @@ if (boltk.page === 'member' && /^\/s-bestandsliste/.test(location.pathname)) (fu
     if (w !== v) e.textContent = w;
   });
 })(0);
+
+// A search's words go to the last searches (on this phone only; Home's search screen lists them)
+if (boltk.page === 'catalog') (function () {
+  var q = d.getElementById('headerbar-search-query'), t = q && q.value.trim();
+  if (!t) return;
+  var l = [];
+  try { l = JSON.parse(localStorage.getItem('boltk-recent') || '[]'); if (!Array.isArray(l)) l = []; } catch (e) { }
+  l = l.filter(function (x) { return String(x).toLowerCase() !== t.toLowerCase(); });
+  l.unshift(t);
+  try { localStorage.setItem('boltk-recent', JSON.stringify(l.slice(0, 10))); } catch (e) { }
+})();

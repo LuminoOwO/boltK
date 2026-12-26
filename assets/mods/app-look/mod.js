@@ -164,6 +164,85 @@ function placeShow(f) {
       if (placeNow(f).id === p.id) set(name);
     }).catch(function () { });
 }
+// The last searches (on this phone only), as the app lists them on its search screen
+var HISTORY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9.1.1L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3Zm-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8H12Z"/></svg>';
+var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm-1-9a1 1 0 0 1 2 0v6a1 1 0 0 1-2 0V5Zm6 6a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>';
+function recentList() {
+  try { var l = JSON.parse(localStorage.getItem('boltk-recent') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+}
+function remember(t) {
+  t = String(t || '').trim();
+  if (!t) return;
+  var l = recentList().filter(function (x) { return String(x).toLowerCase() !== t.toLowerCase(); });
+  l.unshift(t);
+  try { localStorage.setItem('boltk-recent', JSON.stringify(l.slice(0, 10))); } catch (e) { }
+}
+// Home's search field in use: the app's search screen (Back, the field and the mic in the bar, the
+// last searches under it) instead of the site's own search panel
+function searchScreen(hb, f) {
+  var q = d.getElementById('headerbar-search-query');
+  if (!q || d.getElementById('boltk-recent')) return;
+  var box = d.createElement('div'); box.id = 'boltk-recent'; d.body.appendChild(box);
+  q.setAttribute('autocapitalize', 'none'); // as the app's field: search words in small letters
+  var back = d.createElement('button'); back.type = 'button'; back.id = 'boltk-searchback'; back.innerHTML = BACK;
+  back.setAttribute('aria-label', tx.back || 'Back');
+  hb.insertBefore(back, hb.firstChild);
+  // its taps and the mic's stay their own (the field keeps its focus and the keyboard)
+  // (no default on pointerdown/mousedown: the focus stays; a touchstart's default stays, or the tap would be no click)
+  var keep = function (el) {
+    ['pointerdown', 'mousedown'].forEach(function (t) { el.addEventListener(t, function (e) { e.preventDefault(); e.stopPropagation(); }); });
+    el.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+  };
+  if (app && app.canVoice && app.canVoice()) {
+    var mic = d.createElement('button'); mic.type = 'button'; mic.id = 'boltk-mic'; mic.innerHTML = MIC;
+    mic.setAttribute('aria-label', tx.voice || 'Search by voice');
+    keep(mic);
+    mic.onclick = function (e) { e.preventDefault(); e.stopPropagation(); app.voice(); };
+    hb.appendChild(mic);
+  }
+  var hint = '';
+  function open() {
+    if (h.classList.contains('boltk-searching')) return;
+    h.classList.add('boltk-searching');
+    hint = q.getAttribute('placeholder') || '';
+    q.setAttribute('placeholder', tx.searchwhat || 'What are you looking for?');
+    fill();
+  }
+  function close() {
+    if (!h.classList.contains('boltk-searching')) return false;
+    h.classList.remove('boltk-searching');
+    q.value = ''; // Home's field empty again, as in the app
+    q.setAttribute('placeholder', hint);
+    q.blur();
+    if (location.hash === '#menu') history.back(); // the site's own search panel, behind ours
+    return true;
+  }
+  function go(t) { q.value = t; remember(t); if (f.requestSubmit) f.requestSubmit(); else f.submit(); }
+  window.__boltkVoice = function (t) { if (t) go(t); };
+  q.addEventListener('focus', open);
+  back.addEventListener('click', function (e) { e.preventDefault(); close(); });
+  if (boltk.onBack) boltk.onBack(close);
+  // a search opens its results as their own page: Home is Home again when it shows
+  d.addEventListener('visibilitychange', function () { if (d.hidden) close(); });
+  f.addEventListener('submit', function () { remember(q.value); });
+  function fill() {
+    var l = recentList();
+    box.textContent = '';
+    if (!l.length) return;
+    var hd = d.createElement('div'); hd.className = 'h';
+    var s = d.createElement('span'); s.textContent = tx.recent || 'Recent searches'; hd.appendChild(s);
+    var c = d.createElement('button'); c.type = 'button'; c.textContent = tx.recentclear || 'Clear';
+    keep(c);
+    c.onclick = function () { try { localStorage.removeItem('boltk-recent'); } catch (e) { } fill(); };
+    hd.appendChild(c); box.appendChild(hd);
+    l.forEach(function (t) {
+      var r = d.createElement('button'); r.type = 'button'; r.className = 'r';
+      r.innerHTML = HISTORY + '<span></span>'; r.lastChild.textContent = t;
+      r.onclick = function () { go(t); };
+      box.appendChild(r);
+    });
+  }
+}
 function home() {
   var hb = d.getElementById('headerbar');
   if (!hb) return;
@@ -185,6 +264,7 @@ function home() {
     placeShow(f);
     // a place chosen on the filter page (opened by the pin) shows here at once
     addEventListener('storage', function (e) { if (e.key === 'boltk-place-set') placeShow(f); });
+    searchScreen(hb, f);
   }
   if (!d.getElementById('boltk-bell')) {
     var b = d.createElement('a'); b.id = 'boltk-bell'; b.href = '/m-meine-suchen.html'; b.innerHTML = BELL;

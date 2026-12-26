@@ -67,6 +67,8 @@ public class MainActivity extends Activity {
     static final String TAG = "boltK";
     static final int REQ_FILE = 1;
     static final int REQ_MOD_ZIP = 7, REQ_MOD_DIR = 8, REQ_FOLDER = 9;
+    static final int REQ_VOICE = 10;
+    WebView voiceFor; // the page that asked for voice search
     static final int REQ_LOCATION = 2;
     static final int REQ_NOTIFY = 3;
 
@@ -364,6 +366,10 @@ public class MainActivity extends Activity {
                         + ",chatprofile:" + jsString(getString(R.string.t_chatprofile))
                         + ",adsonline1:" + jsString(getString(R.string.t_adsonline1))
                         + ",adsonline:" + jsString(getString(R.string.t_adsonline))
+                        + ",recent:" + jsString(getString(R.string.t_recent))
+                        + ",recentclear:" + jsString(getString(R.string.t_recentclear))
+                        + ",searchwhat:" + jsString(getString(R.string.t_searchwhat))
+                        + ",voice:" + jsString(getString(R.string.t_voice))
                         + ",searchnonetext:" + jsString(getString(R.string.t_searchnonetext))
                         + ",statads:" + jsString(getString(R.string.t_statads))
                         + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))
@@ -1614,6 +1620,29 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Voice search, as the app's mic: there when the phone has speech input. */
+        @android.webkit.JavascriptInterface
+        public boolean canVoice() {
+            try {
+                return new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(getPackageManager()) != null;
+            } catch (Exception e) { return false; }
+        }
+
+        @android.webkit.JavascriptInterface
+        public void voice() {
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    if (owner != visibleWeb()) return;
+                    Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
+                            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, java.util.Locale.getDefault().toLanguageTag()) // the phone's language
+                            .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+                    voiceFor = owner;
+                    try { startActivityForResult(i, REQ_VOICE); } catch (Exception e) { voiceFor = null; }
+                }
+            });
+        }
+
         @android.webkit.JavascriptInterface
         public void swipeOk(boolean ok) {
             swJs = ok ? 1 : -1; // read by the touch handling of this same touch; no ui.post: that would come late
@@ -1976,6 +2005,15 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int result, Intent data) {
+        if (req == REQ_VOICE) {
+            WebView w = voiceFor;
+            voiceFor = null;
+            if (result != RESULT_OK || data == null || w == null) return;
+            ArrayList<String> said = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+            if (said == null || said.isEmpty() || said.get(0) == null) return;
+            w.evaluateJavascript("window.__boltkVoice&&window.__boltkVoice(" + jsString(said.get(0)) + ")", null);
+            return;
+        }
         if (req == REQ_FOLDER) {
             Picked cb = folderPicked;
             folderPicked = null;
