@@ -45,8 +45,14 @@ html[data-boltk-page="filters"] #boltk-pagebar .t { position: absolute; left: 56
 html[data-boltk-page="filters"] #boltk-pagebar .reset { position: absolute; right: 22px; top: 26.67px; width: auto; height: 24px; min-height: 0; padding: 0; font-size: 14px; font-weight: 600; line-height: 24px;
   color: rgb(var(--kds-sema-color-interactive-rgb)); }
 html[data-boltk-page="filters"] #boltk-pagebar .reset:disabled { opacity: .38; }
-html.boltk-filter-row[data-boltk-page="filters"] #boltk-pagebar .back { visibility: visible; }
-html.boltk-filter-row[data-boltk-page="filters"] #boltk-pagebar .reset, html.boltk-filter-row[data-boltk-page="filters"] #boltk-pagebar::before { display: none; }
+/* a row's own screen: Back and an X in the colour of links, the title a little lower (as the app's) */
+html[data-boltk-page="filters"] #boltk-pagebar .close { display: none; }
+html.boltk-filter-row[data-boltk-page="filters"] #boltk-pagebar .back,
+html.boltk-filter-row[data-boltk-page="filters"] #boltk-pagebar .close { visibility: visible; display: flex; position: absolute; top: 26px; color: rgb(var(--kds-sema-color-interactive-rgb)); }
+html.boltk-filter-row[data-boltk-page="filters"] #boltk-pagebar .back { left: -2px; }
+html.boltk-filter-row[data-boltk-page="filters"] #boltk-pagebar .close { right: 4px; }
+html.boltk-filter-row[data-boltk-page="filters"] #boltk-pagebar .t { top: 38.33px; }
+html.boltk-filter-row[data-boltk-page="filters"] #boltk-pagebar .reset { display: none; }
 html[data-boltk-page="filters"] #boltk-pagebar::before { content: ""; position: absolute; top: 16px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px;
   background: rgb(var(--kds-sema-color-utility-subdued-rgb)); }
 /* the page's own big heading repeats the bar's title */

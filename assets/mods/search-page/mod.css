@@ -72,6 +72,7 @@ html[data-boltk-page="item"] #srp-results .adlist--item--title a { font-size: in
 html[data-boltk-page="filters"] { --boltk-line: rgb(var(--kds-sema-color-utility-nonessential-rgb)); }
 html[data-boltk-page="filters"] #page { margin-top: 0 !important; }
 html[data-boltk-page="filters"] #refine-home { display: flex; flex-direction: column; margin: 0 -15px; padding: 0 16px 16px; } /* (its box has 15 px at the sides) */
+html[data-boltk-page="filters"] #refine-home:not([style*="none"]) { display: flex !important; } /* the site shows it again with its own display */
 /* the button in a band of the page's colour, 16 px in, as the app's; the last group can scroll up above it */
 html[data-boltk-page="filters"] #boltk-sendbar { left: 16px; right: 16px; bottom: 16px; height: 44px; border-radius: 22px; box-shadow: 0 8px 0 16px rgb(var(--kds-sema-color-surface-rgb)); }
 html[data-boltk-page="filters"] body { padding-bottom: 84px !important; }
@@ -108,20 +109,46 @@ html[data-boltk-page="filters"] li.boltk-toggle.on .boltk-switch::after { transf
 html[data-boltk-page="filters"] li.boltk-toggle.on .boltk-switch::before { content: ""; position: absolute; z-index: 1; left: 24px; top: 4px; width: 24px; height: 24px;
   background: rgb(var(--kds-sema-color-interactive-rgb));
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.4 12.3l3.6 3.4 7.6-7.4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px 24px no-repeat; }
-/* the site's note on the order goes (the order is the app's Sort row) */
-html[data-boltk-page="filters"] #j-sorting-info-overlay { display: none !important; }
+/* A row's own screen as the app's: the choices as rows with a line under each, the chosen one with a
+   tick (no colour), a chevron where there are more choices under it */
+html[data-boltk-page="filters"] #refine-editor-enum { margin: 0 -15px !important; padding: 23px 16px 0 !important; }
+html[data-boltk-page="filters"] #refine-editor-enum-items li { position: relative; margin: 0 !important; padding: 0 !important; border: 0 !important;
+  border-bottom: 1px solid var(--boltk-line) !important; }
+html[data-boltk-page="filters"] .filternav-enumlist--item { height: 45.33px; box-sizing: border-box; display: flex; align-items: center; padding: 0 32px 0 16px !important;
+  font-size: 16px !important; line-height: 24px !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; background: none !important; }
+html[data-boltk-page="filters"] #refine-editor-enum-items li.is-current .filternav-enumlist--item { padding-left: 32px !important; }
+html[data-boltk-page="filters"] #refine-editor-enum-items li.is-current::before, #boltk-sortpick button.on::before { content: ""; position: absolute; left: -4px; top: 10.67px; width: 24px; height: 24px;
+  background: rgb(var(--kds-sema-color-interactive-rgb));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.47 12.2l3.73 3.33 7.33-7.06' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px 24px no-repeat; }
+html[data-boltk-page="filters"] #refine-editor-enum-items li.has-children::after { content: ""; position: absolute; right: -7.33px; top: 11.17px; width: 24px; height: 24px;
+  background: rgb(var(--kds-sema-color-on-surface-rgb));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 8 12.75 12 9.5 16' fill='none' stroke='%23000' stroke-width='1.45' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px 24px no-repeat; }
+/* the price: two fields side by side, the row's words in them (search-page mod.js) */
+html[data-boltk-page="filters"] #refine-editor-range { margin: 0 -15px !important; padding: 24px 24px 0 !important; font-size: 0 !important; }
+html[data-boltk-page="filters"] #refine-editor-range .inputgroup--row { display: inline-block !important; position: relative; width: calc(50% - 4px) !important; margin: 0 !important; padding: 0 !important; border: 0 !important; vertical-align: top; }
+html[data-boltk-page="filters"] #refine-editor-range .inputgroup--row + .inputgroup--row { margin-left: 8px !important; }
+html[data-boltk-page="filters"] #refine-editor-range label { display: none !important; }
+html[data-boltk-page="filters"] #refine-editor-range input { width: 100% !important; height: 48px !important; box-sizing: border-box !important; margin: 0 !important; padding: 0 36px 0 16px !important;
+  border: 1px solid rgb(var(--kds-sema-color-utility-rgb)) !important; border-radius: 8px !important; background: transparent !important; font-size: 14px !important;
+  color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; box-shadow: none !important; }
+html[data-boltk-page="filters"] #refine-editor-range input::placeholder { color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); opacity: 1; }
+html[data-boltk-page="filters"] #refine-editor-range .inputgroup--row--clear { position: absolute !important; right: 6px !important; top: 12px !important; margin: 0 !important; }
+/* the order's own screen (search-page mod.js), as the app's: the choices, the chosen one bold with a
+   tick, and the site's note on the order at the foot */
+#boltk-sortpick { display: none; margin: 0 -15px; padding-top: 7px; }
+html.boltk-sortpick #boltk-sortpick { display: block; }
+html.boltk-sortpick[data-boltk-page="filters"] #refine-home, html.boltk-sortpick[data-boltk-page="filters"] #refine-home:not([style*="none"]) { display: none !important; }
+#boltk-sortpick button { position: relative; display: flex; align-items: center; justify-content: flex-start !important; width: 100%; height: 43.33px; min-height: 0 !important; margin: 0; padding: 0 0 1px 40px; border: 0; background: none;
+  color: rgb(var(--kds-sema-color-on-surface-rgb)); font-size: 16px; font-weight: 400; text-align: left; box-sizing: border-box; }
+#boltk-sortpick button::after { content: ""; position: absolute; left: 40px; right: 16px; bottom: 0; height: 1px; background: var(--boltk-line); }
+#boltk-sortpick button.on { font-weight: 700; }
+#boltk-sortpick button.on::before { left: 12px; top: 9.67px; }
+html[data-boltk-page="filters"]:not(.boltk-sortpick) #j-sorting-info-overlay { display: none !important; }
+html.boltk-sortpick #j-sorting-info-overlay { position: fixed !important; left: 0; right: 0; bottom: 84px; margin: 0 !important; padding: 0 !important; text-align: center; font-size: 13px !important; z-index: 1; }
 
 /* a chip opens its row on the filter page: the list stays hidden until then */
 html.boltk-row-opening #refine-home { visibility: hidden !important; }
 
-/* the sheet to choose the order (the filter page's Sort row; a dialog: Back closes it) */
-#boltk-sort { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; box-sizing: border-box; border: 0; border-radius: 20px 20px 0 0;
-  padding: 8px 0 16px; background: rgb(var(--kds-sema-color-surface-rgb)); color: rgb(var(--kds-sema-color-on-surface-rgb)); }
-#boltk-sort::backdrop { background: rgba(0, 0, 0, .45); }
-#boltk-sort h2 { font-size: 18px; font-weight: 600; margin: 12px 20px 8px; }
-#boltk-sort button { display: flex; align-items: center; width: 100%; height: 52px; padding: 0 20px; border: 0; background: none; color: inherit; font-size: 16px; text-align: left; }
-#boltk-sort button::after { content: ""; margin-left: auto; width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; border: 2px solid rgb(var(--kds-sema-color-on-surface-subdued-rgb)); }
-#boltk-sort button.on::after { border: 6px solid rgb(var(--kds-sema-color-interactive-rgb)); }
 /* while the listings in the chosen order come: the newest-first ones don't show */
 html.boltk-sorting #srp-results li { visibility: hidden; }
 

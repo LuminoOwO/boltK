@@ -94,7 +94,9 @@
   a chevron; "Buy now only" as a switch. The empty band under its bar is gone, and an open row
   (a place, a price) has its name and Back in the bar. It rises from the bottom over the results
   and goes down again, as the app's sheet does, and starts loading as a finger rests on the
-  filter button or a chip.
+  filter button or a chip. A row's own screen is the app's too: Back and an X (done) in the
+  bar, the choices as rows with a tick for the one chosen, the price's two fields side by
+  side, and the order on a screen of its own with the site's note on how it sorts.
 - The results' chips as the app's: the filters set come first, filled, each with an X that takes
   it off; "Direkt kaufen" goes on and off with one tap; shipping and parcel service have a chip
   each, the seller and offer type only show once set, and the extra Filters chip is gone (the

@@ -393,6 +393,7 @@ public class MainActivity extends Activity {
                         + ",sorting:" + jsString(getString(R.string.t_sorting))
                         + ",fbuynowonly:" + jsString(getString(R.string.t_fbuynowonly))
                         + ",reset:" + jsString(getString(R.string.t_reset))
+                        + ",close:" + jsString(getString(R.string.t_close))
                         + ",sortbest:" + jsString(getString(R.string.t_sortbest))
                         + ",sortnew:" + jsString(getString(R.string.t_sortnew))
                         + ",sortcheap:" + jsString(getString(R.string.t_sortcheap))

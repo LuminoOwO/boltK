@@ -13,23 +13,6 @@ function sortNow() {
   return m && SORTS.some(function (o) { return o[0] === m[1]; }) ? m[1] : 'SORTING_DATE';
 }
 function sortName(v) { for (var i = 0; i < SORTS.length; i++) if (SORTS[i][0] === v) return tx[SORTS[i][1]] || SORTS[i][2]; return ''; }
-// the sheet to choose the order (the filter page's Sort row): pick(order) with the one chosen
-function sortSheet(cur, place, pick) {
-  var dl = d.getElementById('boltk-sort');
-  if (dl) dl.remove(); // made again: the choices can change (a place, a distance to sort by)
-  dl = d.createElement('dialog'); dl.id = 'boltk-sort';
-  var hd = d.createElement('h2'); hd.textContent = tx.sort || 'Sort'; dl.appendChild(hd);
-  SORTS.forEach(function (o) {
-    if (o[0] === 'DISTANCE' && !place) return;
-    var b = d.createElement('button'); b.type = 'button'; b.textContent = sortName(o[0]);
-    if (o[0] === cur) b.className = 'on';
-    b.onclick = function () { dl.close(); if (o[0] !== cur) pick(o[0]); };
-    dl.appendChild(b);
-  });
-  dl.addEventListener('click', function (e) { if (e.target === dl) dl.close(); }); // outside the sheet
-  d.body.appendChild(dl);
-  dl.showModal();
-}
 // Listings of a desktop result page (DesktopPages) built like the phone page's own cards
 function desktopCards(html) {
   var box = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
@@ -334,10 +317,10 @@ if (boltk.page === 'catalog' && d.body) {
 var chipRow = false;
 // a row opens at the top (the site scrolls to where its list was: its search field would sit under the bar)
 if (boltk.page === 'filters') addEventListener('hashchange', function () {
-  if (/^#refine-editor/.test(location.hash)) setTimeout(function () { scrollTo(0, 0); }, 0);
+  if (/^#(refine-editor|boltk-sort)/.test(location.hash)) setTimeout(function () { scrollTo(0, 0); }, 0);
 });
 if (boltk.page === 'filters' && boltk.onBack) boltk.onBack(function () {
-  if (chipRow || !/^#refine-editor/.test(location.hash)) return false;
+  if (chipRow || !/^#(refine-editor|boltk-sort)/.test(location.hash)) return false;
   location.hash = '';
   return true;
 });
@@ -410,7 +393,14 @@ function sheet() {
       .observe(home, { childList: true, subtree: true, characterData: true });
   }
   // a row open (the site's list of places, prices...): Back in the bar, no Reset
-  var row = /^#refine-editor/.test(location.hash);
+  var row = /^#(refine-editor|boltk-sort)/.test(location.hash);
+  if (h.classList.contains('boltk-sortpick') !== (location.hash === '#boltk-sort')) h.classList.toggle('boltk-sortpick', location.hash === '#boltk-sort');
+  // the price's fields: the row's words in them (Von, Bis), as the app has them
+  [].forEach.call(d.querySelectorAll('#refine-editor-range .inputgroup--row'), function (r) {
+    var l = r.querySelector('label'), i = r.querySelector('input');
+    if (l && i && i.placeholder !== l.textContent.trim()) i.placeholder = l.textContent.trim();
+  });
+  closer(form);
   if (h.classList.contains('boltk-filter-row') !== row) { h.classList.toggle('boltk-filter-row', row); h.classList.toggle('boltk-no-outline', row); }
   // its name in the bar (app-look's title): the row last tapped
   if (!home.boltkNamed) {
@@ -473,18 +463,53 @@ function sortRow(home, form) {
     li.querySelector('strong').textContent = tx.sorting || 'Sort by';
     li.onclick = function (e) {
       e.stopPropagation();
-      var loc = form.querySelector('input[name=locationId]');
-      sortSheet(inp.value, !!(loc && loc.value && loc.value !== '0'), function (v) {
-        inp.value = v;
-        li.querySelector('.filternav--item--value').textContent = sortName(v);
-        sheet();
-      });
+      h.setAttribute('data-boltk-row', tx.sorting || 'Sort by');
+      sortPick(home, form, inp);
+      location.hash = 'boltk-sort';
     };
     home.insertBefore(nav, home.firstChild);
   }
   var val = li.querySelector('.filternav--item--value');
   if (val.textContent !== sortName(inp.value)) val.textContent = sortName(inp.value);
 }
+// the order's own screen, as the app's (in place of the list, Back goes back to it): the choices, the
+// one chosen with a tick; choosing one goes back to the list
+function sortPick(home, form, inp) {
+  var pk = d.getElementById('boltk-sortpick');
+  if (!pk) { pk = d.createElement('section'); pk.id = 'boltk-sortpick'; home.parentNode.insertBefore(pk, home.nextSibling); }
+  pk.textContent = '';
+  var loc = form.querySelector('input[name=locationId]'), place = !!(loc && loc.value && loc.value !== '0');
+  SORTS.forEach(function (o) {
+    if (o[0] === 'DISTANCE' && !place) return;
+    var b = d.createElement('button'); b.type = 'button'; b.textContent = sortName(o[0]);
+    if (o[0] === inp.value) b.className = 'on';
+    b.onclick = function () {
+      inp.value = o[0];
+      var sr = d.getElementById('boltk-sortrow');
+      if (sr) sr.querySelector('.filternav--item--value').textContent = sortName(o[0]);
+      location.hash = '';
+    };
+    pk.appendChild(b);
+  });
+}
+// in a row's screen, an X at the right, as in the app: done with the filters (sent if anything changed)
+function closer(form) {
+  var bar = d.getElementById('boltk-pagebar');
+  if (!bar) return;
+  if (form.boltkStart === undefined) form.boltkStart = new URLSearchParams(new FormData(form)).toString();
+  if (bar.querySelector('.close')) return;
+  var b = d.createElement('button'); b.type = 'button'; b.className = 'close'; b.innerHTML = CLOSE_X;
+  b.setAttribute('aria-label', tx.close || 'Close');
+  b.onclick = function () {
+    // (the site's own button would only take the open row's choice and go back to the list)
+    if (new URLSearchParams(new FormData(form)).toString() === form.boltkStart) { if (app && app.close) app.close(); else history.back(); return; }
+    var s = form.querySelector('input[name=sortingField]'), loc = form.querySelector('input[name=locationId]');
+    if (s && s.value === 'DISTANCE' && (!loc || !loc.value || loc.value === '0')) s.value = 'SORTING_DATE';
+    HTMLFormElement.prototype.submit.call(form);
+  };
+  bar.appendChild(b);
+}
+var CLOSE_X = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5.67 5.67l12.66 12.66m0-12.66L5.67 18.33"/></svg>';
 // Reset in the bar, as in the app: every filter back to none (the words stay), the order to newest; it
 // lights up once something is set. The rows show it at once; "Show results" sends it.
 var BASE = { locationId: '0', distance: '0', categoryId: '0', minPrice: '', maxPrice: '', adType: '', posterType: '', buyNowOnly: 'false',
