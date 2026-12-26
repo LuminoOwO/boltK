@@ -1,7 +1,9 @@
 /* the list alone, full width; the chat pane only on a chat's own page */
 html:is([data-boltk-page="inbox"], [data-boltk-page="chat"]) #messagebox-bundle [class*="min-h-[700px]"] { height: auto !important; min-height: 0 !important; }
 html[data-boltk-page="inbox"] #messagebox-bundle [class*="min-h-[700px]"] > .flex-1 { display: none !important; }
-html:is([data-boltk-page="inbox"], [data-boltk-page="chat"]) #messagebox-bundle [class*="max-w-[422px]"] { max-width: none !important; }
+html:is([data-boltk-page="inbox"], [data-boltk-page="chat"]) #messagebox-bundle [class*="max-w-[422px]"] { max-width: none !important; border: 0 !important; }
+/* the list fills the screen, as in the app: no frame round it */
+html:is([data-boltk-page="inbox"], [data-boltk-page="chat"]) #messagebox-bundle [class*="min-h-[700px]"] { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] > :not(.flex-1),
 html[data-boltk-page="chat"] #messagebox-bundle [class*="h-[32px]"], html[data-boltk-page="chat"] #messagebox-bundle > div > div > header { display: none !important; }
 html[data-boltk-page="chat"] #messagebox-bundle [class*="min-h-[700px]"] { height: calc(100vh - 56px) !important; }
