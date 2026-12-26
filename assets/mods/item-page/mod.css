@@ -97,16 +97,17 @@ html[data-boltk-page="item"] .ad-keydetails--shipping-header.boltk-empty { displ
 html[data-boltk-page="item"] #vip-userprofile {
   display: grid !important; grid-template-columns: 1fr auto !important; align-items: center !important;
   border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; border-radius: 12px !important;
-  padding: 16px !important; margin-top: 8px !important; background: transparent !important;
+  padding: 13.33px 16px 15px !important; margin-top: 8px !important; background: transparent !important;
 }
 html[data-boltk-page="item"] #vip-userprofile > div:empty,
 html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--image { display: none !important; }
 html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--info { grid-column: 1 / -1 !important; margin: 0 !important; padding: 0 !important; }
-html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--title { font-size: 16px !important; font-weight: 600 !important; margin: 0 0 2px !important; }
-html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--adcounter { grid-column: 1 / -1 !important; position: static !important; margin: 10px 0 0 !important; padding: 0 !important; }
+html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--title { font-size: 14px !important; line-height: 20px !important; font-weight: 700 !important; margin: 0 0 5.33px !important; }
+html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--postertype, html[data-boltk-page="item"] #vip-userprofile .userprofile--info--wrapper { font-size: 12px !important; line-height: 16px !important; font-weight: 600 !important; margin: 0 !important; padding: 0 !important; }
+html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--adcounter { grid-column: 1 / -1 !important; position: static !important; margin: 14px 0 0 !important; padding: 0 !important; line-height: 18px !important; display: flex !important; }
 html[data-boltk-page="item"] #vip-userprofile .adcounter {
   display: inline-block !important; width: auto !important; height: auto !important; min-width: 0 !important; margin: 0 !important;
-  padding: 2px 6px !important; border-radius: 4px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 500 !important;
+  padding: 0 5px !important; border-radius: 4px !important; font-size: 12px !important; line-height: 18px !important; font-weight: 600 !important;
   background: rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important;
 }
 html[data-boltk-page="item"] #vip-userprofile .adcounter::after, html[data-boltk-page="item"] #vip-userprofile::after { display: none !important; }
@@ -159,3 +160,11 @@ html[data-boltk-page="item"] .definition-list-addetails > .boltk-later { display
   color: rgb(var(--kds-sema-color-interactive-rgb)); text-align: left; }
 /* the TOP badge the site puts over a paid listing's title: the app's listing has none */
 html[data-boltk-page="item"] #vip-ad-header .features-row:not(:has(> :not(.icon-badge-topad))) { display: none !important; }
+/* the seller card's Nachricht only where the bottom bar holds the offer and buy buttons, as in the app */
+html[data-boltk-page="item"]:not(.boltk-offers) #boltk-sellermsg { display: none !important; }
+/* the seller's rating as the app's badge: "TOP Zufriedenheit" with a smiley, in the accent container */
+html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--ratings[data-boltk-badge] { display: inline-flex !important; align-items: center; gap: 4px; width: max-content; grid-column: 1 / -1;
+  height: 18px; padding: 0 5px; margin-top: 16px; border-radius: 4px; font-size: 12px; font-weight: 600; line-height: 18px;
+  background: rgb(var(--kds-sema-color-accent-container-rgb, 67, 35, 135)); color: rgb(var(--kds-sema-color-on-accent-container-rgb, 255, 255, 255)); }
+html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--ratings[data-boltk-badge]::before { content: ""; width: 14px; height: 14px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 14c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2'/%3E%3C/g%3E%3Ccircle cx='9' cy='9.8' r='1.3'/%3E%3Ccircle cx='15' cy='9.8' r='1.3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 14c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2'/%3E%3C/g%3E%3Ccircle cx='9' cy='9.8' r='1.3'/%3E%3Ccircle cx='15' cy='9.8' r='1.3'/%3E%3C/svg%3E") center / contain no-repeat; }

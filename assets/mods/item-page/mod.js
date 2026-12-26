@@ -132,6 +132,13 @@ if (boltk.page === 'item') (function () {
     }
     var mail0 = d.getElementById('vip-contact-mail');
     if (mail0) sellerMessage(mail0);
+    // the seller's type and rating as the app words them: "Privater Anbieter", a "TOP Zufriedenheit" badge
+    var pt = d.querySelector('#vip-userprofile .userprofile-teaser--postertype');
+    if (pt && /\sNutzer$/.test(pt.textContent.trim())) pt.textContent = pt.textContent.trim().replace(/Nutzer$/, 'Anbieter');
+    var rt = d.querySelector('#vip-userprofile .userprofile-teaser--ratings:not([data-boltk-badge])');
+    var rm = rt && /^Zufriedenheit:\s*(.+)$/.exec(rt.textContent.trim());
+    if (rm) { rt.setAttribute('data-boltk-badge', ''); rt.textContent = rm[1] + ' Zufriedenheit';
+      var ac = d.getElementById('vip-ad-counter'); if (ac) ac.parentNode.insertBefore(rt, ac.nextSibling); } // (under the chips)
     // the related listings under the app's heading
     [].forEach.call(d.querySelectorAll('.bordered-section > .bordered-section--headline'), function (e) {
       if (/^Das k.nnte dich auch interessieren$/.test(e.textContent.trim()) && tx.similar) e.textContent = tx.similar;
