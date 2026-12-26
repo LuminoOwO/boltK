@@ -122,14 +122,16 @@ html[data-boltk-page="home"] #headerbar-search-query { padding-right: 44px !impo
 /* Home's search field in use: the app's search screen. The bar: Back, the field (16 px, no pill), the
    mic; under it "Recent searches" (14 px) with "Clear", and the last searches as 48 px rows */
 html.boltk-searching #modal, html.boltk-searching #boltk-pin, html.boltk-searching #boltk-bell, html.boltk-searching #boltk-search-icon { display: none !important; }
-#boltk-searchback, #boltk-mic, #boltk-recent { display: none; }
-html.boltk-searching :is(#boltk-searchback, #boltk-mic) { display: flex; width: 48px; height: 48px; flex: none; align-items: center; justify-content: center; border: 0; background: none;
+#boltk-searchback, #boltk-mic, #boltk-qclear, #boltk-recent { display: none; }
+html.boltk-searching :is(#boltk-searchback, #boltk-mic, #boltk-qclear) { display: flex; width: 48px; height: 48px; flex: none; align-items: center; justify-content: center; border: 0; background: none;
   padding: 0; margin: 0; color: rgb(var(--kds-sema-color-interactive-rgb)); }
-:is(#boltk-searchback, #boltk-mic) svg { width: 24px; height: 24px; }
-html.boltk-searching[data-boltk-page="home"] #headerbar { padding: 8px 4px !important; gap: 0 !important; }
+:is(#boltk-searchback, #boltk-mic, #boltk-qclear) svg { width: 24px; height: 24px; }
+/* the mic while the field is empty, the X once there is text (Home's and the results') */
+html.boltk-searching.boltk-typed #boltk-mic, html.boltk-searching:not(.boltk-typed) #boltk-qclear { display: none !important; }
+html.boltk-searching[data-boltk-page="home"] #headerbar { padding: 8px 4px !important; gap: 0 !important; z-index: 2147482000 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, .13) !important; }
 html.boltk-searching[data-boltk-page="home"] #headerbar input#headerbar-search-query { background: none !important; border-radius: 0 !important; padding: 0 8px 0 4px !important; font-size: 16px !important; }
 html.boltk-searching[data-boltk-page="home"] #headerbar-search-query::placeholder { color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
-html.boltk-searching #boltk-recent { display: block; position: fixed; top: 64px; left: 0; right: 0; bottom: 0; overflow-y: auto; z-index: 999;
+html.boltk-searching #boltk-recent { display: block; position: fixed; top: 64px; left: 0; right: 0; bottom: 0; overflow-y: auto; z-index: 2147481000;
   background: rgb(var(--kds-sema-color-surface-rgb)); }
 #boltk-recent .h { display: flex; align-items: center; gap: 22px; height: 44px; padding: 0 12px; }
 #boltk-recent .h span { font-size: 14px; color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
@@ -137,7 +139,12 @@ html.boltk-searching #boltk-recent { display: block; position: fixed; top: 64px;
 #boltk-recent .r { display: flex; align-items: center; justify-content: flex-start; gap: 16px; width: 100%; height: 48px; margin: 0; padding: 0 12px; border: 0; background: none; text-align: left;
   font-size: 16px; font-weight: 400; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
 #boltk-recent .r svg { width: 24px; height: 24px; flex: none; color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
-#boltk-recent .r span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#boltk-recent .r .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a suggestion: what goes past the typed words in bold; one in a category has its name under it (14 px) */
+#boltk-recent .r b { font-weight: 700; }
+#boltk-recent .r.two { height: 62.33px; }
+#boltk-recent .r.two .t { line-height: 23px; }
+#boltk-recent .r small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 20px; color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
 html[data-boltk-page="home"] #page { padding-top: 0 !important; margin-top: 0 !important; }
 html[data-boltk-page="home"] #home-header, html[data-boltk-page="home"] #popular-searches,
 html[data-boltk-page="home"] #home-locations, html[data-boltk-page="home"] .l-modulecontainer-bigmargin-fullsize { display: none !important; }

@@ -15,6 +15,18 @@ html[data-boltk-page="catalog"] body, html[data-boltk-page="catalog"] { backgrou
 #boltk-searchbar input::-webkit-search-cancel-button { display: none; }
 #boltk-searchbar .x { width: 40px; height: 40px; border: 0; background: none; color: rgb(var(--kds-sema-color-on-surface-rgb)); flex: none; padding: 0; display: flex; align-items: center; justify-content: center; }
 #boltk-searchbar .x svg { width: 20px; height: 20px; }
+/* the field in use: the app's search screen (app-look's), as on Home: Back, the field without its pill,
+   the mic or the X (24 px, in the accent colour); no filters and no chips */
+html.boltk-searching #boltk-chips, html.boltk-searching #boltk-save, html.boltk-searching #boltk-searchbar .tune, html.boltk-searching #boltk-searchbar .pill .i { display: none !important; }
+html.boltk-searching #boltk-searchbar { gap: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, .13); } /* the app's shadow under the bar */
+html.boltk-searching #boltk-searchbar .back { width: 48px; }
+html.boltk-searching #boltk-searchbar .pill { background: none; border-radius: 0; }
+html.boltk-searching #boltk-searchbar input { padding: 0 8px 0 4px !important; }
+html.boltk-searching #boltk-searchbar input::placeholder { color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
+html.boltk-searching #boltk-searchbar .x { width: 48px; height: 48px; color: rgb(var(--kds-sema-color-interactive-rgb)); }
+html.boltk-searching #boltk-searchbar .x svg { width: 24px; height: 24px; }
+html.boltk-searching:not(.boltk-typed) #boltk-searchbar .x { display: none; }
+html:not(.boltk-searching) #boltk-searchbar > #boltk-mic { display: none; } /* the mic only there */
 #boltk-chips { position: fixed; top: 64px; left: 0; right: 0; height: 36px; z-index: 2147482000; display: flex; gap: 8px; align-items: flex-start; overflow-x: auto;
   padding: 0 12px; box-sizing: border-box; background: rgb(var(--kds-sema-color-surface-rgb)); scrollbar-width: none; }
 #boltk-chips::-webkit-scrollbar { display: none; }

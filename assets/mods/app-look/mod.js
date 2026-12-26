@@ -41,6 +41,7 @@ function tintIcons() {
   });
 }
 function run() {
+  suggestKeep();
   if (boltk.page === 'mine') stats(); // its profile is drawn by the site's script, after load
   tintIcons();
   var on = !OWN[boltk.page] && !!d.body, bar = d.getElementById('boltk-pagebar');
@@ -166,6 +167,9 @@ function placeShow(f) {
 }
 // The last searches (on this phone only), as the app lists them on its search screen
 var HISTORY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9.1.1L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3Zm-1 5v5l4.25 2.52.77-1.28-3.52-2.09V8H12Z"/></svg>';
+// the app's search screen: its magnifier (round, as drawn on each suggestion), the X that empties the field
+var SUGGEST = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="10.5" r="8"/><path d="M16.7 16.2 20.6 20.1" stroke-width="2.2" stroke-linecap="round"/></svg>';
+var CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
 var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm-1-9a1 1 0 0 1 2 0v6a1 1 0 0 1-2 0V5Zm6 6a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>';
 function recentList() {
   try { var l = JSON.parse(localStorage.getItem('boltk-recent') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
@@ -177,28 +181,59 @@ function remember(t) {
   l.unshift(t);
   try { localStorage.setItem('boltk-recent', JSON.stringify(l.slice(0, 10))); } catch (e) { }
 }
-// Home's search field in use: the app's search screen (Back, the field and the mic in the bar, the
-// last searches under it) instead of the site's own search panel
-function searchScreen(hb, f) {
-  var q = d.getElementById('headerbar-search-query');
-  if (!q || d.getElementById('boltk-recent')) return;
+// The suggestions while typing are the site's own: its desktop search box asks its suggestion service
+// (autocomplete.kleinanzeigen.de) as you type. The box's settings are on the site's desktop-layout
+// pages (Messages, a chat): kept here for Home and the results, which don't have that box.
+var SUGGEST_AGENT = 'Algolia for vanilla JavaScript (lite) 3.32.1'; // the site's own client, as it introduces itself
+function suggestKeep() {
+  var b = d.querySelector('[data-algolia-index][data-algolia-app-id][data-algolia-api-key]');
+  if (!b) return;
+  var s = JSON.stringify({ i: b.getAttribute('data-algolia-index'), a: b.getAttribute('data-algolia-app-id'),
+    k: b.getAttribute('data-algolia-api-key'), p: b.getAttribute('data-algolia-use-proxy') === 'true' });
+  try { if (localStorage.getItem('boltk-suggest') !== s) localStorage.setItem('boltk-suggest', s); } catch (e) { }
+}
+function suggestKeys() {
+  try { var s = JSON.parse(localStorage.getItem('boltk-suggest') || 'null'); return s && s.p && s.i && s.a && s.k ? s : null; } catch (e) { return null; }
+}
+// A search field in use (Home's, the results'): the app's search screen. In the bar Back, the field and
+// the mic, or an X once there is text; under it the last searches, or the suggestions while typing.
+// o: q (the field), bar (where the buttons go), back and clear (the bar's own, if it has them), leave
+// (Back while no search screen is open), text (the field's text once it closes), go(text, category)
+// (category: undefined keeps the search's own, '' is all of them)
+function searchScreen(o) {
+  var q = o.q;
+  if (!q || q.__boltkScreen) return;
+  q.__boltkScreen = 1;
   var box = d.createElement('div'); box.id = 'boltk-recent'; d.body.appendChild(box);
   q.setAttribute('autocapitalize', 'none'); // as the app's field: search words in small letters
-  var back = d.createElement('button'); back.type = 'button'; back.id = 'boltk-searchback'; back.innerHTML = BACK;
-  back.setAttribute('aria-label', tx.back || 'Back');
-  hb.insertBefore(back, hb.firstChild);
+  q.setAttribute('enterkeyhint', 'search'); // and the keyboard's search key
   // its taps and the mic's stay their own (the field keeps its focus and the keyboard)
   // (no default on pointerdown/mousedown: the focus stays; a touchstart's default stays, or the tap would be no click)
   var keep = function (el) {
     ['pointerdown', 'mousedown'].forEach(function (t) { el.addEventListener(t, function (e) { e.preventDefault(); e.stopPropagation(); }); });
     el.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
   };
+  var back = o.back;
+  if (!back) {
+    back = d.createElement('button'); back.type = 'button'; back.id = 'boltk-searchback'; back.innerHTML = BACK;
+    back.setAttribute('aria-label', tx.back || 'Back');
+    o.bar.insertBefore(back, o.bar.firstChild);
+  }
+  back.onclick = function (e) { e.preventDefault(); if (!close() && o.leave) o.leave(); };
+  var clear = o.clear;
+  if (!clear) {
+    clear = d.createElement('button'); clear.type = 'button'; clear.id = 'boltk-qclear'; clear.innerHTML = CLOSE;
+    clear.setAttribute('aria-label', tx.recentclear || 'Clear');
+    o.bar.appendChild(clear);
+  }
+  keep(clear);
+  clear.onclick = function (e) { e.preventDefault(); q.value = ''; q.focus(); typed(); };
   if (app && app.canVoice && app.canVoice()) {
     var mic = d.createElement('button'); mic.type = 'button'; mic.id = 'boltk-mic'; mic.innerHTML = MIC;
     mic.setAttribute('aria-label', tx.voice || 'Search by voice');
     keep(mic);
     mic.onclick = function (e) { e.preventDefault(); e.stopPropagation(); app.voice(); };
-    hb.appendChild(mic);
+    o.bar.appendChild(mic);
   }
   var hint = '';
   function open() {
@@ -206,25 +241,74 @@ function searchScreen(hb, f) {
     h.classList.add('boltk-searching');
     hint = q.getAttribute('placeholder') || '';
     q.setAttribute('placeholder', tx.searchwhat || 'What are you looking for?');
-    fill();
+    typed();
   }
   function close() {
     if (!h.classList.contains('boltk-searching')) return false;
-    h.classList.remove('boltk-searching');
-    q.value = ''; // Home's field empty again, as in the app
+    h.classList.remove('boltk-searching', 'boltk-typed');
+    seq++; clearTimeout(timer);
+    q.value = o.text ? o.text() : ''; // Home's field empty again, the results' search as it was, as in the app
     q.setAttribute('placeholder', hint);
     q.blur();
     if (location.hash === '#menu') history.back(); // the site's own search panel, behind ours
     return true;
   }
-  function go(t) { q.value = t; remember(t); if (f.requestSubmit) f.requestSubmit(); else f.submit(); }
+  function go(t, cat) { q.value = t; remember(t); o.go(t, cat); }
   window.__boltkVoice = function (t) { if (t) go(t); };
   q.addEventListener('focus', open);
-  back.addEventListener('click', function (e) { e.preventDefault(); close(); });
+  q.addEventListener('input', typed);
   if (boltk.onBack) boltk.onBack(close);
-  // a search opens its results as their own page: Home is Home again when it shows
+  // a search opens its results as their own page: the page is as it was when it shows again
   d.addEventListener('visibilitychange', function () { if (d.hidden) close(); });
-  f.addEventListener('submit', function () { remember(q.value); });
+  var seq = 0, timer = 0;
+  function typed() {
+    var t = q.value.trim();
+    h.classList.toggle('boltk-typed', !!q.value);
+    clearTimeout(timer);
+    var n = ++seq;
+    if (!t) return fill();
+    var s = suggestKeys();
+    if (!s) return rows(t, null);
+    // as the site's box asks: a moment after the last key, ten suggestions
+    timer = setTimeout(function () {
+      fetch('https://autocomplete.kleinanzeigen.de/1/indexes/' + encodeURIComponent(s.i) + '/query?x-algolia-agent=' + encodeURIComponent(SUGGEST_AGENT)
+        + '&x-algolia-application-id=' + encodeURIComponent(s.a) + '&x-algolia-api-key=' + encodeURIComponent(s.k), {
+        method: 'POST', credentials: 'omit', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+        body: JSON.stringify({ params: 'query=' + encodeURIComponent(t) + '&hitsPerPage=10' })
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (n === seq) rows(t, j && j.hits);
+      }).catch(function () { if (n === seq) rows(t, null); });
+    }, 100);
+  }
+  // the suggestions as the app lists them: the first one once per category it is found in ("in all"
+  // first, then each with its category's name under it), then the others; what goes past the typed
+  // words in bold. Without them (no answer, or no settings yet): the last searches with these words.
+  function rows(t, hits) {
+    box.textContent = '';
+    var l = [];
+    if (hits && hits.length) {
+      (hits[0].categories || []).forEach(function (c) {
+        var id = +c.id || 0, r = { q: hits[0].completion, cat: id ? String(id) : '', name: id ? (c.localizedNames || {}).de_DE : '' };
+        if (id) l.push(r); else l.unshift(r);
+      });
+      if (!l.length) l.push({ q: hits[0].completion });
+      hits.slice(1).forEach(function (x) { l.push({ q: x.completion }); });
+    } else {
+      recentList().forEach(function (x) { if (String(x).toLowerCase().indexOf(t.toLowerCase()) >= 0) l.push({ q: x, old: 1 }); });
+    }
+    l.forEach(function (x) {
+      if (!x.q) return;
+      var r = d.createElement('button'); r.type = 'button'; r.className = 'r' + (x.name ? ' two' : '');
+      r.innerHTML = (x.old ? HISTORY : SUGGEST) + '<span class="t"><span></span><b></b></span>';
+      var lead = String(x.q).toLowerCase().indexOf(t.toLowerCase()) === 0 && !x.old ? t.length : x.q.length;
+      r.querySelector('.t span').textContent = x.q.slice(0, lead);
+      r.querySelector('.t b').textContent = x.q.slice(lead);
+      if (x.name) { var c = d.createElement('small'); c.textContent = x.name; r.querySelector('.t').appendChild(c); }
+      keep(r);
+      r.onclick = function () { go(x.q, x.cat); };
+      box.appendChild(r);
+    });
+  }
   function fill() {
     var l = recentList();
     box.textContent = '';
@@ -237,12 +321,15 @@ function searchScreen(hb, f) {
     hd.appendChild(c); box.appendChild(hd);
     l.forEach(function (t) {
       var r = d.createElement('button'); r.type = 'button'; r.className = 'r';
-      r.innerHTML = HISTORY + '<span></span>'; r.lastChild.textContent = t;
+      r.innerHTML = HISTORY + '<span class="t"></span>'; r.lastChild.textContent = t;
+      keep(r);
       r.onclick = function () { go(t); };
       box.appendChild(r);
     });
   }
+  return { open: open, close: close };
 }
+boltk.searchScreen = searchScreen;
 function home() {
   var hb = d.getElementById('headerbar');
   if (!hb) return;
@@ -264,7 +351,14 @@ function home() {
     placeShow(f);
     // a place chosen on the filter page (opened by the pin) shows here at once
     addEventListener('storage', function (e) { if (e.key === 'boltk-place-set') placeShow(f); });
-    searchScreen(hb, f);
+    // a suggestion with a category searches in it; anything else in all of them (boltK's page script
+    // sends Home's search as soon as it is asked to: the category goes in first, and out again after)
+    searchScreen({ q: d.getElementById('headerbar-search-query'), bar: hb, go: function (t, c) {
+      var e = f.querySelector('[name=categoryId]');
+      if (e) e.value = c || '';
+      if (f.requestSubmit) f.requestSubmit(); else f.submit();
+      if (e) e.value = '';
+    } });
   }
   if (!d.getElementById('boltk-bell')) {
     var b = d.createElement('a'); b.id = 'boltk-bell'; b.href = '/m-meine-suchen.html'; b.innerHTML = BELL;

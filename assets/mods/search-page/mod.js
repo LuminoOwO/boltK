@@ -237,6 +237,19 @@ if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) 
   chips.insertBefore(sc, chips.firstChild);
   d.body.appendChild(bar);
   d.body.appendChild(chips);
+  // the field in use: the app's search screen (app-look's), with this search's words in it; a
+  // suggestion with a category searches in it, anything else keeps this search's filters
+  if (boltk.searchScreen) boltk.searchScreen({ q: inp, bar: bar, back: bar.querySelector('.back'), clear: bar.querySelector('.x'),
+    leave: function () { if (app && app.back) app.back(); else history.back(); },
+    text: function () { return site ? site.value : ''; },
+    go: function (t, cat) {
+      inp.blur();
+      if (!site || !form) return;
+      site.value = t;
+      var c = form.querySelector('[name=categoryId]');
+      if (c && cat !== undefined) c.value = cat;
+      form.submit();
+    } });
   if (sort !== 'SORTING_DATE') sorted(sort);
   saveButton();
   cards();
