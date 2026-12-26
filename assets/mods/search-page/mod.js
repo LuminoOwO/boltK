@@ -583,6 +583,7 @@ function sheet() {
   // no price set: the app's "any" (the site writes " - €")
   var pv = d.getElementById('refine-home-filter-price-value');
   if (pv && /^\s*-\s*€\s*$/.test(pv.textContent)) pv.textContent = 'Beliebig';
+  appWords(home);
   var groups = GROUPS.map(function () { return []; }); groups.push([]); // the last: rows the app doesn't have
   [].forEach.call(home.querySelectorAll('li'), function (li) {
     var g = li.parentElement && li.parentElement.id === 'refine-home-attributes-list' ? 3 : -1, k = 0;
@@ -604,6 +605,22 @@ function sheet() {
     });
     if (rows.length) top = false;
   });
+}
+// The rows in the app's words: nothing set is "Alle" (a choice), "Privat & Gewerblich" (the seller, which
+// the app calls Verkäufer), "Angebote & Gesuche"; a value that is set in the accent colour (CSS)
+var UNSET = { 'refine-home-filter-shipping': 'Alle', 'refine-home-filter-shippingcarrier': 'Alle',
+  'refine-home-filter-postertype': 'Privat & Gewerblich', 'refine-home-filter-adtype': 'Angebote & Gesuche' };
+function appWords(home) {
+  [].forEach.call(home.querySelectorAll('li'), function (li) {
+    var v = li.querySelector('.filternav--item--value'); if (!v) return;
+    var word = UNSET[li.id] || (li.parentElement && li.parentElement.id === 'refine-home-attributes-list' ? 'Alle' : '');
+    var t = v.textContent.trim(), none = t === 'Beliebig' || (word && t === word);
+    if (none && word && t !== word) v.textContent = word;
+    var set = !none && li.id !== 'boltk-sortrow' && li.id !== 'refine-home-filter-buynow' && !(li.id === 'refine-home-filter-location' && t === 'Ganz Deutschland') && t !== 'Alle Kategorien';
+    if (li.classList.contains('boltk-set') !== set) li.classList.toggle('boltk-set', set);
+  });
+  var pl = d.querySelector('#refine-home-filter-postertype .filternav--item--label');
+  if (pl && pl.textContent.trim() === 'Anbieter') pl.textContent = 'Verkäufer';
 }
 // the order, as the results had it (the results' own page only has "newest"; the rest comes from the desktop
 // page): sent along with the filters, and the app keeps it for the results (MainActivity.filtersDone)
@@ -684,11 +701,11 @@ var CLOSE_X = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" 
 // lights up once something is set. The rows show it at once; "Show results" sends it.
 var BASE = { locationId: '0', distance: '0', categoryId: '0', minPrice: '', maxPrice: '', adType: '', posterType: '', buyNowOnly: 'false',
   shippable: '', shippingCarrier: '', sortingField: 'SORTING_DATE' };
-var NONE = { location: 'Ganz Deutschland', category: 'Alle Kategorien', price: 'Beliebig', adtype: 'Beliebig', postertype: 'Beliebig',
-  shipping: 'Beliebig', shippingcarrier: 'Beliebig' };
+var NONE = { location: 'Ganz Deutschland', category: 'Alle Kategorien', price: 'Beliebig', adtype: 'Angebote & Gesuche', postertype: 'Privat & Gewerblich',
+  shipping: 'Alle', shippingcarrier: 'Alle' };
 function filtered(form) {
   return [].some.call(form.elements, function (e) {
-    if (!e.name || e.name === 'q' || e.type === 'number') return false;
+    if (!e.name || e.name === 'q' || e.type === 'number' || e.name === 'categoryId') return false; // (the category alone: greyed, as in the app)
     return !/^(|0|false|SORTING_DATE)$/.test(e.value); // (the site leaves some empty, others 0 or false)
   });
 }

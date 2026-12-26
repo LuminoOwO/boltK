@@ -2,6 +2,9 @@
 
 ## 0.2.0 (not released yet)
 
+- The search filters in the app's words: unset filters say "Alle", "Privat & Gewerblich" or
+  "Angebote & Gesuche", a set one is in the accent colour, "Anbieter" is "Verkäufer", a
+  category's second "Versand" row is gone, and Reset stays grey while only a category is set.
 - The photo viewer as the app's: back, the listing's heart and share in a bar at the top, the
   photo centred above the count ("1/9" after a camera), on the app's near-black; back on the
   listing, its photo is the one last seen.
