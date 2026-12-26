@@ -301,11 +301,26 @@ function toggleSaved(id, btn) {
   fetch(on ? '/merkliste-anzeige-hinzufuegen' : '/merkliste-anzeige-loeschen', {
     method: 'POST', credentials: 'include', body: 'adId=' + encodeURIComponent(id),
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': tok }
-  }).then(function (r) { if (!r.ok) throw 0; }).catch(function () {
+  }).then(function (r) {
+    if (!r.ok) throw 0;
+    try { localStorage.setItem('boltk-fav-at', String(Date.now())); } catch (e) { }
+  }).catch(function () {
     if (on) delete savedIds[id]; else savedIds[id] = 1;
     btn.classList.toggle('on', !on); savedStore();
   });
 }
+// Favourites on screen again: the site makes the page on its server, so what was saved since it loaded
+// (a listing in another tab, a search) isn't on it. As the app's lists are always fresh, it loads
+// again then, or when it has been away for five minutes.
+if (boltk.page === 'favourites' || boltk.page === 'searches') (function () {
+  var key = boltk.page === 'favourites' ? 'boltk-fav-at' : 'boltk-searches-at', loaded = Date.now();
+  d.addEventListener('visibilitychange', function () {
+    if (d.visibilityState !== 'visible') return;
+    var at = 0;
+    try { at = +localStorage.getItem(key) || 0; } catch (e) { }
+    if (at > loaded || Date.now() - loaded > 300000) location.reload();
+  });
+})();
 function hearts() {
   if (!csrf()) return; // signed out (or a page without the site's forms): no hearts
   var cards = d.querySelectorAll('#srp-results li[data-adid] .adlist--item--imagebox, #boltk-feed a[data-adid] .ph');
