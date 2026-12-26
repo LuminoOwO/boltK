@@ -8,6 +8,8 @@
 - My ads like the app: a share button for your public profile next to the gear, the gear as an
   outline, "Active since" with a short year, and Followers where the app has it (the app's
   Following count isn't on the website, so its place stays empty).
+- Search results closer to the app: photos as wide as the app's (about 4:3), slimmer chips in
+  regular type, and the count without the search words after it.
 
 ## 0.1.1 (2026-12-26)
 

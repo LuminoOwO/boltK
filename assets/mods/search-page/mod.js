@@ -220,6 +220,12 @@ if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) 
   if (sort !== 'SORTING_DATE') sorted(sort);
   saveButton();
   cards();
+  // the count as the app writes it: "702.334 Ergebnisse", the search is in the field already
+  var head = d.querySelector('#srp-header .main-headline');
+  if (head) [].slice.call(head.childNodes).forEach(function (n) {
+    if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/\s*[–-]\s*$/, '');
+    else if (n.tagName === 'H1') n.style.setProperty('display', 'none', 'important');
+  });
   // the site's script adds and redraws cards after load: they get the same treatment
   var srp = d.getElementById('srp-results'), qd = 0;
   if (srp && window.MutationObserver) new MutationObserver(function () {

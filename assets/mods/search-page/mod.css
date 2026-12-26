@@ -18,8 +18,8 @@ html[data-boltk-page="catalog"] body, html[data-boltk-page="catalog"] { backgrou
 #boltk-chips { position: fixed; top: 60px; left: 0; right: 0; height: 52px; z-index: 2147482000; display: flex; gap: 8px; align-items: center; overflow-x: auto;
   padding: 0 12px; box-sizing: border-box; background: rgb(var(--kds-sema-color-surface-rgb)); scrollbar-width: none; }
 #boltk-chips::-webkit-scrollbar { display: none; }
-#boltk-chips button { flex: none; height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid rgb(var(--kds-sema-color-utility-rgb));
-  background: none; color: rgb(var(--kds-sema-color-on-surface-rgb)); font-size: 15px; }
+#boltk-chips button { flex: none; height: 32px !important; min-height: 0 !important; padding: 0 14px; border-radius: 16px; border: 1px solid rgb(var(--kds-sema-color-utility-rgb));
+  background: none; color: rgb(var(--kds-sema-color-on-surface-rgb)); font-size: 15px !important; font-weight: 400 !important; line-height: 30px !important; box-sizing: border-box; }
 /* the count, as the app has it */
 html[data-boltk-page="catalog"] #srp-header { border: 0 !important; padding: 8px 12px 4px !important; margin: 0 !important; font-size: 15px !important; font-weight: 600 !important;
   color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; background: none !important; }
@@ -27,6 +27,9 @@ html[data-boltk-page="catalog"] #srp-header * { color: inherit !important; font:
 /* the cards: photo, place and time, two lines of title, the price; no text preview, no lines between */
 :is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) #srp-results > li.adlist--item { border: 0 !important; margin: 0 12px 12px !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
 :is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--imagebox { border-radius: 8px; overflow: hidden; }
+/* the photo as wide as the app's (about 4:3), the text beside it */
+html[data-boltk-page="catalog"] #srp-results .adlist--item--imagebox { width: 160px !important; height: 124px !important; min-width: 160px !important; flex: none !important; }
+html[data-boltk-page="catalog"] #srp-results .adlist--item--imagebox > img { width: 100% !important; height: 100% !important; object-fit: cover !important; max-width: none !important; max-height: none !important; }
 :is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--description { display: none !important; }
 :is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .adlist--item--boldtitle { max-height: none !important; height: auto !important; font-weight: 400 !important; font-size: 15px !important; line-height: 1.3 !important;
   display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
