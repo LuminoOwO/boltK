@@ -377,7 +377,7 @@ function homeCats() {
   // the filter page's category list, as the app's sheet (the site's own list is every listing's results)
   more.onclick = function () {
     var f = d.getElementById('headerbar-search');
-    var u = location.origin + '/s-suche-eingrenzen?searchContext=' + encodeURIComponent(placeContext(placeNow(f))) + '#boltk-row=Kategorie&home';
+    var u = location.origin + '/s-suche-eingrenzen?searchContext=' + encodeURIComponent(placeContext(placeNow(f))) + '#boltk-row=Kategorie&cats';
     if (app && app.open) app.open(u); else location.href = u;
   };
   box.appendChild(more);

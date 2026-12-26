@@ -124,7 +124,7 @@ final class Skeleton extends View {
         // a city's start page is Home too: the site sends "/" there once a search had a place
         if (p == null || p.equals("/") || p.isEmpty() || p.matches("/stadt/[^/]+/?")) return "home";
         if (p.startsWith("/s-anzeige/")) return "item";
-        if (p.startsWith("/s-suchen.html")) return "search";
+        // (/s-suchen.html is the site's list of all listings: results too)
         if (p.startsWith("/s-anbieter-kontaktiert")) return "sent";
         if (p.startsWith("/checkout.html")) return "checkout";
         if (p.startsWith("/s-suche-eingrenzen")) return "filters";

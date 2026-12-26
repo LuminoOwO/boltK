@@ -486,15 +486,71 @@ if (boltk.page === 'filters') addEventListener('hashchange', function () {
   if (/^#(refine-editor|boltk-sort)/.test(location.hash)) setTimeout(function () { scrollTo(0, 0); }, 0);
 });
 if (boltk.page === 'filters' && boltk.onBack) boltk.onBack(function () {
-  if (chipRow || !/^#(refine-editor|boltk-sort)/.test(location.hash)) return false;
+  if (chipRow || h.classList.contains('boltk-cats') || !/^#(refine-editor|boltk-sort)/.test(location.hash)) return false; // (Home's category sheet has its own, catSheet)
   location.hash = '';
   return true;
 });
 
 // the filter page opened by a chip: that row opens at once (the site's own row, as if tapped)
+// Home's chevron opens the category row as the app's "Kategorien" sheet: the top level in the app's
+// order, each with its tile and the app's line under it (no button: a category opens its own list,
+// and one there opens its results)
+var CAT_ICON = { 0: 'alle', 210: 'auto', 195: 'immobilien', 80: 'haus-garten', 153: 'mode-beauty', 161: 'multimedia-elektronik',
+  130: 'haustiere', 17: 'familie-kind-baby', 102: 'jobs', 185: 'freizeit-hobby-nachbarschaft', 73: 'musik-film',
+  231: 'eintrittskarten-tickets', 297: 'dienstleistung', 272: 'verschenken-tauschen', 235: 'unterricht-kurse', 400: 'nachbarschaftshilfe' };
+var CAT_SUB = { 0: 'Durchsuche das gesamte Angebot', 195: 'Wohnungen, Häuser & Grundstücke', 80: 'Möbel, Deko & Heimwerken',
+  210: 'Fahrzeuge, Ersatzteile & Zubehör', 153: 'Kleidung, Accessoires & Schmuck', 102: 'Stellenangebote, Ausbildung & Karriere',
+  161: 'Handy, Computer & Haushaltsgeräte', 17: 'Spielzeug, Babyartikel & Kinderbetreuung', 130: 'Tiere, Zubehör & Betreuung',
+  185: 'Sport, Reisen & Kunst', 73: 'Instrumente, Bürobedarf & Unterhaltung', 231: 'Veranstaltungen, Bahn & Gutscheine',
+  297: 'Haushaltshilfe, Elektronik & Pflege', 272: 'Gratis, Tauschbörse & Verleihen', 235: 'Weiterbildung, Nachhilfe & Sprachkurse',
+  400: 'Hilfe in deiner Nähe' };
+var CAT_SHEET = ['0', '195', '80', '210', '153', '102', '161', '17', '130', '185', '73', '231', '297', '272', '235', '400'];
+function catSheet() {
+  h.classList.add('boltk-cats');
+  var run = function () {
+    var ul = d.getElementById('refine-editor-enum-items');
+    if (!ul) return;
+    var top = !!ul.querySelector(':scope > li[data-value="0"].is-current');
+    if (h.classList.contains('boltk-cats-top') !== top) h.classList.toggle('boltk-cats-top', top);
+    // the title: "Kategorien", one level down the category's name (as the app's sheet)
+    var cur = ul.querySelector(':scope > li.is-current .filternav-enumlist--item');
+    var name = top ? 'Kategorien' : cur && cur.firstChild ? cur.firstChild.textContent.trim() : '';
+    if (name && h.getAttribute('data-boltk-row') !== name) h.setAttribute('data-boltk-row', name);
+    var bt = d.querySelector('#boltk-pagebar .t');
+    if (name && bt && bt.textContent !== name) bt.textContent = name;
+    if (top) [].forEach.call(ul.children, function (li) {
+      var v = li.getAttribute('data-value'), it = li.querySelector('.filternav-enumlist--item');
+      if (!it || !(v in CAT_ICON) || li.querySelector('.boltk-cs')) return;
+      li.style.order = String(CAT_SHEET.indexOf(v));
+      var im = d.createElement('img'); im.className = 'boltk-ci'; im.alt = '';
+      im.src = 'https://static.kleinanzeigen.de/m/img/icons/categories/icn-' + CAT_ICON[v] + '.svg';
+      var sub = d.createElement('span'); sub.className = 'boltk-cs'; sub.textContent = CAT_SUB[v];
+      it.appendChild(sub); li.insertBefore(im, li.firstChild);
+      // "Alle Kategorien" is chosen already (the site does nothing): it shows all listings, as in the app
+      if (v === '0') li.addEventListener('click', function (e) {
+        if (!h.classList.contains('boltk-cats-top')) return;
+        e.stopPropagation(); e.preventDefault(); location.hash = '';
+      }, true);
+    });
+  };
+  // Back: one level up (the row above the chosen one), at the top the sheet closes (nothing applied)
+  if (boltk.onBack) boltk.onBack(function () {
+    var ul = d.getElementById('refine-editor-enum-items'), cur = ul && ul.querySelector(':scope > li.is-current');
+    if (!cur) return false;
+    var up = cur.previousElementSibling;
+    if (up && !ul.querySelector(':scope > li[data-value="0"].is-current')) { h.boltkCatUp = true; (up.querySelector('.filternav-enumlist--item') || up).click(); return true; }
+    if (app && app.close) { app.close(); return true; }
+    return false;
+  });
+  var q = 0;
+  if (window.MutationObserver) new MutationObserver(function () { if (!q) q = setTimeout(function () { q = 0; run(); }, 30); })
+    .observe(d.documentElement, { childList: true, subtree: true });
+  run();
+}
 if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () {
   var arg = (location.hash.split('#boltk-row=')[1] || '').split('&');
   var want = decodeURIComponent(arg[0]), forHome = arg[1] === 'home';
+  if (arg[1] === 'cats') catSheet(); // Home's chevron: the app's sheet of categories
   if (want === 'Direkt kaufen') { history.replaceState(history.state, '', location.pathname + location.search); return; } // a switch
   if (forHome) { // its button only sets the place (app-look made it already, or makes it later)
     h.classList.add('boltk-for-home');
@@ -509,23 +565,25 @@ if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () 
     return ed && getComputedStyle(ed).display !== 'none';
   };
   // the site makes its rows work some time after the page has loaded: until the row shows, tap again
-  (function tap(n) {
+  var asked = false, tap = function (n) {
     // the row's own label (the same words can stand in a row's choices too)
     var same = function (e) { return e.childElementCount === 0 && e.textContent.trim() === want; };
     var hit = [].filter.call(d.querySelectorAll('form[action="/s-suche-veraendern"] .filternav--item--label'), same)[0]
       || [].filter.call(d.querySelectorAll('form[action="/s-suche-veraendern"] *'), same)[0];
     if (hit && d.readyState === 'complete') {
-      if (shown()) { h.classList.remove('boltk-row-opening'); scrollTo(0, 0); return applied(); }
+      if (shown()) { h.classList.remove('boltk-row-opening'); scrollTo(0, 0); if (!asked) { asked = true; applied(); } return; }
       if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
       (hit.closest('a, button, li, label, [data-href], .j-open-modal') || hit.parentElement).click();
     }
     if (n < 40) setTimeout(function () { tap(n + 1); }, 250);
     else h.classList.remove('boltk-row-opening');
-  })(0);
+  };
+  tap(0);
   // the row applied (the site goes back to its list): the results show at once, as from the app's sheet
   function applied() {
     addEventListener('hashchange', function done() {
       if (/^#refine-editor/.test(location.hash)) return;
+      if (h.boltkCatUp) { h.boltkCatUp = false; tap(0); return; } // one level up in Home's category sheet: the row again
       removeEventListener('hashchange', done);
       var form = d.querySelector('form[action="/s-suche-veraendern"]');
       if (forHome && form) { // Home's pin: the site keeps the place; Home shows it, no results open

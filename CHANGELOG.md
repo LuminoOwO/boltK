@@ -6,7 +6,9 @@
 - Home's top as the app's new one: a slimmer search field with outline icons and the place pin in
   a circle, and the categories as the app's row of tabs. "For you" (Home itself) comes first and
   is underlined, then the categories in the app's order with its line breaks, and a chevron at
-  the end opens the list of all categories.
+  the end opens the app's "Kategorien" sheet: each category with its tile and the app's line under
+  it, a category opening its own list (Back goes up again) and one there its results.
+- The list of all listings (from "Alle Kategorien") looks like any other results.
 - A seller's page shows no "Direkt kaufen" tags, as in the app (results still do).
 - The search filters in the app's words: unset filters say "Alle", "Privat & Gewerblich" or
   "Angebote & Gesuche", a set one is in the accent colour, "Anbieter" is "Verkäufer", a

@@ -50,7 +50,6 @@
   var path = location.pathname, page = 'other';
   if (path === '/' || path === '' || /^\/stadt\/[^\/]+\/?$/.test(path)) page = 'home'; // a city's start page too
   else if (/^\/s-anzeige\//.test(path)) page = 'item';
-  else if (/^\/s-suchen\.html/.test(path)) page = 'search';
   else if (/^\/s-anbieter-kontaktiert/.test(path)) page = 'sent';
   else if (/^\/checkout\.html/.test(path)) page = 'checkout';
   else if (/^\/s-suche-eingrenzen/.test(path)) page = 'filters';
