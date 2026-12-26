@@ -158,6 +158,7 @@
     <string name="t_favads">Saved ads</string>
     <string name="t_favsearches">Saved searches</string>
     <string name="t_searchall">Search all of Germany</string>
+    <string name="t_searchin">Search in {place}</string>
     <string name="t_justin">Just in</string>
     <string name="t_location">Location</string>
     <string name="t_category">Category</string>
@@ -169,6 +170,7 @@
     <string name="t_offer">Make an offer</string>
     <string name="t_message">Message</string>
     <string name="t_results">Show results</string>
+    <string name="t_apply">Apply</string>
     <string name="t_send">Send</string>
     <string name="t_sent">Message sent</string>
     <string name="s_third_party">Third-party cookies</string>

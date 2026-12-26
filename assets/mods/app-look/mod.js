@@ -77,7 +77,8 @@ function run() {
     send.onclick = function () { submit.click(); };
     bar.appendChild(send);
     var big = d.createElement('button'); big.type = 'button'; big.id = 'boltk-sendbar'; big.innerHTML = SEND + '<span></span>';
-    big.lastChild.textContent = filt ? (tx.results || 'Show results') : (tx.send || 'Send');
+    // opened by Home's pin, the page only sets the place: no results to show
+    big.lastChild.textContent = filt ? (h.classList.contains('boltk-for-home') ? (tx.apply || 'Apply') : (tx.results || 'Show results')) : (tx.send || 'Send');
     if (filt) big.firstChild.remove();
     big.onclick = function () { submit.click(); };
     d.body.appendChild(big);
@@ -95,6 +96,35 @@ function run() {
 var SEARCH_ICON = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>';
 var BELL = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>';
 function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var PIN = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 2a5 5 0 0 1 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9a5 5 0 0 1 5-5zm0 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>';
+// The place Home searches in: the site keeps it (mw_up, set by any search with a place); its name
+// comes from the site's filter page, remembered here
+function placeNow(f) {
+  var m = /(?:^|; )mw_up=([^;]*)/.exec(d.cookie), id = '', r = '';
+  try { var l = String(JSON.parse(decodeURIComponent(m[1])).loc).split('+'); id = l[0]; r = l[1] || ''; }
+  catch (e) { var li = f && f.querySelector('[name=locationId]'); id = li ? li.value : ''; }
+  return { id: id && id !== '0' ? id : '', r: r && r !== '0' ? r : '' };
+}
+function placeContext(p) { return '/s-anzeigen/c0-l' + (p.id || 0) + (p.r ? '?distance=' + p.r : ''); }
+function placeShow(f) {
+  var p = placeNow(f), q = d.getElementById('headerbar-search-query');
+  var set = function (name) {
+    if (q) q.setAttribute('placeholder', p.id && name && tx.searchin ? tx.searchin.replace('{place}', name + (p.r ? ' + ' + p.r + ' km' : '')) : (tx.searchall || ''));
+  };
+  ['locationId', 'distance'].forEach(function (n, i) { var e = f.querySelector('[name=' + n + ']'); if (e) e.value = i ? p.r : (p.id || ''); });
+  if (!p.id) return set('');
+  var known = {}; try { known = JSON.parse(localStorage.getItem('boltk-place') || '{}'); } catch (e) { }
+  if (known.id === p.id && known.name) return set(known.name);
+  set('');
+  fetch('/s-suche-eingrenzen?searchContext=' + encodeURIComponent(placeContext(p)), { credentials: 'omit' })
+    .then(function (r) { return r.text(); }).then(function (t) {
+      var m = /"currentLocation":\s*\{[^}]*?"name":\s*"([^"]*)"/.exec(t);
+      if (!m) return;
+      var name = m[1].replace(/^\d{5}\s+/, ''); // "01774 Pretzschendorf": the place, as in the app
+      try { localStorage.setItem('boltk-place', JSON.stringify({ id: p.id, name: name })); } catch (e) { }
+      if (placeNow(f).id === p.id) set(name);
+    }).catch(function () { });
+}
 function home() {
   var hb = d.getElementById('headerbar');
   if (!hb) return;
@@ -102,8 +132,20 @@ function home() {
   if (f && !d.getElementById('boltk-search-icon')) {
     var ic = d.createElement('span'); ic.id = 'boltk-search-icon'; ic.innerHTML = SEARCH_ICON; f.appendChild(ic);
     f.style.position = 'relative';
-    var q = d.getElementById('headerbar-search-query');
-    if (q && tx.searchall) q.setAttribute('placeholder', tx.searchall);
+    // the pin in the search field, as in the app: the site's place choice (no map: nothing goes to Google)
+    var pin = d.createElement('button'); pin.type = 'button'; pin.id = 'boltk-pin'; pin.innerHTML = PIN;
+    pin.setAttribute('aria-label', tx.location || 'Location');
+    // its taps stay its own: on the field under it they'd open the site's search panel
+    ['touchstart', 'pointerdown', 'mousedown', 'focusin'].forEach(function (t) { pin.addEventListener(t, function (e) { e.stopPropagation(); }); });
+    pin.onclick = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var u = location.origin + '/s-suche-eingrenzen?searchContext=' + encodeURIComponent(placeContext(placeNow(f))) + '#boltk-row=Ort&home';
+      if (app && app.open) app.open(u); else location.href = u;
+    };
+    f.appendChild(pin);
+    placeShow(f);
+    // a place chosen on the filter page (opened by the pin) shows here at once
+    addEventListener('storage', function (e) { if (e.key === 'boltk-place-set') placeShow(f); });
   }
   if (!d.getElementById('boltk-bell')) {
     var b = d.createElement('a'); b.id = 'boltk-bell'; b.href = '/m-meine-suchen.html'; b.innerHTML = BELL;
@@ -120,7 +162,8 @@ function home() {
   var load = function () {
     if (busy || done) return;
     busy = true; pageNo++;
-    fetch(pageNo === 1 ? '/s-k0' : '/s-seite:' + pageNo + '/k0', { credentials: 'include' }).then(function (r) { return r.text(); }).then(function (t) {
+    // without cookies: a search sent with them would also become the place the site keeps (all Germany)
+    fetch(pageNo === 1 ? '/s-k0' : '/s-seite:' + pageNo + '/k0', { credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (t) {
       var doc = new DOMParser().parseFromString(t, 'text/html'), out = '', n = 0;
       [].forEach.call(doc.querySelectorAll('li[data-adid]'), function (li) {
         var id = li.getAttribute('data-adid'), href = li.getAttribute('data-href');

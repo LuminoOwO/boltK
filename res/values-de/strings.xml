@@ -11,6 +11,7 @@
     <string name="t_favads">Merkliste</string>
     <string name="t_favsearches">Suchen</string>
     <string name="t_searchall">Suche in ganz Deutschland</string>
+    <string name="t_searchin">Suche in {place}</string>
     <string name="t_justin">Gerade neu reingekommen</string>
     <string name="t_location">Ort</string>
     <string name="t_category">Kategorie</string>
@@ -22,6 +23,7 @@
     <string name="t_offer">Preis vorschlagen</string>
     <string name="t_message">Nachricht</string>
     <string name="t_results">Ergebnisse anzeigen</string>
+    <string name="t_apply">Übernehmen</string>
     <string name="t_send">Senden</string>
     <string name="t_sent">Nachricht gesendet</string>
     <string name="pick_photos">Fotos auswählen</string>

@@ -44,6 +44,10 @@ if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) 
 // Back on the filter page closes an open row first (the site shows it by the address's #part only),
 // unless a chip opened it: then Back goes straight back to the results, like the app's sheet
 var chipRow = false;
+// a row opens at the top (the site scrolls to where its list was: its search field would sit under the bar)
+if (boltk.page === 'filters') addEventListener('hashchange', function () {
+  if (/^#refine-editor/.test(location.hash)) setTimeout(function () { scrollTo(0, 0); }, 0);
+});
 if (boltk.page === 'filters' && boltk.onBack) boltk.onBack(function () {
   if (chipRow || !/^#refine-editor/.test(location.hash)) return false;
   location.hash = '';
@@ -51,22 +55,52 @@ if (boltk.page === 'filters' && boltk.onBack) boltk.onBack(function () {
 });
 
 // the filter page opened by a chip: that row opens at once (the site's own row, as if tapped)
-if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function row(tries) {
-  var want = decodeURIComponent(location.hash.split('#boltk-row=')[1] || '');
-  var hit = [].filter.call(d.querySelectorAll('form[action="/s-suche-veraendern"] *'), function (e) {
-    return e.childElementCount === 0 && e.textContent.trim() === want;
-  })[0];
-  // the site binds its rows when the page has loaded: a click before that does nothing
-  if (!hit || d.readyState !== 'complete') { if ((tries || 0) < 60) setTimeout(function () { row((tries || 0) + 1); }, 150); return; }
+if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () {
+  var arg = (location.hash.split('#boltk-row=')[1] || '').split('&');
+  var want = decodeURIComponent(arg[0]), forHome = arg[1] === 'home';
+  if (forHome) { // its button only sets the place (app-look made it already, or makes it later)
+    h.classList.add('boltk-for-home');
+    var lab = d.querySelector('#boltk-sendbar span');
+    if (lab) lab.textContent = tx.apply || 'Apply';
+  }
   history.replaceState(history.state, '', location.pathname + location.search);
-  var t = hit.closest('a, button, li, label, [data-href], .j-open-modal') || hit.parentElement;
   chipRow = true;
-  setTimeout(function () { t.click(); }, 120);
+  h.classList.add('boltk-row-opening'); // the list doesn't flash up first
+  var shown = function () {
+    var ed = /^#refine-editor/.test(location.hash) && d.querySelector(location.hash);
+    return ed && getComputedStyle(ed).display !== 'none';
+  };
+  // the site makes its rows work some time after the page has loaded: until the row shows, tap again
+  (function tap(n) {
+    var hit = [].filter.call(d.querySelectorAll('form[action="/s-suche-veraendern"] *'), function (e) {
+      return e.childElementCount === 0 && e.textContent.trim() === want;
+    })[0];
+    if (hit && d.readyState === 'complete') {
+      if (shown()) { h.classList.remove('boltk-row-opening'); scrollTo(0, 0); return applied(); }
+      if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+      (hit.closest('a, button, li, label, [data-href], .j-open-modal') || hit.parentElement).click();
+    }
+    if (n < 40) setTimeout(function () { tap(n + 1); }, 250);
+    else h.classList.remove('boltk-row-opening');
+  })(0);
   // the row applied (the site goes back to its list): the results show at once, as from the app's sheet
-  addEventListener('hashchange', function done() {
-    if (/^#refine-editor/.test(location.hash)) return;
-    removeEventListener('hashchange', done);
-    var go = d.getElementById('dialog-submit');
-    if (go) go.click();
-  });
+  function applied() {
+    addEventListener('hashchange', function done() {
+      if (/^#refine-editor/.test(location.hash)) return;
+      removeEventListener('hashchange', done);
+      var form = d.querySelector('form[action="/s-suche-veraendern"]');
+      if (forHome && form) { // Home's pin: the site keeps the place; Home shows it, no results open
+        var q = []; [].forEach.call(form.elements, function (e) {
+          if (e.name && e.name !== 'q' && (e.type !== 'checkbox' && e.type !== 'radio' || e.checked)) q.push(encodeURIComponent(e.name) + '=' + encodeURIComponent(e.value));
+        });
+        fetch('/s-suche-veraendern?' + q.join('&'), { credentials: 'include' }).catch(function () { }).then(function () {
+          try { localStorage.setItem('boltk-place-set', String(Date.now())); } catch (e) { }
+          if (app && app.close) app.close(); else history.back();
+        });
+        return;
+      }
+      var go = d.getElementById('dialog-submit');
+      if (go) go.click();
+    });
+  }
 })();

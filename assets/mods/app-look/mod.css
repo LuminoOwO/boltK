@@ -81,6 +81,10 @@ html[data-boltk-page="home"] #headerbar-search-query { width: 100% !important; h
 html[data-boltk-page="home"] #headerbar-search-query::placeholder { color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); opacity: 1; }
 html[data-theme="dark"][data-boltk-page="home"] #headerbar-search-query { background-image: none !important; padding-left: 46px !important; }
 #boltk-search-icon { position: absolute; left: 28px; top: 50%; width: 20px; height: 20px; margin-top: -10px; pointer-events: none; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+#boltk-pin { position: absolute; right: 56px; top: 50%; width: 44px; height: 48px; margin-top: -24px; z-index: 2; padding: 0; border: 0; background: none;
+  display: flex; align-items: center; justify-content: center; color: rgb(var(--kds-sema-color-interactive-rgb)); }
+#boltk-pin svg { width: 24px; height: 24px; }
+html[data-boltk-page="home"] #headerbar-search-query { padding-right: 44px !important; text-overflow: ellipsis; }
 #boltk-bell { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; color: rgb(var(--kds-sema-color-interactive-rgb)); }
 #boltk-bell svg { width: 26px; height: 26px; }
 html[data-boltk-page="home"] #page { padding-top: 0 !important; margin-top: 0 !important; }

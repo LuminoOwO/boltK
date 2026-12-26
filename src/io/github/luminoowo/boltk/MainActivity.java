@@ -314,9 +314,11 @@ public class MainActivity extends Activity {
                         + ",protect:" + jsString(getString(R.string.t_protect))
                         + ",offer:" + jsString(getString(R.string.t_offer))
                         + ",results:" + jsString(getString(R.string.t_results))
+                        + ",apply:" + jsString(getString(R.string.t_apply))
                         + ",message:" + jsString(getString(R.string.t_message))
                         + ",favads:" + jsString(getString(R.string.t_favads))
                         + ",searchall:" + jsString(getString(R.string.t_searchall))
+                        + ",searchin:" + jsString(getString(R.string.t_searchin))
                         + ",location:" + jsString(getString(R.string.t_location))
                         + ",category:" + jsString(getString(R.string.t_category))
                         + ",price:" + jsString(getString(R.string.t_price))
@@ -1436,6 +1438,17 @@ public class MainActivity extends Activity {
         public void swipeTab(final int dir) {
             ui.post(new Runnable() {
                 @Override public void run() { if (owner == visibleWeb()) MainActivity.this.swipeTab(dir); }
+            });
+        }
+
+        /** Closes the page it is on (a page opened on top), whatever its own history holds. */
+        @android.webkit.JavascriptInterface
+        public void close() {
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    Layer t = top(tab);
+                    if (t != null && t.web == owner && owner == visibleWeb() && stacks[tab].size() > base(tab)) pop();
+                }
             });
         }
 
