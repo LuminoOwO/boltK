@@ -5,6 +5,9 @@
 - Infinite scroll: results keep coming as you near the end of the list, as in the app, also when
   sorted; one page at a time, with a pause between, and a "Show more" button after 10 pages (a
   setting: 5, 10, 25 or never).
+- My ads like the app: a share button for your public profile next to the gear, the gear as an
+  outline, "Active since" with a short year, and Followers where the app has it (the app's
+  Following count isn't on the website, so its place stays empty).
 
 ## 0.1.1 (2026-12-26)
 

@@ -28,7 +28,8 @@ html.boltk-titled body { background: rgb(var(--kds-sema-color-surface-rgb)) !imp
 #boltk-pagebar button { width: 48px; height: 48px; border: 0; background: none; color: inherit; display: flex; align-items: center; justify-content: center; padding: 0; flex: none; }
 #boltk-pagebar svg { width: 24px; height: 24px; }
 #boltk-pagebar .t { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 8px 0 4px; }
-#boltk-pagebar .gear { color: rgb(var(--kds-sema-color-interactive-rgb)); }
+#boltk-pagebar .gear, #boltk-pagebar .share { color: rgb(var(--kds-sema-color-interactive-rgb)); }
+html[data-boltk-page="mine"] #boltk-stats .gap { visibility: hidden; }
 html.boltk-root #boltk-pagebar .back { display: none; }
 html.boltk-root #boltk-pagebar .t { padding-left: 12px; }
 html.boltk-titled body { padding-top: 56px !important; }

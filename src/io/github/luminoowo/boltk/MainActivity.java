@@ -328,6 +328,7 @@ public class MainActivity extends Activity {
                         + ",showmore:" + jsString(getString(R.string.t_showmore))
                         + ",statads:" + jsString(getString(R.string.t_statads))
                         + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))
+                        + ",statfollowing:" + jsString(getString(R.string.t_statfollowing))
                         + ",fship:" + jsString(getString(R.string.t_fship))
                         + ",fbuynow:" + jsString(getString(R.string.t_fbuynow))
                         + ",fseller:" + jsString(getString(R.string.t_fseller))
