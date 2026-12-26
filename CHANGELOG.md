@@ -29,6 +29,11 @@
   and My ads a little smaller, Messages larger).
 - Search results closer to the app: the TOP badge in the app's lavender, "Direkt kaufen" as the
   app's chip with the buyer protection shield.
+- Search results measured against the app: the search bar 64 px tall with a 40 px field, the
+  chips right under it, cards 8 px apart with 4 px corners on the photos, prices a little
+  larger, and "Save search" as the app's smaller pill with its heart-and-magnifier icon.
+- A listing's similar listings: titles without the empty line under them, and "Direkt kaufen" as
+  the app's chip there too.
 - Home's Galerie as in the app: larger cards with 4:3 photos, two-line titles and the price
   under them, the row running from edge to edge.
 - Fast inbox (new mod, on): Messages and your chats show at once, as they looked when you last

@@ -156,7 +156,7 @@ function chipOn(row) {
 }
 // "Save search" at the bottom, as in the app. The phone page has none; the site's desktop button
 // posts the search to /m-suche-abonnieren.json (and the same to /m-suche-loeschen.json to delete it)
-var SAVE = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 16v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6zm-4 5c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2z"/></svg>';
+var SAVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="boltk-save-m"><rect width="24" height="24" fill="#fff"/><circle cx="16.8" cy="16.8" r="5.6" fill="#000"/></mask></defs><path mask="url(#boltk-save-m)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/><circle cx="16.5" cy="16.5" r="3.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m19 19 2.6 2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'; // the app's: a heart with a magnifier
 function saveButton() {
   var form = d.getElementById('headerbar-search'), csrf = d.querySelector('meta[name=_csrf]');
   if (!form || !csrf || d.getElementById('boltk-save')) return;
@@ -315,5 +315,18 @@ if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () 
       var go = d.getElementById('dialog-submit');
       if (go) go.click();
     });
+  }
+})();
+// A listing's similar listings (the same cards): Direkt kaufen as the app's chip there too
+if (boltk.page === 'item') (function () {
+  function chips() {
+    [].forEach.call(d.querySelectorAll('#srp-results .adlist--item .simpletag:not(.boltk-buynow)'), function (s) {
+      if (/^Direkt kaufen$/.test(s.textContent.trim())) { s.classList.add('boltk-buynow'); s.insertAdjacentHTML('afterbegin', SHIELD); }
+    });
+  }
+  chips();
+  if (window.MutationObserver && d.body) {
+    var q = 0; // they come in as the page is scrolled
+    new MutationObserver(function () { if (!q) q = setTimeout(function () { q = 0; chips(); }, 300); }).observe(d.body, { childList: true, subtree: true });
   }
 })();
