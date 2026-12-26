@@ -125,22 +125,22 @@ html.boltk-titled { background: rgb(rgb(var(--kds-sema-color-surface-rgb))) !imp
 
 /* ---- Home as in the app: a search pill with a bell, the categories as a row of icons, the gallery,
    then the newest listings as a two-column grid (mod.js). No city list or popular searches. ---- */
-html[data-boltk-page="home"] #headerbar { position: sticky !important; top: 0; height: auto !important; display: flex; align-items: center; gap: 4px;
-  padding: 8px 4px 8px 12px; box-sizing: border-box; border: 0 !important; box-shadow: none !important; background: rgb(var(--kds-sema-color-surface-rgb)) !important; z-index: 1000; }
+html[data-boltk-page="home"] #headerbar { position: sticky !important; top: 0; height: auto !important; display: flex; align-items: center; gap: 0;
+  padding: 10px 8px 10px 8px; box-sizing: border-box; border: 0 !important; box-shadow: none !important; background: rgb(var(--kds-sema-color-surface-rgb)) !important; z-index: 1000; }
 html[data-boltk-page="home"] #headerbar .headerbar--nav { display: none !important; }
 html[data-boltk-page="home"] #headerbar-search { flex: 1; position: static !important; margin: 0 !important; width: auto !important; padding: 0 !important; }
-html[data-boltk-page="home"] #headerbar-search-query { width: 100% !important; height: 48px !important; box-sizing: border-box; border: 0 !important; border-radius: 24px !important;
+html[data-boltk-page="home"] #headerbar-search-query { width: 100% !important; height: 40px !important; box-sizing: border-box; border: 0 !important; border-radius: 20px !important;
   background-color: rgb(var(--kds-sema-color-surface-subdued-rgb)) !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important;
-  padding: 0 16px 0 46px !important; font-size: 16px !important; background-position: 16px center !important; box-shadow: none !important; outline: 0; }
+  padding: 0 16px 0 40.67px !important; font-size: 14.3px !important; background-position: 16px center !important; box-shadow: none !important; outline: 0; }
 html[data-boltk-page="home"] #headerbar-search-query::placeholder { color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); opacity: 1; }
-html[data-theme="dark"][data-boltk-page="home"] #headerbar-search-query { background-image: none !important; padding-left: 46px !important; }
-#boltk-search-icon { position: absolute; left: 28px; top: 50%; width: 20px; height: 20px; margin-top: -10px; pointer-events: none; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
-#boltk-pin { position: absolute; right: 56px; top: 50%; width: 44px; height: 48px; margin-top: -24px; z-index: 2; padding: 0; border: 0; background: none;
+html[data-theme="dark"][data-boltk-page="home"] #headerbar-search-query { background-image: none !important; padding-left: 40.67px !important; }
+#boltk-search-icon { position: absolute; left: 22.67px; top: 50%; width: 20px; height: 20px; margin-top: -10px; pointer-events: none; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+#boltk-pin { position: absolute; right: 60px; top: 50%; width: 32px; height: 32px !important; min-height: 0 !important; margin-top: -16px; z-index: 2; padding: 0; border: 0; border-radius: 50%; background: rgb(var(--kds-sema-color-surface-rgb));
   display: flex; align-items: center; justify-content: center; color: rgb(var(--kds-sema-color-interactive-rgb)); }
 #boltk-pin svg { width: 24px; height: 24px; }
 html[data-boltk-page="home"] #headerbar-search-query { padding-right: 44px !important; text-overflow: ellipsis; }
-#boltk-bell { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; color: rgb(var(--kds-sema-color-interactive-rgb)); }
-#boltk-bell svg { width: 26px; height: 26px; }
+#boltk-bell { width: 44px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; color: rgb(var(--kds-sema-color-interactive-rgb)); }
+#boltk-bell svg { width: 23.5px; height: 23.5px; position: relative; top: -1.5px; }
 /* Home's search field in use: the app's search screen. The bar: Back, the field (16 px, no pill), the
    mic; under it "Recent searches" (14 px) with "Clear", and the last searches as 48 px rows */
 html.boltk-searching #modal, html.boltk-searching #boltk-pin, html.boltk-searching #boltk-bell, html.boltk-searching #boltk-search-icon { display: none !important; }
@@ -151,7 +151,7 @@ html.boltk-searching :is(#boltk-searchback, #boltk-mic, #boltk-qclear) { display
 /* the mic while the field is empty, the X once there is text (Home's and the results') */
 html.boltk-searching.boltk-typed #boltk-mic, html.boltk-searching:not(.boltk-typed) #boltk-qclear { display: none !important; }
 html.boltk-searching[data-boltk-page="home"] #headerbar { padding: 8px 4px !important; gap: 0 !important; z-index: 2147482000 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, .13) !important; }
-html.boltk-searching[data-boltk-page="home"] #headerbar input#headerbar-search-query { background: none !important; border-radius: 0 !important; padding: 0 8px 0 4px !important; font-size: 16px !important; }
+html.boltk-searching[data-boltk-page="home"] #headerbar input#headerbar-search-query { background: none !important; border-radius: 0 !important; height: 48px !important; padding: 0 8px 0 4px !important; font-size: 16px !important; }
 html.boltk-searching[data-boltk-page="home"] #headerbar-search-query::placeholder { color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
 html.boltk-searching #boltk-recent { display: block; position: fixed; top: 64px; left: 0; right: 0; bottom: 0; overflow-y: auto; z-index: 2147481000;
   background: rgb(var(--kds-sema-color-surface-rgb)); }
@@ -179,6 +179,20 @@ html[data-boltk-page="home"] #home-categories > ul > li > a { display: block !im
   padding: 52px 2px 10px !important; background-position: center 4px !important; background-size: 44px 44px !important; text-align: center;
   font-size: 12px !important; line-height: 1.25 !important; white-space: normal !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
 html[data-boltk-page="home"] #home-categories > ul > li > a::after { display: none !important; }
+/* the app's row of category tabs (app-look/mod.js homeCats): 40 dp tiles 75 dp apart, "Für dich" first and
+   underlined, the labels in the app's lines, and a chevron over a fade at the end for all categories */
+html[data-boltk-page="home"] #home-categories.boltk-tabs { position: relative; }
+html[data-boltk-page="home"] #home-categories.boltk-tabs > ul { gap: 0 !important; padding: 0 48px 0 0 !important; }
+html[data-boltk-page="home"] #home-categories.boltk-tabs > ul > li { flex: 0 0 75px !important; position: relative; }
+html[data-boltk-page="home"] #home-categories.boltk-tabs > ul > li.boltk-moved { display: none !important; }
+html[data-boltk-page="home"] #home-categories.boltk-tabs > ul > li > a { padding: 44.67px 0 12px !important; background-position: center 0 !important; background-size: 40px 40px !important; background-repeat: no-repeat !important; }
+html[data-boltk-page="home"] #home-categories.boltk-tabs .boltk-cl { display: block; white-space: pre-line; font-size: 12.3px !important; line-height: 13.67px !important; font-weight: 500; }
+html[data-boltk-page="home"] #home-categories.boltk-tabs .boltk-foryou .boltk-cl { color: rgb(var(--kds-sema-color-interactive-rgb, var(--kds-sema-color-primary-rgb))); }
+html[data-boltk-page="home"] #home-categories.boltk-tabs .boltk-foryou::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 2px; border-radius: 1px;
+  background: rgb(var(--kds-sema-color-interactive-rgb, var(--kds-sema-color-primary-rgb))); }
+#boltk-catsmore { position: absolute; top: 0; right: 0; bottom: 1px; width: 64px; border: 0; padding: 25.67px 0 0 16px; margin: 0; display: flex; align-items: flex-start; justify-content: center;
+  background: linear-gradient(to right, rgba(var(--kds-sema-color-surface-rgb), 0), rgb(var(--kds-sema-color-surface-rgb)) 60%); color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+#boltk-catsmore svg { width: 24px; height: 24px; }
 html[data-boltk-page="home"] #page-content { display: flex; flex-direction: column; }
 html[data-boltk-page="home"] #home-adgallery { margin-top: 16px !important; }
 html[data-boltk-page="home"] #home-adgallery > header { font-size: 17px !important; font-weight: 700 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; margin-bottom: 8px; }
@@ -244,7 +258,7 @@ html[data-boltk-page="mine"] [class*="grid-cols-[1fr_970px_1fr]"], html[data-bol
 html[data-boltk-page="mine"] #my-ads-frontend hr { display: none !important; }
 /* text sizes as the app's (its font runs a little smaller than the site's) */
 html[data-boltk-page="home"] #home-categories > ul > li, html[data-boltk-page="home"] #home-categories > ul > li * { font-size: 13px !important; line-height: 1.25 !important; }
-html[data-boltk-page="home"] #headerbar input { font-size: 15px !important; }
+html[data-boltk-page="home"] #headerbar input { font-size: 14.3px !important; }
 #boltk-searchbar input { font-size: 15px !important; }
 
 /* Favourites with nothing saved: the message in the middle of the screen, as in the app */

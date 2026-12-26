@@ -136,10 +136,10 @@ function run() {
 }
 // Home: the search pill's icon and the bell (saved searches, whose new results the site e-mails),
 // and the newest listings below the gallery, more as you scroll (the site's own results, /s-k0)
-var SEARCH_ICON = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>';
-var BELL = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>';
+var SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.4 15.4 20 20"/></svg>'; // the app's outline icons (since its new Home)
+var BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6.2 16.5V11a5.8 5.8 0 0 1 11.6 0v5.5l1.7 1.8h-15z"/><path d="M9.8 20.6a2.3 2.3 0 0 0 4.4 0"/></svg>';
 function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-var PIN = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 2a5 5 0 0 1 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9a5 5 0 0 1 5-5zm0 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>';
+var PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21.2s-6.6-6.3-6.6-11.6a6.6 6.6 0 0 1 13.2 0c0 5.3-6.6 11.6-6.6 11.6z"/><circle cx="12" cy="9.6" r="2.3"/></svg>';
 // The place Home searches in: the site keeps it (mw_up, set by any search with a place); its name
 // comes from the site's filter page, remembered here
 function placeNow(f) {
@@ -334,6 +334,54 @@ function searchScreen(o) {
   return { open: open, close: close };
 }
 boltk.searchScreen = searchScreen;
+// Home's categories as the app's row of tabs: "Für dich" (this page) first, then the app's order and
+// line breaks, and a chevron at the end for all of them
+var CAT_ORDER = ['195', '80', '210', '153', '102', '161', '17', '130', '185', '73', '231', '297', '272', '235', '400'];
+var CAT_NAMES = { '210': 'Auto, Rad\n& Boot', '80': 'Haus\n& Garten', '153': 'Mode\n& Beauty', '17': 'Familie, Kind\n& Baby',
+  '185': 'Freizeit &\nHobby', '73': 'Musik, Filme\n& Bücher', '231': 'Eintrittskar-\nten & Tickets', '297': 'Dienst-\nleistungen',
+  '272': 'Verschenken\n& Tauschen', '235': 'Unterricht\n& Kurse', '400': 'Nachbar-\nschaftshilfe' };
+var CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10.3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function catLabel(a, text) {
+  [].slice.call(a.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+  var l = a.querySelector('.boltk-cl');
+  if (!l) { l = d.createElement('span'); l.className = 'boltk-cl'; a.appendChild(l); }
+  l.textContent = text;
+}
+function homeCats() {
+  var box = d.getElementById('home-categories'), ul = box && box.querySelector(':scope > ul');
+  if (!ul || box.classList.contains('boltk-tabs')) return;
+  box.classList.add('boltk-tabs');
+  [].forEach.call(ul.children, function (li) {
+    var a = li.querySelector('a');
+    if (!a) return;
+    var m = /\/c(\d+)$/.exec(a.getAttribute('href') || '');
+    if (!m) { li.classList.add('boltk-moved'); return; }
+    var i = CAT_ORDER.indexOf(m[1]);
+    li.style.order = i < 0 ? 99 : i + 1;
+    catLabel(a, CAT_NAMES[m[1]] || a.textContent.trim());
+  });
+  // its tile in the scheme's colours, as the site's icons are (boltK recolours those as they load)
+  var c = (tx.icons || '#1D4B00,#B5E941,#E9F8C6').split(','), st = '" fill="' + c[1] + '" stroke="' + c[0] + '" stroke-width="1.8" stroke-linejoin="round"/>';
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="' + c[2] + '"/>'
+    + '<path d="M18 11.5C18.9 17.4 20.6 19.1 26.5 20C20.6 20.9 18.9 22.6 18 28.5C17.1 22.6 15.4 20.9 9.5 20C15.4 19.1 17.1 17.4 18 11.5Z' + st
+    + '<path d="M27 8.5C27.4 11 28 11.6 30.5 12C28 12.4 27.4 13 27 15.5C26.6 13 26 12.4 23.5 12C26 11.6 26.6 11 27 8.5Z' + st + '</svg>';
+  var fy = d.createElement('li'); fy.className = 'boltk-foryou'; fy.style.order = 0;
+  var fa = d.createElement('a'); fa.className = 'categorienav--item'; fa.href = '/'; fa.setAttribute('aria-current', 'page');
+  fa.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  catLabel(fa, tx.foryou || 'Für dich');
+  fa.onclick = function (e) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); };
+  fy.appendChild(fa);
+  ul.insertBefore(fy, ul.firstChild);
+  var more = d.createElement('button'); more.type = 'button'; more.id = 'boltk-catsmore'; more.innerHTML = CHEVRON;
+  more.setAttribute('aria-label', tx.allcats || 'Alle Kategorien');
+  // the filter page's category list, as the app's sheet (the site's own list is every listing's results)
+  more.onclick = function () {
+    var f = d.getElementById('headerbar-search');
+    var u = location.origin + '/s-suche-eingrenzen?searchContext=' + encodeURIComponent(placeContext(placeNow(f))) + '#boltk-row=Kategorie&home';
+    if (app && app.open) app.open(u); else location.href = u;
+  };
+  box.appendChild(more);
+}
 function home() {
   var hb = d.getElementById('headerbar');
   if (!hb) return;
@@ -369,6 +417,7 @@ function home() {
     b.setAttribute('aria-label', tx.favsearches || 'Saved searches');
     hb.appendChild(b);
   }
+  homeCats();
   var gal = d.getElementById('home-adgallery'), main = d.getElementById('page-content');
   if (!main || d.getElementById('boltk-feed')) return;
   var feed = d.createElement('section'); feed.id = 'boltk-feed';

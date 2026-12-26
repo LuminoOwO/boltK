@@ -385,6 +385,8 @@ public class MainActivity extends Activity {
                         + ",statads:" + jsString(getString(R.string.t_statads))
                         + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))
                         + ",statfollowing:" + jsString(getString(R.string.t_statfollowing))
+                        + ",foryou:" + jsString(getString(R.string.t_foryou)) + ",allcats:" + jsString(getString(R.string.t_allcats))
+                        + ",icons:" + jsString(android.text.TextUtils.join(",", Schemes.SVG_TO[scheme(this)] != null ? Schemes.SVG_TO[scheme(this)] : Schemes.SVG_FROM))
                         + ",fship:" + jsString(getString(R.string.t_fship))
                         + ",fcarrier:" + jsString(getString(R.string.t_fcarrier))
                         + ",pricefrom:" + jsString(getString(R.string.t_pricefrom)) + ",rent:" + jsString(getString(R.string.t_rent)) + ",moredetails:" + jsString(getString(R.string.t_moredetails)) + ",ago:" + jsString(getString(R.string.t_ago))
