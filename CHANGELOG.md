@@ -84,7 +84,7 @@
 - Hearts on result and Home cards as the app's: a small disc in the page's colour 8 px in from
   the photo's corner, with the app's heart, filled in lavender once saved.
 
-## 0.1.6 (not released yet)
+## 0.1.6 (2026-12-26)
 
 - A heart tapped on a card could turn itself off again a moment later while the page stayed open
   (the listing was saved all the same, and a second tap took it out again). The page now keeps
