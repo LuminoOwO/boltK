@@ -23,6 +23,10 @@
   Select button in line with the title; a chat read down to the newest message stays there when
   the keyboard opens.
 - Title bars as tall as the app's (64 px).
+- Fast inbox (new mod, on): Messages and your chats show at once, as they looked when you last
+  left them, while the live page loads.
+- Save photos (new mod, on): a save button in the photo viewer, for the photo on screen or all of
+  the listing's, to Download › boltK or a folder you pick.
 - Further down a listing, as in the app: the details without the category row and in tighter
   rows, the description cut after three lines with "Show more", a "Message" button in the
   seller's card, and "Similar listings" as the heading of the listings under it.

@@ -342,11 +342,14 @@ final class Placeholder {
     }
 
     /** Whether a snapshot is one colour all over (a grid of points is enough to tell). */
-    static boolean blank(Bitmap b) {
+    static boolean blank(Bitmap b) { return blank(b, 12); }
+
+    /** The same with n x n points. */
+    static boolean blank(Bitmap b, int n) {
         int first = b.getPixel(0, 0);
-        for (int y = 0; y < 12; y++)
-            for (int x = 0; x < 12; x++)
-                if (b.getPixel((b.getWidth() - 1) * x / 11, (b.getHeight() - 1) * y / 11) != first) return false;
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+                if (b.getPixel((b.getWidth() - 1) * x / (n - 1), (b.getHeight() - 1) * y / (n - 1)) != first) return false;
         return true;
     }
 

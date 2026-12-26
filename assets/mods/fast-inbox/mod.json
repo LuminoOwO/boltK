@@ -1,0 +1,18 @@
+{
+  "name": "Fast inbox",
+  "description": "Messages and your chats show at once, as they looked last time, while they load",
+  "enabled": true,
+  "settings": [
+    {"type": "switch", "key": "pictures", "title": "Show chats at once", "sub": "While Messages or a chat loads, it shows as it looked when you last left it. The live page takes over as soon as its messages are in", "default": true},
+    {"type": "info", "text": "The pictures are taken of your screen and kept only on this phone, in boltK's own storage, one per page and account. Signing out, clearing boltK's data or turning \"Show chats at once\" or this mod off deletes them."},
+    {"type": "section", "title": "Storage"},
+    {"type": "choice", "key": "pages", "title": "Pages kept", "default": "30",
+     "info": "Messages and the chats you opened last, about 100 KB each. When full, the one not opened for the longest goes.",
+     "options": [
+       {"value": "10", "title": "10 pages"},
+       {"value": "30", "title": "30 pages"},
+       {"value": "100", "title": "100 pages"}
+     ],
+     "custom": {"unit": "pages", "min": 1, "max": 1000}}
+  ]
+}

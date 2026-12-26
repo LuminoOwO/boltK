@@ -64,7 +64,10 @@ final class PageShots {
         String login = a.prefs.getString("user_login_" + a.market, "");
         if (login.length() == 0) return null;
         try {
-            byte[] h = MessageDigest.getInstance("SHA-256").digest((login + "|" + u.getHost() + u.getPath()).getBytes("UTF-8"));
+            // a chat is the inbox's address with its conversation: that tells them apart
+            String chat = u.getQueryParameter("conversationId");
+            String page = u.getHost() + u.getPath() + (chat != null && chat.length() > 0 ? "?c=" + chat : "");
+            byte[] h = MessageDigest.getInstance("SHA-256").digest((login + "|" + page).getBytes("UTF-8"));
             StringBuilder s = new StringBuilder();
             for (int i = 0; i < 12; i++) s.append(String.format(Locale.ROOT, "%02x", h[i]));
             return new File(dir(a), s + ".webp");
@@ -91,6 +94,7 @@ final class PageShots {
     static void capture(final MainActivity a, final WebView w) {
         if (w == null || w.getVisibility() != View.VISIBLE || w.getAlpha() < 1f || w.getWidth() == 0 || w.getHeight() == 0) return;
         if (!a.built(w) || a.placeholder.view.getVisibility() == View.VISIBLE || w.getTranslationX() != 0f) return;
+        if (a.imeOpen) return; // the page is shorter while the keyboard is up: it wouldn't fit next time
         final String url = w.getUrl();
         if (!wanted(url)) return;
         // a list scrolled down would not match the page when it opens again (at the top)
@@ -108,7 +112,12 @@ final class PageShots {
             b = Bitmap.createBitmap(w.getWidth(), w.getHeight(), Bitmap.Config.ARGB_8888);
             PixelCopy.request(a.getWindow(), r, b, new PixelCopy.OnPixelCopyFinishedListener() {
                 @Override public void onPixelCopyFinished(int result) {
-                    if (result != PixelCopy.SUCCESS || Placeholder.blank(b)) { b.recycle(); return; }
+                    // the copy is of the next frame: if the screen has moved on by then (another tab,
+                    // a chat opening over it, Back), it shows that and not this page
+                    boolean still = w == a.visibleWeb() && w.getVisibility() == View.VISIBLE && w.getAlpha() >= 1f
+                            && w.getTranslationX() == 0f && a.placeholder.view.getVisibility() != View.VISIBLE && url.equals(w.getUrl());
+                    // (a dense grid: an inbox with one conversation is nearly all background)
+                    if (result != PixelCopy.SUCCESS || !still || Placeholder.blank(b, 48)) { b.recycle(); return; }
                     final int keep = Math.max(1, o.optInt("pages", 30));
                     io.execute(new Runnable() {
                         @Override public void run() {

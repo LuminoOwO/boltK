@@ -1,0 +1,10 @@
+{
+  "name": "Save photos",
+  "description": "A save button in the photo viewer: saves the photo on screen or all photos of the listing to your phone",
+  "enabled": true,
+  "settings": [
+    {"type": "folder", "key": "folder", "title": "Save to", "default_title": "Download › boltK",
+     "info": "Photos go to Download › boltK unless you choose another folder."},
+    {"type": "switch", "key": "per_item", "title": "A folder for each listing", "sub": "Named after the listing, inside the folder above", "default": false}
+  ]
+}

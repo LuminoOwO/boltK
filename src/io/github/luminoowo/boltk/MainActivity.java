@@ -522,6 +522,7 @@ public class MainActivity extends Activity {
             ic.animate().scaleX(1f).scaleY(1f).setDuration(320).setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start();
         }
         if (i != tab) PageShots.capture(this, visibleWeb());
+        shotSoon();
         placeholder.hide();
         settings.close();
         viewer.close();
@@ -846,10 +847,24 @@ public class MainActivity extends Activity {
         refresh();
     }
 
+    /**
+     * The page now shown (a tab, or the one under after Back) gets its picture taken a moment later,
+     * once it has held still (Fast inbox): one taken while leaving a page is often of the next one.
+     */
+    final Runnable shotLater = new Runnable() {
+        @Override public void run() { PageShots.capture(MainActivity.this, visibleWeb()); }
+    };
+
+    void shotSoon() {
+        ui.removeCallbacks(shotLater);
+        ui.postDelayed(shotLater, 2500);
+    }
+
     /** Back from the top page: slides it out and shows the page under it. */
     void pop() {
         Layer leaving = top(tab);
         if (leaving != null) PageShots.capture(this, leaving.web); // before the cover or the slide
+        shotSoon();
         placeholder.hide();
         ArrayList<Layer> st = stacks[tab];
         final Layer l = st.remove(st.size() - 1);
