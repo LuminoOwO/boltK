@@ -7,8 +7,8 @@
   TOP badge over a paid listing's title. The buyer protection band and the Nachricht button
   under the card as in the app.
 - The seller's card as the app's: its type sizes and spacing, "Privater Anbieter", the rating as
-  a "TOP Zufriedenheit" badge under the chips, and its Nachricht button only on listings whose
-  bottom bar holds the offer and buy buttons.
+  a "TOP Zufriedenheit" badge under the chips, a business's logo next to its name, and its
+  Nachricht button only on listings whose bottom bar holds the offer and buy buttons.
 - A listing's similar listings as the results' cards: the facts line, short dates and the
   results' photo size; "Versand möglich" as the app's grey tag, and no "Nur Abholung" (the app
   never shows it).
