@@ -502,7 +502,11 @@ function closer(form) {
   b.setAttribute('aria-label', tx.close || 'Close');
   b.onclick = function () {
     // (the site's own button would only take the open row's choice and go back to the list)
-    if (new URLSearchParams(new FormData(form)).toString() === form.boltkStart) { if (app && app.close) app.close(); else history.back(); return; }
+    // (from Home's pin it only closes: its button sets the place, there are no results under it)
+    if (h.classList.contains('boltk-for-home') || new URLSearchParams(new FormData(form)).toString() === form.boltkStart) {
+      if (app && app.close) app.close(); else history.back();
+      return;
+    }
     var s = form.querySelector('input[name=sortingField]'), loc = form.querySelector('input[name=locationId]');
     if (s && s.value === 'DISTANCE' && (!loc || !loc.value || loc.value === '0')) s.value = 'SORTING_DATE';
     HTMLFormElement.prototype.submit.call(form);
