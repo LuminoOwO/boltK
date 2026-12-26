@@ -135,6 +135,81 @@ function chipOn(row) {
 var CHIPS = [['location', 'Location', 'Ort'], ['category', 'Category', 'Kategorie'], ['price', 'Price', 'Preis'],
   ['fbuynow', 'Buy now', 'Direkt kaufen'], ['fship', 'Shipping', 'Versand'], ['fcarrier', 'Carrier', 'Paketdienst'],
   ['fseller', 'Seller', 'Anbieter', 1], ['fadtype', 'Offer type', 'Angebotstyp', 1]];
+// The chips, as in the app: the filters set first, filled, saying what is set ("Berlin +10 km",
+// "bis 50 €", "Hosen"), with an X that takes them off; then the others (the seller and offer type
+// only once set). A category's own filters (Art, Marke, Farbe...) come after the price, from the
+// site's category tree (attrs, null until it is read). "Buy now" goes on and off with a tap.
+function drawChips(chips, attrs) {
+  var form = d.getElementById('headerbar-search');
+  var val = function (n) { var e = form && form.querySelector('[name="' + n + '"]'); return e ? e.value : ''; };
+  var list = CHIPS.slice(0, 3).concat((attrs || []).map(function (a) { return [null, a.name, a.name, 0, a]; }), CHIPS.slice(3));
+  var isOn = function (t) { return t[4] ? !!val('attributes[' + t[4].key + ']') : chipOn(t[2]); };
+  var set = list.filter(isOn), unset = list.filter(function (t) { return !isOn(t) && !t[3]; });
+  chips.textContent = '';
+  set.concat(unset).forEach(function (t) {
+    var on = isOn(t), c = d.createElement('button'); c.type = 'button';
+    c.textContent = (on && chipText(t, val, attrs)) || (t[0] && tx[t[0]]) || t[1];
+    if (on) { c.className = 'on'; c.insertAdjacentHTML('beforeend', '<span class="x">' + CHIP_X + '</span>'); }
+    c.onclick = function (e) {
+      if (t[2] === 'Direkt kaufen') return refilter(c, { buyNowOnly: on ? 'false' : 'true' });
+      if (on && e.target.closest('.x')) {
+        var off = {}; if (t[4]) off['attributes[' + t[4].key + ']'] = '';
+        return refilter(c, t[4] ? off : CHIP_OFF[t[2]]);
+      }
+      filters(t[2]);
+    };
+    if (t[2] !== 'Direkt kaufen') preTouch(c, t[2]);
+    chips.appendChild(c);
+  });
+}
+// what a set chip says, as the app's: the place and radius, the category's name, the price, the choice
+function chipText(t, val, attrs) {
+  var num = function (n) { var x = +n; return isNaN(x) ? n : x.toLocaleString(navigator.language || 'de'); };
+  if (t[4]) {
+    var v = val('attributes[' + t[4].key + ']'), o = (t[4].options || []).filter(function (x) { return x.key === v; })[0];
+    return o ? o.value : '';
+  }
+  var crumbs = [].map.call(d.querySelectorAll('.breadcrumbs .breadcrumbs--entry'), function (e) {
+    var a = e.querySelector('a'); return { text: e.textContent.trim().replace(/\s+/g, ' '), href: a ? a.getAttribute('href') || '' : '' };
+  });
+  switch (t[2]) {
+    case 'Ort':
+      var place = crumbs[0] && /^Kleinanzeigen\s+(.+)$/.exec(crumbs[0].text), r = +val('distance');
+      return place ? place[1] + (r > 0 ? ' +' + r + ' km' : '') : '';
+    case 'Kategorie':
+      var id = val('categoryId'), re = new RegExp('c' + id + '(?:[^0-9]|$)');
+      var cr = crumbs.filter(function (c) { return id && re.test(c.href); })[0];
+      // the category shown is the last entry, which isn't a link
+      var last = crumbs.length > 1 && crumbs[crumbs.length - 1];
+      if (!cr && id && last && !last.href) cr = last;
+      return cr ? cr.text : '';
+    case 'Preis':
+      var lo = val('minPrice'), hi = val('maxPrice');
+      if (lo && hi) return num(lo) + ' – ' + num(hi) + ' €';
+      if (lo) return (tx.pricefrom || 'from %s').replace('%s', num(lo) + ' €');
+      if (hi) return (tx.priceto || 'up to %s').replace('%s', num(hi) + ' €');
+  }
+  return '';
+}
+// A category's own filters as the app has them in its chips (its "Versand" has a chip already, and
+// options without choices aren't filters): read from the site's category tree, the list its
+// filter page loads; the app keeps it for a day, so this costs no request most of the time.
+function catAttrs(done) {
+  var form = d.getElementById('headerbar-search'), c = form && form.querySelector('[name=categoryId]'), id = c ? +c.value : 0;
+  if (!id) return;
+  fetch('https://api.kleinanzeigen.de/api/mweb/s-kategorie-baum', { headers: { Accept: 'application/json' } }).then(function (r) {
+    if (!r.ok) throw 0;
+    return r.text();
+  }).then(function (t) {
+    if (app && app.treeFresh && app.keepTree && !app.treeFresh()) app.keepTree(t);
+    var found = null;
+    (function walk(l) { for (var i = 0; i < l.length && !found; i++) { if (l[i].id === id) found = l[i]; else if (l[i].children) walk(l[i].children); } })(JSON.parse(t));
+    var a = ((found && found.attr) || []).filter(function (x) {
+      return x.value && (x.type === 'ENUM' && x.options && x.options.length) && !/\.versand_s$/.test(x.key);
+    }).map(function (x) { return { key: x.key, name: x.value, options: x.options }; });
+    if (a.length) done(a);
+  }).catch(function () { });
+}
 // what a chip's X sets on the site's filter form (a category takes its own filters with it)
 var CHIP_OFF = { 'Ort': { locationId: '0', distance: '0' }, 'Kategorie': { categoryId: '0', own: 1 }, 'Preis': { minPrice: '', maxPrice: '' },
   'Versand': { shippable: '' }, 'Paketdienst': { shippingCarrier: '' }, 'Anbieter': { posterType: '' }, 'Angebotstyp': { adType: '' } };
@@ -150,11 +225,20 @@ function refilter(chip, change) {
   fetch(u, { credentials: 'include' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
     var form = new DOMParser().parseFromString(t, 'text/html').querySelector('form[action="/s-suche-veraendern"]');
     if (!form) throw 0;
-    var q = [];
-    [].forEach.call(form.elements, function (e) {
+    // the filter page as the server sends it has no place and none of a category's own filters (its
+    // script adds them): those come from this page's search form, which holds the whole search
+    var vals = [], at = {};
+    var add = function (e, over) {
       if (!e.name || (e.type === 'checkbox' || e.type === 'radio') && !e.checked) return;
-      var v = e.name in change ? change[e.name] : change.own && e.name !== 'q' && !(e.name in BASE) ? '' : e.value;
-      q.push(encodeURIComponent(e.name) + '=' + encodeURIComponent(v));
+      if (e.name in at) { if (over) vals[at[e.name]][1] = e.value; return; }
+      at[e.name] = vals.length; vals.push([e.name, e.value]);
+    };
+    [].forEach.call(form.elements, function (e) { add(e, false); });
+    var here = d.getElementById('headerbar-search');
+    if (here) [].forEach.call(here.elements, function (e) { add(e, true); });
+    var q = vals.map(function (x) {
+      var v = x[0] in change ? change[x[0]] : change.own && x[0] !== 'q' && !(x[0] in BASE) ? '' : x[1];
+      return encodeURIComponent(x[0]) + '=' + encodeURIComponent(v);
     });
     location.href = '/s-suche-veraendern?' + q.join('&');
   }).catch(function () {
@@ -260,21 +344,8 @@ function results() {
     if (site && form) { site.value = inp.value; form.submit(); }
   };
   var chips = d.createElement('div'); chips.id = 'boltk-chips';
-  // as in the app: the filters set first, filled, with an X that takes them off; then the others
-  // (the seller and offer type only once set); "Buy now" goes on and off with a tap
-  var set = CHIPS.filter(function (c) { return chipOn(c[2]); }), unset = CHIPS.filter(function (c) { return !chipOn(c[2]) && !c[3]; });
-  set.concat(unset).forEach(function (t) {
-    var on = chipOn(t[2]), c = d.createElement('button'); c.type = 'button';
-    c.textContent = tx[t[0]] || t[1];
-    if (on) { c.className = 'on'; c.insertAdjacentHTML('beforeend', '<span class="x">' + CHIP_X + '</span>'); }
-    c.onclick = function (e) {
-      if (t[2] === 'Direkt kaufen') return refilter(c, { buyNowOnly: on ? 'false' : 'true' });
-      if (on && e.target.closest('.x')) return refilter(c, CHIP_OFF[t[2]]);
-      filters(t[2]);
-    };
-    if (t[2] !== 'Direkt kaufen') preTouch(c, t[2]);
-    chips.appendChild(c);
-  });
+  drawChips(chips, null);
+  catAttrs(function (a) { drawChips(chips, a); });
   // the order is chosen on the filter page, as in the app: the phone page only has "newest", the
   // others come from the desktop page
   var sort = sortNow();

@@ -387,6 +387,8 @@ public class MainActivity extends Activity {
                         + ",statfollowing:" + jsString(getString(R.string.t_statfollowing))
                         + ",fship:" + jsString(getString(R.string.t_fship))
                         + ",fcarrier:" + jsString(getString(R.string.t_fcarrier))
+                        + ",pricefrom:" + jsString(getString(R.string.t_pricefrom))
+                        + ",priceto:" + jsString(getString(R.string.t_priceto))
                         + ",fbuynow:" + jsString(getString(R.string.t_fbuynow))
                         + ",fseller:" + jsString(getString(R.string.t_fseller))
                         + ",fadtype:" + jsString(getString(R.string.t_fadtype))
@@ -1437,13 +1439,13 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public boolean treeFresh() { return site.treeFresh(); }
 
-        /** The category tree the filter page loaded, to keep: only from the site's filter page. */
+        /** The category tree a filter or results page loaded, to keep: only from those pages of the site. */
         @android.webkit.JavascriptInterface
         public void keepTree(final String json) {
             ui.post(new Runnable() {
                 @Override public void run() {
                     String at = pageUrls.get(owner);
-                    if (at != null && "filters".equals(Skeleton.kind(at)) && isSite(Uri.parse(at))) site.keepTree(json);
+                    if (at != null && ("filters".equals(Skeleton.kind(at)) || "catalog".equals(Skeleton.kind(at))) && isSite(Uri.parse(at))) site.keepTree(json);
                 }
             });
         }

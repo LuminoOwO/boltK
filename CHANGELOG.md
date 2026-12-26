@@ -2,6 +2,9 @@
 
 ## 0.2.0 (not released yet)
 
+- Results chips as in the app: a set chip says what it is set to ("Berlin +10 km", the category's
+  name, "up to 50 €", the chosen type), a category brings its own filters as chips (Type, Brand,
+  Size and so on), and changing a chip keeps the place, radius and other filters.
 - Infinite scroll: results keep coming as you near the end of the list, as in the app, also when
   sorted; one page at a time, with a pause between, and a "Show more" button after 10 pages (a
   setting: 5, 10, 25 or never).
