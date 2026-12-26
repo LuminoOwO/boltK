@@ -202,6 +202,8 @@
     <string name="t_pricefrom">from %s</string>
     <string name="t_rent">Rent</string>
     <string name="t_moredetails">More details</string>
+    <!-- a listing's age, as the app writes it: today|yesterday|days|one week|weeks|one month|months|one year|years -->
+    <string name="t_ago" formatted="false">Today|Yesterday|%d days ago|A week ago|%d weeks ago|A month ago|%d months ago|A year ago|%d years ago</string>
     <string name="t_priceto">up to %s</string>
     <string name="t_fbuynow">Buy now</string>
     <string name="t_fseller">Seller</string>

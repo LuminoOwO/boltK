@@ -40,7 +40,21 @@ if (boltk.page === 'item') (function () {
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', shapePhotos); else shapePhotos();
   function watch() { return d.getElementById('vip-action-watchlist'); }
   function saved() { var w = watch(); return !!w && (w.getAttribute('data-is-on-watchlist') === 'true' || w.classList.contains('is-on-watchlist')); }
+  // The listing's date as the app writes it, by its age ("Vor 3 Tagen"): the site gives only the day,
+  // so today and yesterday stay words, where the app counts hours
+  function age() {
+    var e = d.getElementById('vip-ad-creationdate'), ago = (tx.ago || '').split('|');
+    if (!e || ago.length !== 9 || e.hasAttribute('data-boltk-date')) return;
+    var m = /^(\d\d)\.(\d\d)\.(\d{4})$/.exec(e.textContent.trim()); if (!m) return;
+    var now = new Date(), day = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(+m[3], m[2] - 1, +m[1])) / 864e5);
+    if (day < 0) return;
+    var n = function (i, k) { return k === 1 ? ago[i] : ago[i + 1].replace('%d', k); };
+    e.setAttribute('data-boltk-date', m[0]); e.title = m[0];
+    e.textContent = day < 2 ? ago[day] : day < 7 ? ago[2].replace('%d', day) : day < 30 ? n(3, Math.floor(day / 7))
+      : day < 365 ? n(5, Math.floor(day / 30)) : n(7, Math.floor(day / 365));
+  }
   function build() {
+    age();
     if (d.getElementById('boltk-itembar') || !d.body || !d.getElementById('vip-ad-title')) return;
     var bar = d.createElement('div'); bar.id = 'boltk-itembar';
     bar.appendChild(btn('back', BACK, tx.back || 'Back', function () { if (app && app.back) app.back(); else history.back(); }));

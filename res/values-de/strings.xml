@@ -54,6 +54,7 @@
     <string name="t_pricefrom">ab %s</string>
     <string name="t_rent">Kaltmiete</string>
     <string name="t_moredetails">Weitere Details anzeigen</string>
+    <string name="t_ago" formatted="false">Heute|Gestern|Vor %d Tagen|Vor einer Woche|Vor %d Wochen|Vor einem Monat|Vor %d Monaten|Vor einem Jahr|Vor %d Jahren</string>
     <string name="t_priceto">bis %s</string>
     <string name="t_fbuynow">Direkt kaufen</string>
     <string name="t_fseller">Anbieter</string>

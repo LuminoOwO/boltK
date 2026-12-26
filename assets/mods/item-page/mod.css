@@ -24,16 +24,26 @@ html[data-boltk-page="item"] .imagegallery--counter { right: 16px !important; wo
 html[data-boltk-page="item"] .imagegallery--counter::before, html[data-boltk-page="item"] .imagegallery--counter i { display: none !important; }
 /* the key facts in a card: place (a link-coloured line), title, price, date and views */
 /* it lies over the photo's lower edge, as in the app */
-html[data-boltk-page="item"] #vip-ad-header { margin: -20px 16px 4px !important; padding: 14px 16px 10px !important; position: relative; z-index: 4; /* (over the photo: the site gives it z-index 3) */
+html[data-boltk-page="item"] #vip-ad-header { margin: -20px 16px 4px !important; padding: 10px 16px 5px !important; position: relative; z-index: 4; /* (over the photo: the site gives it z-index 3) */
   border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; border-radius: 16px !important; overflow: hidden;
   background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
-html[data-boltk-page="item"] #vip-ad-address { order: -1; font-size: 13px !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important;
-  text-decoration: underline; margin: 0 0 4px !important; padding: 0 !important; background: none !important; min-height: 0 !important; }
+html[data-boltk-page="item"] #vip-ad-address { order: -1; font-size: 12px !important; line-height: 16px !important; font-weight: 600 !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important;
+  text-decoration: underline; margin: 0 0 7.2px !important; padding: 0 !important; background: none !important; min-height: 0 !important; }
 html[data-boltk-page="item"] #vip-ad-address i { display: none !important; }
-html[data-boltk-page="item"] #vip-ad-title { font-size: 18px !important; line-height: 1.3 !important; font-weight: 700 !important; margin: 0 0 4px !important; }
-html[data-boltk-page="item"] #vip-ad-price { font-size: 21px !important; font-weight: 700 !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
-html[data-boltk-page="item"] .ad-keydetails--ad-line { margin: 10px -16px 0 !important; padding: 8px 16px 0 !important;
+html[data-boltk-page="item"] #vip-ad-title { font-size: 18px !important; line-height: 21px !important; font-weight: 700 !important; margin: 0 0 7.53px !important; }
+html[data-boltk-page="item"] #vip-ad-price { font-size: 21px !important; line-height: 24px !important; margin: 0 !important; font-weight: 700 !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
+html[data-boltk-page="item"] .ad-keydetails--ad-line { margin: 13px -16px 0 !important; padding: 6px 16px 0 !important;
   border-top: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; font-size: 13px !important; }
+/* the date and views line as the app's: white outline icons, 14 px text */
+html[data-boltk-page="item"] #vip-ad-stats { display: flex !important; align-items: center; gap: 18px; font-size: 14px !important; line-height: 20px !important;
+  font-weight: 600 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
+html[data-boltk-page="item"] #vip-ad-stats > span { display: inline-flex !important; align-items: center; gap: 5px; font: inherit !important; color: inherit !important;
+  background: none !important; padding: 0 !important; margin: 0 !important; }
+html[data-boltk-page="item"] #vip-ad-stats span span { font: inherit !important; color: inherit !important; margin: 0 !important; padding: 0 !important; }
+html[data-boltk-page="item"] #vip-ad-creationdate::before, html[data-boltk-page="item"] #vip-visit-counter i { content: ""; display: block !important; flex: none;
+  width: 16px !important; height: 16px !important; margin: 0 !important; background: currentColor !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+html[data-boltk-page="item"] #vip-visit-counter i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/g%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/g%3E%3C/svg%3E"); }
 /* sections: a plain bold heading, no lines; the details as label | value rows */
 html[data-boltk-page="item"] .bordered-section-spaced, html[data-boltk-page="item"] .bordered-section-flex-spaced { border: 0 !important; box-shadow: none !important; }
 html[data-boltk-page="item"] .bordered-section--headline { font-size: 19px !important; font-weight: 700 !important; border: 0 !important; margin-bottom: 4px !important; padding-bottom: 0 !important; }
@@ -76,8 +86,8 @@ html[data-boltk-page="item"] .imagegallery:not(.ui-swipeslide) #vip-ad-picture-l
 /* shipping as a chip next to the price, as in the app */
 html[data-boltk-page="item"] .ad-keydetails--price-and-shipping { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 8px !important; }
 html[data-boltk-page="item"] .ad-keydetails--shipping-header {
-  display: inline-block !important; margin: 0 !important; padding: 2px 6px !important; border-radius: 4px !important;
-  font-size: 13px !important; line-height: 18px !important;
+  display: inline-block !important; margin: 0 !important; padding: 0 5px !important; border-radius: 4px !important;
+  font-size: 12px !important; line-height: 18px !important; font-weight: 600 !important;
   background: rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important;
 }
 
@@ -146,3 +156,5 @@ ul.checktaglist.boltk-grouped { display: none !important; }
 html[data-boltk-page="item"] .definition-list-addetails > .boltk-later { display: none !important; }
 #boltk-moredetails { display: block; margin: 12.67px 0 13.67px; padding: 0; min-height: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; line-height: 20px;
   color: rgb(var(--kds-sema-color-interactive-rgb)); text-align: left; }
+/* the TOP badge the site puts over a paid listing's title: the app's listing has none */
+html[data-boltk-page="item"] #vip-ad-header .features-row:not(:has(> :not(.icon-badge-topad))) { display: none !important; }
