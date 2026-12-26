@@ -12,6 +12,9 @@ boltK is not affiliated with, endorsed by or connected to Kleinanzeigen or Adevi
 
 - **The official app's look and layout** on top of the Kleinanzeigen website: Home, search
   results, listings, Post an ad, Messages and your ads, with the app's tabs and buttons.
+- **What the website leaves out on phones:** sorting results (newest, price, distance,
+  relevance), the place pin on Home, filter chips, buyer protection on listings, Make an offer
+  and Buy now (the website's own checkout).
 - **Privacy first:** cookie consent is rejected automatically, ads and trackers are blocked, and
   third-party cookies are off. Only when a payment box of another company (PayPal, Klarna, a card
   check) is about to load does boltK ask, and then it allows only that company's cookies.
