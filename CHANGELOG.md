@@ -10,6 +10,8 @@
   Following count isn't on the website, so its place stays empty).
 - Search results closer to the app: photos as wide as the app's (about 4:3), slimmer chips in
   regular type, and the count without the search words after it.
+- Listings closer to the app: the key-facts card lies over the photo's lower edge, the date line
+  and the buyer protection band run the card's whole width, title and price a little smaller.
 
 ## 0.1.1 (2026-12-26)
 

@@ -16,19 +16,21 @@ html[data-boltk-page="item"] body { padding-bottom: 76px !important; }
 #boltk-itembar.solid button:not(.back) { color: rgb(var(--kds-sema-color-interactive-rgb)); }
 /* the photo and its counter, a dark pill like the app's */
 html[data-boltk-page="item"] #vip-ad-pictures { margin: 0 !important; }
-html[data-boltk-page="item"] .imagegallery--counter { right: 10px !important; bottom: 10px !important; left: auto !important; top: auto !important;
+html[data-boltk-page="item"] .imagegallery--counter { right: 10px !important; bottom: 26px !important; /* above the card that lies over the photo */ left: auto !important; top: auto !important;
   background: rgba(0,0,0,.6) !important; color: #fff !important; border-radius: 6px !important; padding: 2px 7px !important;
   font-size: 13px !important; font-weight: 600 !important; line-height: 18px !important; height: auto !important; width: auto !important; box-shadow: none !important; }
 html[data-boltk-page="item"] .imagegallery--counter::before, html[data-boltk-page="item"] .imagegallery--counter i { display: none !important; }
 /* the key facts in a card: place (a link-coloured line), title, price, date and views */
-html[data-boltk-page="item"] #vip-ad-header { margin: 14px 12px 4px !important; padding: 14px 14px 10px !important;
-  border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; border-radius: 16px !important; background: none !important; }
+/* it lies over the photo's lower edge, as in the app */
+html[data-boltk-page="item"] #vip-ad-header { margin: -16px 16px 4px !important; padding: 14px 16px 10px !important; position: relative; z-index: 2;
+  border: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; border-radius: 16px !important; overflow: hidden;
+  background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
 html[data-boltk-page="item"] #vip-ad-address { order: -1; font-size: 13px !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important;
   text-decoration: underline; margin: 0 0 4px !important; padding: 0 !important; background: none !important; min-height: 0 !important; }
 html[data-boltk-page="item"] #vip-ad-address i { display: none !important; }
-html[data-boltk-page="item"] #vip-ad-title { font-size: 20px !important; line-height: 1.3 !important; font-weight: 700 !important; margin: 0 0 4px !important; }
-html[data-boltk-page="item"] #vip-ad-price { font-size: 22px !important; font-weight: 700 !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
-html[data-boltk-page="item"] .ad-keydetails--ad-line { margin-top: 10px !important; padding-top: 8px !important;
+html[data-boltk-page="item"] #vip-ad-title { font-size: 18px !important; line-height: 1.3 !important; font-weight: 700 !important; margin: 0 0 4px !important; }
+html[data-boltk-page="item"] #vip-ad-price { font-size: 21px !important; font-weight: 700 !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
+html[data-boltk-page="item"] .ad-keydetails--ad-line { margin: 10px -16px 0 !important; padding: 8px 16px 0 !important;
   border-top: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; font-size: 13px !important; }
 /* sections: a plain bold heading, no lines; the details as label | value rows */
 html[data-boltk-page="item"] .bordered-section-spaced, html[data-boltk-page="item"] .bordered-section-flex-spaced { border: 0 !important; box-shadow: none !important; }
@@ -84,7 +86,7 @@ html[data-boltk-page="item"] #vip-userprofile-activeads::after { content: attr(d
 
 /* buyer protection, as in the app: a band in the card under the date line */
 html[data-boltk-page="item"] #boltk-protect {
-  display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 12px 14px; border-radius: 8px;
+  display: flex; align-items: center; gap: 12px; margin: 10px -16px -10px; padding: 12px 16px; border-radius: 0; /* the card's whole width, at its foot */
   background: rgb(var(--kds-sema-color-primary-container-rgb)); color: rgb(var(--kds-sema-color-on-primary-container-rgb));
   font-size: 14px; line-height: 19px;
 }
