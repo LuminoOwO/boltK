@@ -4,9 +4,11 @@
 
 - While a listing opens, its outline's card lies over the photo's lower edge, as the listing's
   card does, so nothing jumps when the listing shows.
-- Clothes, shoes, toys and everything else under Mode & Beauty or Familie, Kind & Baby show as a
-  grid of two, as in the app, with the size in the category's words ("M (38)") above the price.
-  Other categories keep their rows.
+- Results laid out as in the app: clothes, shoes, toys and everything else under Mode & Beauty or
+  Familie, Kind & Baby as a grid of two; homes, flats and the rest of Immobilien as large cards;
+  other categories keep their rows.
+- A listing's facts as the app writes them, in one bold line above the price: "96.397 km ·
+  EZ 09/2020", "74 m² · 2 Zi.", a size in the category's words ("M (38)").
 - Highlighted listings on the app's purple, in rows and in the grid.
 - Results chips as in the app: a set chip says what it is set to ("Berlin +10 km", the category's
   name, "up to 50 €", the chosen type), a category brings its own filters as chips (Type, Brand,
