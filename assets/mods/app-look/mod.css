@@ -93,7 +93,10 @@ html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a > d
 /* no ads yet: the app's message right under the card (no line, no empty bar above it) */
 html[data-boltk-page="mine"] #tab-panel-ADS .l-container-row:has(> #msgbox-empty) > .actionlist.is-topbar { display: none !important; }
 html[data-boltk-page="mine"] #tab-panel-ADS .l-container-row:has(> #msgbox-empty) { margin: 0 !important; }
-html[data-boltk-page="mine"] #msgbox-empty { border: 0 !important; }
+html[data-boltk-page="mine"] #msgbox-empty { border: 0 !important; background: none !important; }
+/* (the site's newer wrapper round the list: a lighter surface, 12 + 4 px padding) */
+html[data-boltk-page="mine"] #tab-panel-ADS section.bg-surface:has(#msgbox-empty) { background: none !important; padding: 8.33px 12px 0 !important; border-radius: 0 !important; }
+html[data-boltk-page="mine"] #tab-panel-ADS section.bg-surface:has(#msgbox-empty) > div { padding: 0 4px !important; }
 html[data-boltk-page="mine"] #msgbox-empty > .a-padded, html[data-boltk-page="mine"] #msgbox-empty .l-col { padding: 0 !important; }
 html[data-boltk-page="mine"] #msgbox-empty .l-col > div { margin: 0 !important; padding: 0 !important; }
 html[data-boltk-page="mine"] #msgbox-empty img { display: block; margin: -40px auto -16px !important; }
