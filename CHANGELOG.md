@@ -4,7 +4,8 @@
 
 - A listing's card as the app's: its spacing, type sizes and weights, the shipping tag centred
   on the price, the date as the listing's age ("3 weeks ago") with white outline icons, and no
-  TOP badge over a paid listing's title.
+  TOP badge over a paid listing's title. The buyer protection band and the Nachricht button
+  under the card as in the app.
 - A listing's similar listings as the results' cards: the facts line, short dates and the
   results' photo size.
 - The photo counter on a listing as the app's: "1/9" on a dark pill.

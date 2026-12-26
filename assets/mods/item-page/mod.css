@@ -115,11 +115,12 @@ html[data-boltk-page="item"] #vip-userprofile-activeads::after { content: attr(d
 
 /* buyer protection, as in the app: a band in the card under the date line */
 html[data-boltk-page="item"] #boltk-protect {
-  display: flex; align-items: center; gap: 12px; margin: 10px -16px -10px; padding: 12px 16px; border-radius: 0; /* the card's whole width, at its foot */
+  display: flex; align-items: center; gap: 12px; margin: 6px -16px -5px; padding: 12px 16px; border-radius: 0; /* the card's whole width, at its foot */
   background: rgb(var(--kds-sema-color-primary-container-rgb)); color: rgb(var(--kds-sema-color-on-primary-container-rgb));
-  font-size: 14px; line-height: 19px;
+  font-size: 14px; line-height: 20px; font-weight: 600;
 }
 html[data-boltk-page="item"] #boltk-protect .t { flex: 1; }
+html[data-boltk-page="item"] #boltk-protect strong { font-weight: inherit; }
 html[data-boltk-page="item"] #boltk-protect svg { width: 26px; height: 26px; flex-shrink: 0; }
 
 /* listings that take offers (as in the app): Preis vorschlagen + Direkt kaufen at the bottom,
@@ -128,7 +129,7 @@ html.boltk-offers[data-boltk-page="item"] #vip-contact-mail { display: none !imp
 html[data-boltk-page="item"] #boltk-offer { display: flex !important; align-items: center; justify-content: center; gap: 8px; }
 html[data-boltk-page="item"] #boltk-offer svg, html[data-boltk-page="item"] #boltk-message svg { width: 20px; height: 20px; flex-shrink: 0; }
 html[data-boltk-page="item"] #boltk-message {
-  display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 24px); height: 44px; margin: 12px 12px 4px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 32px); height: 44px; margin: 20px 16px 18px; box-sizing: border-box;
   border-radius: 22px; border: 1.5px solid rgb(var(--kds-sema-color-on-surface-rgb)); background: transparent;
   color: rgb(var(--kds-sema-color-interactive-rgb)); font: inherit; font-size: 16px; font-weight: 600;
 }
