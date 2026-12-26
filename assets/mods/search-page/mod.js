@@ -84,8 +84,34 @@ function sorted(sort) {
     if (!out.childNodes.length) return;
     [].forEach.call(list.querySelectorAll('li'), function (li) { li.remove(); });
     list.appendChild(out);
+    cards();
   };
   app.sortedResults(location.href);
+}
+// The cards as in the app: paid listings marked TOP, and short dates ("02:19" today, then
+// "Yesterday", the weekday within a week, "28.11.26" before that)
+function shortDate(t) {
+  var now = new Date(), day = function (n) { var x = new Date(now); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - n); return x; };
+  var m = /^Heute,?\s*(\d{1,2}:\d{2})/.exec(t);
+  if (m) return m[1];
+  if (/^Gestern/.test(t)) return tx.yesterday || 'Yesterday';
+  m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(t);
+  if (!m) return t;
+  var when = new Date(+m[3], +m[2] - 1, +m[1]);
+  if (when >= day(6) && when < day(1)) {
+    try { return when.toLocaleDateString(navigator.language, { weekday: 'long' }); } catch (e) { }
+  }
+  return m[1] + '.' + m[2] + '.' + m[3].slice(2);
+}
+function cards() {
+  [].forEach.call(d.querySelectorAll('#srp-results li[data-adid]'), function (li) {
+    var dt = li.querySelector('.adlist--item--info--date');
+    if (dt && !dt.hasAttribute('data-boltk-date')) { var o = dt.textContent.trim(); dt.setAttribute('data-boltk-date', o); dt.textContent = shortDate(o); }
+    var ib = li.querySelector('.adlist--item--imagebox');
+    if (ib && /\btopad\b|-topad\b/.test(li.className) && !ib.querySelector('.boltk-top')) {
+      var b = d.createElement('span'); b.className = 'boltk-top'; b.textContent = 'TOP'; ib.appendChild(b);
+    }
+  });
 }
 // "Save search" at the bottom, as in the app. The phone page has none; the site's desktop button
 // posts the search to /m-suche-abonnieren.json (and the same to /m-suche-loeschen.json to delete it)
@@ -167,6 +193,12 @@ if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) 
   d.body.appendChild(chips);
   if (sort !== 'SORTING_DATE') sorted(sort);
   saveButton();
+  cards();
+  // the site's script adds and redraws cards after load: they get the same treatment
+  var srp = d.getElementById('srp-results'), qd = 0;
+  if (srp && window.MutationObserver) new MutationObserver(function () {
+    if (!qd) qd = setTimeout(function () { qd = 0; cards(); }, 100);
+  }).observe(srp, { childList: true, subtree: true, characterData: true });
 }
 
 // Back on the filter page closes an open row first (the site shows it by the address's #part only),
