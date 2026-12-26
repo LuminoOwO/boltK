@@ -89,6 +89,10 @@
 - Favourites with nothing saved (saved ads and saved searches): the picture as large as the
   app's, in the middle and without the shadow under it, so the heading, the text and the button
   sit where the app has them.
+- In a chat, links and email addresses break where the app breaks them (after the "//", before a
+  dot or a slash), not at whichever letter ends the line; Visa and Mastercard in the "Sicher
+  bezahlen" band sit where the app has them (it shows Google Pay first, which the website doesn't
+  offer).
 - Favourites' two tabs as the app's: both names in the text colour and its size, a little lower,
   the chosen one's bar over the line under them, and that line in the app's grey.
 - The filter page as the app's sheet: a handle, the title in the middle and Reset at the right

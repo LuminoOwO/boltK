@@ -109,7 +109,28 @@ if (boltk.page === 'chat') (function () {
     if (m) { var yr = +m[3]; if (yr < 100) yr += 2000; return day(new Date(yr, m[2] - 1, +m[1]), two(+m[4]) + ':' + m[5]); }
     return '';
   }
+  // A link or an address in a message breaks where the app's text breaks it (Android follows the
+  // Chicago Manual of Style: after // : @, before / . , - _ ~ ? # %, either side of = &), not at
+  // whichever letter ends the line. The site's own text node keeps the start, so its script still
+  // has it.
+  function breaks(el) {
+    if (el.boltkBreaks) return;
+    el.boltkBreaks = 1;
+    var t = el.firstChild;
+    if (el.childNodes.length !== 1 || t.nodeType !== 3 || !/:\/\/|@/.test(t.nodeValue)) return;
+    var cut = [], re = /\S*(?::\/\/|@)\S*/g, m;
+    while ((m = re.exec(t.nodeValue))) {
+      var w = m[0];
+      for (var i = 1; i < w.length; i++) {
+        var a = w[i - 1], c = w[i];
+        if ((a === '/' && w[i - 2] === '/' && c !== '/') || (a === ':' && c !== '/') || /[@=&]/.test(a) ||
+            (c === '/' && a !== '/' && a !== ':' && w[i + 1] !== '/') || /[.,\-_~?#%=&]/.test(c)) cut.push(m.index + i);
+      }
+    }
+    for (var k = cut.length - 1; k >= 0; k--) el.insertBefore(d.createElement('wbr'), t.splitText(cut[k]));
+  }
   function pass() {
+    [].forEach.call(d.querySelectorAll('.MessageList .whitespace-pre-wrap'), breaks);
     var info = [];
     [].forEach.call(d.querySelectorAll('.MessageList > li'), function (li) {
       var dir = li.querySelector('[data-testid="INBOUND"]') ? 1 : li.querySelector('[data-testid="OUTBOUND"]') ? 2 : 0;
