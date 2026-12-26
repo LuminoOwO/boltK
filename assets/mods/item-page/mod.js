@@ -59,6 +59,7 @@ if (boltk.page === 'item') (function () {
     // The buyer protection box, as in the app: the fee comes from the site's desktop page (its
     // mobile page leaves it out). No fee known: no box, and no space kept for one.
     window.__boltkFacts = function (f) {
+      if (f && f.since) sellerSince(f.since);
       if (f && f.buy) buyBar(f);
       if (f && f.offer) offerButtons();
       if (!f || !f.buy || !f.fee || d.getElementById('boltk-protect')) return;
@@ -79,6 +80,18 @@ if (boltk.page === 'item') (function () {
     // bottom, and "Nachricht" as a wide button in the card. On the website an offer is made in the
     // chat: an existing chat about this listing opens and starts the site's offer step; without one,
     // the first message comes first (the contact page).
+    // the seller's listings count as "1 Anzeigen" (as in the app; the page has the bare number, which
+    // its script fills in later): the word comes after it (CSS)
+    var ads = d.getElementById('vip-userprofile-activeads');
+    if (ads) ads.setAttribute('data-boltk-after', String(tx.adcount || '{n} listings').split('{n}')[1] || '');
+    // the seller's "active since" next to their listings count, as in the app (11.04.2026 -> 11.04.26)
+    function sellerSince(day) {
+      var chip = d.querySelector('#vip-userprofile .adcounter');
+      if (!chip || d.getElementById('boltk-since')) return;
+      var c = d.createElement('div'); c.id = 'boltk-since'; c.className = 'adcounter';
+      c.textContent = (tx.since || 'Active since {date}').replace('{date}', day.replace(/\.(\d{2})(\d{2})$/, '.$2'));
+      chip.parentNode.insertBefore(c, chip.nextSibling);
+    }
     // a listing to buy, as in the app: its price at the left of the bottom bar ("plus buyer protection")
     function buyBar(f) {
       var bar = d.querySelector('.ctacontainer'), price = d.getElementById('vip-ad-price');

@@ -22,6 +22,8 @@
     <string name="t_protect">Absichern mit Käuferschutz für {fee} extra</string>
     <string name="t_offer">Preis vorschlagen</string>
     <string name="t_plusprotect">Zzgl. Käuferschutz</string>
+    <string name="t_since">Aktiv seit {date}</string>
+    <string name="t_adcount">{n} Anzeigen</string>
     <string name="t_message">Nachricht</string>
     <string name="t_results">Ergebnisse anzeigen</string>
     <string name="t_apply">Übernehmen</string>

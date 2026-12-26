@@ -79,7 +79,8 @@ html[data-boltk-page="item"] #vip-userprofile .adcounter {
   background: rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important;
 }
 html[data-boltk-page="item"] #vip-userprofile .adcounter::after, html[data-boltk-page="item"] #vip-userprofile::after { display: none !important; }
-html[data-boltk-page="item"] #vip-userprofile-activeads::after { content: " Anzeigen"; }
+html[data-boltk-page="item"] #vip-userprofile .adcounter + .adcounter { margin-left: 6px !important; }
+html[data-boltk-page="item"] #vip-userprofile-activeads::after { content: attr(data-boltk-after); }
 
 /* buyer protection, as in the app: a band in the card under the date line */
 html[data-boltk-page="item"] #boltk-protect {

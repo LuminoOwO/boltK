@@ -321,6 +321,8 @@ public class MainActivity extends Activity {
                         + ",protect:" + jsString(getString(R.string.t_protect))
                         + ",offer:" + jsString(getString(R.string.t_offer))
                         + ",plusprotect:" + jsString(getString(R.string.t_plusprotect))
+                        + ",since:" + jsString(getString(R.string.t_since))
+                        + ",adcount:" + jsString(getString(R.string.t_adcount))
                         + ",results:" + jsString(getString(R.string.t_results))
                         + ",apply:" + jsString(getString(R.string.t_apply))
                         + ",sort:" + jsString(getString(R.string.t_sort))
@@ -1013,13 +1015,15 @@ public class MainActivity extends Activity {
                 String l;
                 while ((l = r.readLine()) != null && b.length() < 600000) {
                     b.append(l).append('\n');
-                    if (l.contains("buyerFeeInEuroCent")) { b.append(r.readLine()); break; }
+                    if (l.contains("Aktiv seit")) break; // the seller's line comes after the buying facts
                 }
                 r.close();
-                int i = b.indexOf("window.trxVipSection");
-                if (i < 0) return null;
-                String t = b.substring(i);
                 JSONObject o = new JSONObject();
+                java.util.regex.Matcher since = java.util.regex.Pattern.compile("Aktiv seit (\\d{2}\\.\\d{2}\\.\\d{4})").matcher(b);
+                if (since.find()) o.put("since", since.group(1));
+                int i = b.indexOf("window.trxVipSection");
+                if (i < 0) return o.length() > 0 ? o.toString() : null;
+                String t = b.substring(i);
                 java.util.regex.Matcher m = java.util.regex.Pattern.compile("buyerFeeInEuroCent:\\s*(\\d+)").matcher(t);
                 if (m.find()) o.put("fee", Integer.parseInt(m.group(1)));
                 o.put("buy", t.matches("(?s).*isBuyNowEnabled:\\s*true.*"));
