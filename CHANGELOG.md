@@ -8,6 +8,9 @@
 - My ads like the app: a share button for your public profile next to the gear, the gear as an
   outline, "Active since" with a short year, and Followers where the app has it (the app's
   Following count isn't on the website, so its place stays empty).
+- My ads measured against the app: the name and counts in its sizes, "Privater Anbieter", the
+  sales overview as its wider card with a bold title, and with no ads its message right under
+  the card, in its words.
 - Search results closer to the app: photos as wide as the app's (about 4:3), slimmer chips in
   regular type, and the count without the search words after it.
 - Listings closer to the app: the key-facts card lies over the photo's lower edge, the date line

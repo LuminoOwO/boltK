@@ -356,6 +356,8 @@ public class MainActivity extends Activity {
                         + ",favnone:" + jsString(getString(R.string.t_favnone))
                         + ",favnonetext:" + jsString(getString(R.string.t_favnonetext))
                         + ",searchnone:" + jsString(getString(R.string.t_searchnone))
+                        + ",adsnone:" + jsString(getString(R.string.t_adsnone))
+                        + ",adsnonetext:" + jsString(getString(R.string.t_adsnonetext))
                         + ",searchnonetext:" + jsString(getString(R.string.t_searchnonetext))
                         + ",statads:" + jsString(getString(R.string.t_statads))
                         + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))

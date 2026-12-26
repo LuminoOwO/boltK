@@ -111,6 +111,14 @@ function run() {
     }
   }
   if (boltk.page === 'favourites') favRows();
+  // My ads with none: the app's words, and "Privater Anbieter" as the app says it
+  if (boltk.page === 'mine') {
+    var an = d.getElementById('msgbox-empty'), ah = an && an.querySelector('h3'), ap = an && an.querySelector('p');
+    if (ah && ap && tx.adsnone && !ah.hasAttribute('data-boltk')) { ah.setAttribute('data-boltk', ''); ah.textContent = tx.adsnone; ap.textContent = tx.adsnonetext; }
+    [].forEach.call(d.querySelectorAll('[data-testid="user-info"] > li'), function (li) {
+      [].forEach.call(li.childNodes, function (n) { if (n.nodeType === 3 && /^\s*Privater Nutzer\s*$/.test(n.nodeValue)) n.nodeValue = 'Privater Anbieter'; });
+    });
+  }
   // ...and with no saved searches: the app's heading, and the way to save one in boltK (the site's
   // and the app's speak of a star, which neither boltK nor the phone site has)
   var sn = boltk.page === 'searches' && tx.searchnone && d.getElementById('empty-list-message');

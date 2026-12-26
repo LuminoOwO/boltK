@@ -21,6 +21,9 @@ html { overflow-x: hidden; }
 body { overflow-x: clip; }
 html.boltk-titled body { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
 
+/* the site's build marker ("...", meant to be invisible; it shows faintly in light mode) */
+[data-testid="revision-container"] { display: none !important; }
+
 /* ---- The title bar ---- */
 #boltk-pagebar { position: fixed; top: 0; left: 0; right: 0; height: 64px; /* the app's top bar */ z-index: 2147482000; display: flex; align-items: center;
   padding: 0 4px; box-sizing: border-box; background: rgb(var(--kds-sema-color-surface-rgb)); color: rgb(var(--kds-sema-color-on-surface-rgb));
@@ -46,24 +49,43 @@ html[data-boltk-page="mine"] .ownprofile-main { display: flex !important; flex-d
 html[data-boltk-page="mine"] .ownprofile-main > .UserProfile { display: contents !important; }
 html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > :first-child { order: 1; width: auto !important; }
 html[data-boltk-page="mine"] .ownprofile-main > [data-testid="user-info"] { order: 2; }
-html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col { order: 3; margin-top: 14px; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col { order: 3; margin-top: 22.5px; }
 html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .pl-xsmall { display: none !important; }
 html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a { width: auto !important; padding-left: 0 !important; }
 html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a > div { width: 100% !important; box-sizing: border-box; }
 html[data-boltk-page="mine"] .ownprofile-header .user-profile-badge { width: 64px !important; height: 64px !important; min-width: 64px; line-height: 64px !important;
-  font-size: 24px !important; display: inline-flex !important; align-items: center; justify-content: center; }
+  font-size: 14px !important; font-weight: 700 !important; display: inline-flex !important; align-items: center; justify-content: center; }
 html[data-boltk-page="mine"] .ownprofile-header > .UserProfile { display: flex !important; align-items: center !important; }
-html[data-boltk-page="mine"] .ownprofile-header > .UserProfile > div { margin-top: 0 !important; gap: 2px !important; padding-left: 14px !important; }
-html[data-boltk-page="mine"] .ownprofile-header h2 { font-size: 17px !important; font-weight: 700 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
+html[data-boltk-page="mine"] .ownprofile-header > .UserProfile > div { margin-top: 0 !important; gap: 2px !important; padding-left: 16px !important; position: relative; top: 12px; } /* as the app's, without the row growing */
+html[data-boltk-page="mine"] .ownprofile-header h2 { font-size: 14px !important; line-height: 18px !important; font-weight: 700 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
 html[data-boltk-page="mine"] [data-testid="posted-ads"] { font-size: 14px !important; }
-html[data-boltk-page="mine"] #boltk-stats { display: flex; gap: 24px; margin: 2px 0 0; }
+html[data-boltk-page="mine"] #boltk-stats { display: flex; gap: 16px; margin: 4px 0 0; }
 html[data-boltk-page="mine"] #boltk-stats div { display: flex; flex-direction: column; align-items: center; }
-html[data-boltk-page="mine"] #boltk-stats strong { font-size: 16px; font-weight: 600; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
-html[data-boltk-page="mine"] #boltk-stats span { font-size: 13px; color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); }
-html[data-boltk-page="mine"] [data-testid="user-info"] { flex-direction: column !important; gap: 6px !important; padding-top: 12px !important; font-size: 13px !important; }
+html[data-boltk-page="mine"] #boltk-stats strong { font-size: 14px; line-height: 18px; font-weight: 700; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+html[data-boltk-page="mine"] #boltk-stats span { font-size: 12px; line-height: 16px; color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); }
+html[data-boltk-page="mine"] [data-testid="user-info"] { flex-direction: column !important; gap: 6px !important; padding-top: 9.5px !important; font-size: 13px !important; }
 html[data-boltk-page="mine"] [data-testid="user-info"] > li:nth-child(n+3) { display: none !important; }
 html[data-boltk-page="mine"] [data-testid="user-info"] svg { width: 16px !important; height: 16px !important; }
 html[data-boltk-page="mine"] #my-atf { display: none !important; }
+/* Sales overview as the app's card: 8 px from the sides, its lighter border, the title 16 px bold */
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > .mb-medium { display: none !important; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a > div { margin: 0 -8px !important; width: calc(100% + 16px) !important; padding: 14px 15px !important;
+  border-color: rgb(var(--kds-sema-color-utility-subdued-rgb)) !important; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a > div > div { margin-left: 12px !important; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a > div > div > span { font-size: 16px !important; line-height: 20px !important; font-weight: 700 !important; }
+html[data-boltk-page="mine"] .ownprofile-main > .UserProfile > .flex-col > a > div > div > p { font-size: 12px !important; line-height: 16px !important; }
+/* no ads yet: the app's message right under the card (no line, no empty bar above it) */
+html[data-boltk-page="mine"] #tab-panel-ADS .l-container-row:has(> #msgbox-empty) > .actionlist.is-topbar { display: none !important; }
+html[data-boltk-page="mine"] #tab-panel-ADS .l-container-row:has(> #msgbox-empty) { margin: 0 !important; }
+html[data-boltk-page="mine"] #msgbox-empty { border: 0 !important; }
+html[data-boltk-page="mine"] #msgbox-empty > .a-padded, html[data-boltk-page="mine"] #msgbox-empty .l-col { padding: 0 !important; }
+html[data-boltk-page="mine"] #msgbox-empty .l-col > div { margin: 0 !important; padding: 0 !important; }
+html[data-boltk-page="mine"] #msgbox-empty img { display: block; margin: -40px auto -16px !important; }
+html[data-boltk-page="mine"] #msgbox-empty h3 { margin: 0 !important; font-size: 16px !important; line-height: 18px !important; font-weight: 700 !important; }
+html[data-boltk-page="mine"] #msgbox-empty p { margin: 8px 0 0 !important; padding: 0 16px !important; width: 100% !important; box-sizing: border-box !important; max-width: none !important; line-height: 16px !important; font-size: 14px !important;
+  color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)) !important; }
+html[data-boltk-page="mine"] #msgbox-empty .l-col > div:last-child { margin-top: 8px !important; }
+
 [class*="w-[350px]"], [class*="w-[400px]"] { max-width: 100% !important; }
 /* its list's own heading repeats the bar's title */
 html[data-boltk-page="mine"] #tab-panel-ADS :is(h1, h2):first-of-type { display: none !important; }
@@ -157,7 +179,7 @@ html[data-boltk-page="contact"] .textarea { border: 1px solid rgba(var(--kds-sem
 .site-base { grid-template-columns: minmax(0, 1fr) !important; }
 .site-base > * { grid-column: 1 / -1 !important; }
 html[data-boltk-page="mine"] .ownprofile-main { align-items: stretch !important; }
-html[data-boltk-page="mine"] .ownprofile-header .user-profile-badge { padding: 0 !important; flex: none !important; max-height: 64px !important; min-height: 0 !important; box-sizing: border-box; }
+html[data-boltk-page="mine"] .ownprofile-header .user-profile-badge { position: relative; top: 5px; padding: 0 !important; flex: none !important; max-height: 64px !important; min-height: 0 !important; box-sizing: border-box; }
 html[data-boltk-page="mine"] .ownprofile-header, html[data-boltk-page="mine"] .ownprofile-header > .UserProfile { width: auto !important; height: auto !important; }
 html[data-boltk-page="mine"] #tab-panel-ADS hr { display: none !important; }
 html[data-boltk-page="mine"] #tab-panel-ADS > div, html[data-boltk-page="mine"] #tab-panel-ADS section { width: auto !important; margin-top: 0 !important; }
