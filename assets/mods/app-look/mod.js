@@ -465,7 +465,9 @@ boltk.once('app-look', function () {
 // Hearts on the cards (results, Home's listings, similar listings), as in the app: saving uses the
 // site's own watchlist (the heart on a listing does the same); which ads are saved comes from
 // Favourites, read again at most once a minute.
-var HEART = '<svg viewBox="0 0 24 24"><path d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
+// the app's card heart (o: outline, f: saved) and, for the rows of a seller's page, the larger plain one (m)
+var HEART = '<svg viewBox="0 0 24 24"><path class="o" d="M12 9.22C12.66 7.92 14.25 7.05 15.62 7.05 16.95 7.05 18.02 8.57 18.02 10.46 18.02 12.42 13.94 16.8 12 16.8 10.06 16.8 5.98 12.42 5.98 10.46 5.98 8.57 7.06 7.05 8.39 7.05 9.76 7.05 11.35 7.92 12 9.22Z"/><path class="f" d="M12 9.97C12.63 8.33 14.17 7.24 15.49 7.24 16.76 7.24 17.78 8.72 17.78 10.55 17.78 12.41 13.59 16.64 12 16.64 10.41 16.64 6.22 12.41 6.22 10.55 6.22 8.72 7.24 7.24 8.51 7.24 9.83 7.24 11.37 8.33 12 9.97Z"/>'
+  + '<path class="m" d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
 // (one list for the document: every pass of this mod sees the same, or an older pass's observer would
 // set a heart back to what its own copy said)
 var SAVED = window.__boltkSaved || (window.__boltkSaved = { ids: null });

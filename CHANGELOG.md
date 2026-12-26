@@ -81,6 +81,8 @@
   plus, a message bubble that turns into two when selected, a person), 56 dp tall with the tabs
   spread as wide as the app's, the unselected tabs in its darker colour in light mode, and a soft
   shadow at its top edge instead of a line.
+- Hearts on result and Home cards as the app's: a small disc in the page's colour 8 px in from
+  the photo's corner, with the app's heart, filled in lavender once saved.
 
 ## 0.1.6 (not released yet)
 
