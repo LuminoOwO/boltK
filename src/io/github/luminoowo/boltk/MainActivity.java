@@ -352,6 +352,7 @@ public class MainActivity extends Activity {
                         + ",savesearch:" + jsString(getString(R.string.t_savesearch))
                         + ",yesterday:" + jsString(getString(R.string.t_yesterday))
                         + ",showmore:" + jsString(getString(R.string.t_showmore))
+                        + ",similar:" + jsString(getString(R.string.t_similar))
                         + ",statads:" + jsString(getString(R.string.t_statads))
                         + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))
                         + ",statfollowing:" + jsString(getString(R.string.t_statfollowing))

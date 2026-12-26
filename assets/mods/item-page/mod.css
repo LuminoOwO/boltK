@@ -40,10 +40,23 @@ html[data-boltk-page="item"] .bordered-section--headline { font-size: 19px !impo
 html[data-boltk-page="item"] .bordered-section--headline::after { display: none !important; }
 html[data-boltk-page="item"] .definition-list-addetails { display: grid !important; grid-template-columns: 40% 1fr; margin: 0 !important; }
 html[data-boltk-page="item"] .definition-list-addetails > dt, html[data-boltk-page="item"] .definition-list-addetails > dd {
-  margin: 0 !important; padding: 10px 0 !important; float: none !important; width: auto !important; font-size: 15px !important;
+  margin: 0 !important; padding: 6px 0 !important; float: none !important; width: auto !important; font-size: 15px !important;
   border-bottom: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; text-align: left !important; }
 html[data-boltk-page="item"] .definition-list-addetails > dt { font-weight: 400 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
 html[data-boltk-page="item"] .definition-list-addetails > dd { font-weight: 700 !important; }
+/* the category isn't among the app's details (mod.js marks its row) */
+html[data-boltk-page="item"] .definition-list-addetails > .boltk-cat, html[data-boltk-page="item"] #vip-ad-attributes.boltk-empty { display: none !important; }
+/* the description: three lines, then "Show more", as in the app */
+html[data-boltk-page="item"] #viewad-description-text.boltk-clamp { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden !important; margin-bottom: 0 !important; }
+html[data-boltk-page="item"] #boltk-more { display: block; margin: 4px 0 0; padding: 0 !important; min-height: 0 !important; height: auto !important; line-height: 21px !important;
+  border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700;
+  text-decoration: underline; color: rgb(var(--kds-sema-color-on-surface-rgb)); cursor: pointer; }
+/* the seller card's own message button, as in the app */
+html[data-boltk-page="item"] #boltk-sellermsg { grid-column: 1 / -1; justify-self: stretch; width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 32px !important; min-height: 0 !important; padding: 0 16px !important; line-height: 20px; margin: 16px 0 0;
+  border: 0; border-radius: 16px; background: rgb(var(--kds-sema-color-primary-rgb)); color: rgb(var(--kds-sema-color-on-primary-rgb));
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+html[data-boltk-page="item"] #boltk-sellermsg svg { width: 20px; height: 20px; }
 /* one bar for contacting the seller, pill buttons, the message one filled when it is alone */
 html[data-boltk-page="item"] .ctacontainer { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
   display: flex !important; gap: 10px; padding: 10px 12px !important; background: rgb(var(--kds-sema-color-surface-rgb)) !important; box-shadow: none !important;

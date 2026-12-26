@@ -23,6 +23,9 @@
   Select button in line with the title; a chat read down to the newest message stays there when
   the keyboard opens.
 - Title bars as tall as the app's (64 px).
+- Further down a listing, as in the app: the details without the category row and in tighter
+  rows, the description cut after three lines with "Show more", a "Message" button in the
+  seller's card, and "Similar listings" as the heading of the listings under it.
 
 ## 0.1.1 (2026-12-26)
 

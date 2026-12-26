@@ -64,6 +64,34 @@ if (boltk.page === 'item') (function () {
       }
     }
     d.addEventListener('scroll', scrolled, { passive: true, capture: true }); scrolled();
+    // the details as the app has them: without the category (also the section, if that was all)
+    var dl = d.querySelector('#vip-ad-attributes .definition-list-addetails');
+    if (dl) {
+      [].forEach.call(dl.querySelectorAll('dt'), function (dt) {
+        if (dt.textContent.trim() !== 'Kategorie') return;
+        dt.classList.add('boltk-cat');
+        var dd = dt.nextElementSibling;
+        if (dd && dd.tagName === 'DD') dd.classList.add('boltk-cat');
+      });
+      if (!dl.querySelector('dt:not(.boltk-cat)')) d.getElementById('vip-ad-attributes').classList.add('boltk-empty');
+    }
+    // the description: three lines and "Show more" (only when there is more)
+    var desc = d.getElementById('viewad-description-text');
+    if (desc && !d.getElementById('boltk-more')) {
+      desc.classList.add('boltk-clamp');
+      if (desc.scrollHeight > desc.clientHeight + 2) {
+        var more = d.createElement('button'); more.type = 'button'; more.id = 'boltk-more';
+        more.textContent = tx.showmore || 'Show more';
+        more.onclick = function () { desc.classList.remove('boltk-clamp'); more.remove(); };
+        desc.parentNode.insertBefore(more, desc.nextSibling);
+      } else desc.classList.remove('boltk-clamp');
+    }
+    var mail0 = d.getElementById('vip-contact-mail');
+    if (mail0) sellerMessage(mail0);
+    // the related listings under the app's heading
+    [].forEach.call(d.querySelectorAll('.bordered-section > .bordered-section--headline'), function (e) {
+      if (/^Das k.nnte dich auch interessieren$/.test(e.textContent.trim()) && tx.similar) e.textContent = tx.similar;
+    });
     // the location goes above the title, as in the app
     var head = d.getElementById('vip-ad-header'), addr = d.getElementById('vip-ad-address');
     if (head && addr && head.firstElementChild !== addr) head.insertBefore(addr, head.firstElementChild);
@@ -147,6 +175,15 @@ if (boltk.page === 'item') (function () {
       // under the card, as in the app
       var card = d.getElementById('vip-ad-header');
       if (card) card.parentNode.insertBefore(wide, card.nextSibling);
+    }
+    // the seller's card has its own "Message" button, as in the app
+    function sellerMessage(mail) {
+      var card = d.getElementById('vip-userprofile');
+      if (!card || d.getElementById('boltk-sellermsg')) return;
+      var b = d.createElement('button'); b.type = 'button'; b.id = 'boltk-sellermsg';
+      b.innerHTML = CHAT + '<span>' + (tx.message || 'Message') + '</span>';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mail.click(); }, true);
+      card.appendChild(b);
     }
     function offer(mail) {
       var cfg = window.Belen && Belen.Config;
