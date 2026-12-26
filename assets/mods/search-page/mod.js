@@ -125,7 +125,12 @@ function sizeText(el) {
 function sizeLine(li) {
   var at = li.querySelector('.adlist--item--attributes'), pr = li.querySelector('.adlist--item--price');
   if (!at || !pr || li.querySelector('.boltk-size')) return;
-  var tags = [].filter.call(at.querySelectorAll('.simpletag'), function (t) { return !t.classList.contains('boltk-buynow'); });
+  // shipping is no fact: "Versand möglich" stays a grey tag, as in the app, which never says "Nur Abholung"
+  var tags = [].filter.call(at.querySelectorAll('.simpletag'), function (t) {
+    var v = t.textContent.trim();
+    if (/^Nur Abholung$/i.test(v)) { t.classList.add('boltk-moved'); return false; }
+    return !t.classList.contains('boltk-buynow') && !/^Versand/i.test(v);
+  });
   if (!tags.length) return;
   var el = d.createElement('div'); el.className = 'boltk-size';
   el.setAttribute('data-keys', JSON.stringify(tags.map(function (t) { t.classList.add('boltk-moved'); return t.textContent.trim(); })));

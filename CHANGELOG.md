@@ -7,7 +7,8 @@
   TOP badge over a paid listing's title. The buyer protection band and the Nachricht button
   under the card as in the app.
 - A listing's similar listings as the results' cards: the facts line, short dates and the
-  results' photo size.
+  results' photo size; "Versand möglich" as the app's grey tag, and no "Nur Abholung" (the app
+  never shows it).
 - The photo counter on a listing as the app's: "1/9" on a dark pill.
 - A listing's details as in the app: rows of the app's height in its type size, eight of them and
   "More details" for the rest, a car's in the app's order.

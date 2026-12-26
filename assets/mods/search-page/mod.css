@@ -215,6 +215,12 @@ html.boltk-sorting #srp-results li { visibility: hidden; }
   background: rgb(var(--kds-sema-color-primary-container-rgb)) !important; color: rgb(var(--kds-sema-color-on-primary-container-rgb)) !important;
   font-size: 12px !important; font-weight: 700 !important; }
 #srp-results .simpletag.boltk-buynow svg { width: 14px; height: 14px; flex: none; }
+/* "Versand möglich" as the app's grey tag */
+#srp-results .simpletag:not(.boltk-buynow):not(.boltk-moved) { display: inline-flex !important; align-items: center; padding: 0 5px !important; border-radius: 4px !important;
+  background: rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important;
+  font-size: 12px !important; font-weight: 600 !important; line-height: 16px !important; min-height: 16px; border: 0 !important; }
+#srp-results li:not(.is-feature-highlight) .adlist--item--descarea-footer:has(.simpletag:not(.boltk-buynow):not(.boltk-moved)) { padding-top: 0 !important; }
+#srp-results li:not(.is-feature-highlight) .adlist--item--descarea-footer:has(.simpletag:not(.boltk-buynow):not(.boltk-moved)) .adlist--item--attributes { margin-top: 2px !important; }
 
 /* ---- A seller's page (s-bestandsliste) as the app's, measured against it: their photo, name and
    facts on the page's card 8 px under the bar, their ads as the app's rows on it (photo 160x112,
@@ -378,3 +384,5 @@ html.boltk-pro [data-boltk-pro="link"] .boltk-heart svg { width: 24px; height: 2
 html.boltk-pro [data-boltk-pro="link"] .boltk-heart .o, html.boltk-pro [data-boltk-pro="link"] .boltk-heart .f { display: none !important; }
 html.boltk-pro [data-boltk-pro="link"] .boltk-heart .m { display: inline; }
 html.boltk-pro [data-boltk-pro="link"] .boltk-heart.on svg { fill: rgb(var(--kds-sema-color-interactive-rgb)); stroke: rgb(var(--kds-sema-color-interactive-rgb)); }
+/* rows: "Direkt kaufen" 2 px further under the price, as in the app */
+html:not(.boltk-grid):not(.boltk-wide) #srp-results .adlist--item--price + .adlist--item--attributes { margin-top: 2px !important; }
