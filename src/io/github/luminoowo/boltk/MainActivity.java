@@ -1611,6 +1611,15 @@ public class MainActivity extends Activity {
                 String host = u.getHost() == null ? "" : u.getHost();
                 if (host.equals("play.google.com") || host.equals("apps.apple.com")) return true;
                 if (req.isForMainFrame() && filtersDone(v, u)) return true;
+                // the site's search address sends on to the results, without the order: it goes along
+                if (req.isForMainFrame() && keepSort.containsKey(v) && "catalog".equals(Skeleton.kind(u.toString()))
+                        && u.getPath() != null && !u.getPath().startsWith("/s-suche-veraendern")) {
+                    String sort = keepSort.remove(v);
+                    if (u.getQueryParameter("sortingField") == null) {
+                        v.loadUrl(u.buildUpon().appendQueryParameter("sortingField", sort).build().toString());
+                        return true;
+                    }
+                }
                 // Only links the user tapped; redirects (3-D Secure, sign-in) always stay in the app
                 if (req.isForMainFrame() && req.hasGesture() && !req.isRedirect() && !isSite(u)
                         && !keepInApp(host) && prefs.getBoolean("external_links", true)) {
@@ -2036,11 +2045,16 @@ public class MainActivity extends Activity {
         if (under.web == null || !"catalog".equals(Skeleton.kind(under.web.getUrl()))) return false;
         final WebView w = under.web;
         final String url = to.toString();
+        String sort = Uri.parse(w.getUrl()).getQueryParameter("sortingField");
+        if (sort != null && SORTS.matcher(sort).matches()) keepSort.put(w, sort); // the order stays (sort chip)
         pop();
         replacing.put(w, Boolean.TRUE);
         w.loadUrl(url);
         return true;
     }
+
+    /** Results pages whose new search (from the filter page) keeps the order they had. */
+    final java.util.Map<WebView, String> keepSort = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<WebView, String>());
 
     /** Pages whose search was replaced: their older results drop out of Back once the new ones are in. */
     final java.util.Map<WebView, Boolean> replacing = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<WebView, Boolean>());
