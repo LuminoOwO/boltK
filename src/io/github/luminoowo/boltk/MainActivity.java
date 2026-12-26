@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
     SharedPreferences prefs;
     String market;
     boolean dark;
-    String coreJs, coreCss, injectJs;
+    String coreJs, coreCss, signInCss, injectJs;
     final Set<String> blocked = new HashSet<String>();
     /** Blocklist lines with a path: "host/path-start", for hosts that also serve something needed. */
     final java.util.List<String> blockedPaths = new java.util.ArrayList<String>();
@@ -329,6 +329,10 @@ public class MainActivity extends Activity {
         coreCss = readAsset("themes/light.css") + "\n" + readAsset("inject.css") + "\n" + readAsset("themes/dark.css")
                 + (sc.equals("kleinanzeigen") ? "" : "\n" + readAsset("themes/" + sc + ".css"))
                 + (oled ? "\n" + readAsset("themes/oled.css") : "");
+        // sign-in only takes the colour tokens (its own page, not the site's) and their use there
+        signInCss = readAsset("themes/light.css") + "\n" + readAsset("themes/dark.css")
+                + (sc.equals("kleinanzeigen") ? "" : "\n" + readAsset("themes/" + sc + ".css"))
+                + (oled ? "\n" + readAsset("themes/oled.css") : "") + "\n" + readAsset("signin.css");
         updateInjectJs();
         for (String line : readAsset("blocklist.txt").split("\n")) {
             line = line.trim();
@@ -419,6 +423,7 @@ public class MainActivity extends Activity {
                 .replace("__PRELOAD__", prefs.getBoolean("preload", true) ? "true" : "false")
                 .replace("__SWIPE__", prefs.getBoolean("tab_swipe", false) ? "true" : "false")
                 // last, so text inside styles and mods is never taken for a placeholder
+                .replace("__SIGNIN_CSS__", jsString(signInCss))
                 .replace("__CSS__", jsString(coreCss + Mods.css(mods, prefs)))
                 .replace("__MODS__", Mods.js(mods, prefs));
     }

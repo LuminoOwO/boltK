@@ -1,13 +1,34 @@
 // boltK core: runs on every page commit, load and history update; must stay idempotent.
-// MainActivity fills in the CSS, TEXTS, DARK, OLED, CONSENT, PRELOAD, SWIPE, VERSION and MODS
+// MainActivity fills in the CSS, SIGNIN_CSS, TEXTS, DARK, OLED, CONSENT, PRELOAD, SWIPE, VERSION and MODS
 // placeholders (double-underscore names) before running it. Mods: docs/MODS.md.
 // The site is server-rendered (no React): what the server sent is the page, and its scripts only
 // add to it.
 (function () {
   var d = document, h = d.documentElement;
   if (!h) return;
-  // Sign-in (login.kleinanzeigen.de) and the site's other hosts have their own look, dark mode
-  // included: nothing of boltK's goes there, the app only learns that the page is ready
+  // The site's other hosts have their own look: nothing of boltK's goes there, the app only learns
+  // that the page is ready. Sign-in (login.kleinanzeigen.de) has a dark theme of its own, but the
+  // site always asks it for the light one (data-color-scheme="light"), and the WebView's automatic
+  // darkening of a light page made its button's label as light as the button. boltK asks for the
+  // theme the app is in, with the colour scheme's accents (signin.css).
+  if (location.hostname === 'login.kleinanzeigen.de') {
+    var want = __DARK__ ? 'dark' : 'light';
+    if (h.getAttribute('data-color-scheme') !== want) h.setAttribute('data-color-scheme', want);
+    if (__DARK__ && h.getAttribute('data-theme') !== 'dark') h.setAttribute('data-theme', 'dark'); // boltK's dark colour tokens
+    var st = d.getElementById('boltk-style');
+    if (!st) { st = d.createElement('style'); st.id = 'boltk-style'; st.textContent = __SIGNIN_CSS__; }
+    if (!st.isConnected) (d.head || h).appendChild(st);
+    // the logos the page's own script shows in its dark theme (it picked the light ones): after
+    // its DOMContentLoaded handler, which sets them
+    var logos = function () {
+      var m = /LOGO_DARK\s*=\s*"(https:\/\/static\.kleinanzeigen\.de\/[^"]+)"/.exec([].map.call(d.scripts, function (s) { return s.src ? '' : s.textContent; }).join('\n'));
+      if (!m) return;
+      var top = d.querySelector('.knz-header__logo-img'), mid = d.getElementById('prompt-logo-center');
+      if (top && top.getAttribute('src') !== m[1]) top.src = m[1];
+      if (mid && !h.getAttribute('data-illustration') && mid.getAttribute('src') !== m[1]) mid.src = m[1];
+    };
+    if (__DARK__) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', logos); else logos(); }
+  }
   if (location.hostname !== 'www.kleinanzeigen.de') {
     if (!window.__boltkBuilt && window.boltkApp && window.boltkApp.built && d.readyState !== 'loading') {
       window.__boltkBuilt = 1;

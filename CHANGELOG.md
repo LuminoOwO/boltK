@@ -89,6 +89,8 @@
 - Favourites with nothing saved (saved ads and saved searches): the picture as large as the
   app's, in the middle and without the shadow under it, so the heading, the text and the button
   sit where the app has them.
+- Sign-in in the colour scheme: its button, links and Passkey button in the scheme's colours, and
+  in dark mode the app's background.
 - In a chat, links and email addresses break where the app breaks them (after the "//", before a
   dot or a slash), not at whichever letter ends the line; Visa and Mastercard in the "Sicher
   bezahlen" band sit where the app has them (it shows Google Pay first, which the website doesn't

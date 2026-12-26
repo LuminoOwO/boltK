@@ -1,0 +1,17 @@
+/* Sign-in (login.kleinanzeigen.de, Auth0's page with Kleinanzeigen's colours as its variables): the
+   page's own light and dark themes (inject.js asks for the one the app is in), with the colour
+   scheme's accents from boltK's colour tokens (the theme files before this one), and in the dark the
+   app's surface. Its dark theme left "Passkey verwenden" in the light theme's dark green. */
+html:root {
+  --primary-color: rgb(var(--kds-sema-color-primary-rgb)) !important;
+  --button-font-color: rgb(var(--kds-sema-color-on-primary-rgb)) !important;
+  --link-color: rgb(var(--kds-sema-color-interactive-rgb)) !important;
+  --secondary-button-text-color: rgb(var(--kds-sema-color-interactive-rgb)) !important;
+  --success-color: rgb(var(--kds-sema-color-interactive-rgb)) !important;
+  --base-focus-color: rgb(var(--kds-sema-color-interactive-rgb)) !important;
+  --transparency-focus-color: rgba(var(--kds-sema-color-interactive-rgb), 0.15) !important;
+}
+html[data-theme=dark][data-color-scheme=dark]:root {
+  --page-background-color: rgb(var(--kds-sema-color-surface-rgb)) !important;
+  --widget-background-color: rgb(var(--kds-sema-color-surface-rgb)) !important;
+}
