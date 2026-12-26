@@ -154,6 +154,11 @@
   each, the seller and offer type only show once set, and the extra Filters chip is gone (the
   filter button does that). The results change in place and keep their order.
 
+## 0.1.12 (2026-12-26)
+
+- The room under the filters, the message form and a listing showed as a lighter band at the end
+  of the page; it now has the page's own background.
+
 ## 0.1.11 (2026-12-26)
 
 - The filters' last row and the message form's last lines could lie under their bottom buttons
