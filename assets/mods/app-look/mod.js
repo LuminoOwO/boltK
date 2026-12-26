@@ -18,7 +18,8 @@ var FAV = [['favourites', '/m-merkliste.html', tx.favads || 'Saved ads'], ['sear
 function title() {
   if (ROOT[boltk.page]) return ROOT[boltk.page];
   if (boltk.page === 'contact') return tx.write || 'Write a message';
-  if (boltk.page === 'filters') return tx.filters || 'Filters';
+  // the filter page: a row open, its name (search-page's)
+  if (boltk.page === 'filters') return h.classList.contains('boltk-filter-row') && h.getAttribute('data-boltk-row') || tx.filters || 'Filters';
   var hd = d.querySelector('main h1, #main h1, h1');
   var t = hd && hd.textContent.trim();
   return t && t.length < 60 ? t : d.title.replace(/\s*[|·–-]\s*kleinanzeigen(\.de)?\s*$/i, '').replace(/\s*\|.*$/, '');

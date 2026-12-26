@@ -389,6 +389,9 @@ public class MainActivity extends Activity {
                         + ",results:" + jsString(getString(R.string.t_results))
                         + ",apply:" + jsString(getString(R.string.t_apply))
                         + ",sort:" + jsString(getString(R.string.t_sort))
+                        + ",sorting:" + jsString(getString(R.string.t_sorting))
+                        + ",fbuynowonly:" + jsString(getString(R.string.t_fbuynowonly))
+                        + ",reset:" + jsString(getString(R.string.t_reset))
                         + ",sortbest:" + jsString(getString(R.string.t_sortbest))
                         + ",sortnew:" + jsString(getString(R.string.t_sortnew))
                         + ",sortcheap:" + jsString(getString(R.string.t_sortcheap))
@@ -2181,9 +2184,18 @@ public class MainActivity extends Activity {
         Layer under = st.get(st.size() - 2);
         if (under.web == null || !"catalog".equals(Skeleton.kind(under.web.getUrl()))) return false;
         final WebView w = under.web;
-        final String url = to.toString();
-        String sort = Uri.parse(w.getUrl()).getQueryParameter("sortingField");
-        if (sort != null && SORTS.matcher(sort).matches()) keepSort.put(w, sort); // the order stays (sort chip)
+        // the order: the filter page's Sort row sends it along (not for the site: the app keeps it), else
+        // the results' own stays
+        String sort = to.getQueryParameter("sortingField");
+        String url = to.toString();
+        if (sort != null) { // the search as the site's form wrote it, without the order
+            StringBuilder q = new StringBuilder();
+            for (String p : to.getEncodedQuery().split("&"))
+                if (!p.startsWith("sortingField=")) q.append(q.length() > 0 ? "&" : "").append(p);
+            url = to.buildUpon().encodedQuery(q.toString()).build().toString();
+        } else sort = Uri.parse(w.getUrl()).getQueryParameter("sortingField");
+        if (sort != null && SORTS.matcher(sort).matches() && !sort.equals("SORTING_DATE")) keepSort.put(w, sort);
+        else keepSort.remove(w);
         pop();
         replacing.put(w, Boolean.TRUE);
         w.loadUrl(url);

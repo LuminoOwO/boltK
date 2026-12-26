@@ -67,12 +67,54 @@ html[data-boltk-page="item"] #srp-results .adlist--item--title a { font-size: in
   right: 6px !important; bottom: 6px !important; height: auto !important; min-width: 0 !important; box-shadow: none !important; border: 0 !important; }
 :is(html[data-boltk-page="catalog"], html[data-boltk-page="item"]) .has-image-count::before { display: none !important; }
 
+/* The filter page as the app's sheet: its rows in rounded groups (search-page mod.js orders and groups
+   them), a line between rows, the label over the value, a chevron at the right; no gap under the bar */
+html[data-boltk-page="filters"] { --boltk-line: rgb(var(--kds-sema-color-utility-nonessential-rgb)); }
+html[data-boltk-page="filters"] #page { margin-top: 0 !important; }
+html[data-boltk-page="filters"] #refine-home { display: flex; flex-direction: column; margin: 0 -15px; padding: 0 16px 16px; } /* (its box has 15 px at the sides) */
+/* the button in a band of the page's colour, 16 px in, as the app's; the last group can scroll up above it */
+html[data-boltk-page="filters"] #boltk-sendbar { left: 16px; right: 16px; bottom: 16px; height: 44px; border-radius: 22px; box-shadow: 0 8px 0 16px rgb(var(--kds-sema-color-surface-rgb)); }
+html[data-boltk-page="filters"] body { padding-bottom: 84px !important; }
+html[data-boltk-page="filters"] #refine-home > nav, html[data-boltk-page="filters"] #refine-home .filternav--list { display: contents; }
+html[data-boltk-page="filters"] #refine-home li { position: relative; margin: 0 !important; padding: 0 !important; list-style: none; border: 0 !important;
+  border-top: 1px solid var(--boltk-line) !important; box-shadow: inset 1px 0 var(--boltk-line), inset -1px 0 var(--boltk-line); }
+html[data-boltk-page="filters"] #refine-home li.boltk-gf { border-top: 0 !important; margin-top: 16px !important; border-radius: 12px 12px 0 0;
+  box-shadow: inset 1px 0 var(--boltk-line), inset -1px 0 var(--boltk-line), inset 0 1px var(--boltk-line); }
+html[data-boltk-page="filters"] #refine-home li.boltk-gtop { margin-top: 13.67px !important; }
+html[data-boltk-page="filters"] #refine-home li.boltk-gl { border-radius: 0 0 12px 12px;
+  box-shadow: inset 1px 0 var(--boltk-line), inset -1px 0 var(--boltk-line), inset 0 -1px var(--boltk-line); }
+html[data-boltk-page="filters"] #refine-home li.boltk-gf.boltk-gl { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--boltk-line); }
+html[data-boltk-page="filters"] #refine-home .filternav--item { height: 80.33px; box-sizing: border-box; padding: 9.17px 48px 0 13px !important; margin: 0 !important;
+  display: flex; flex-direction: column; justify-content: flex-start; background: none !important; border: 0 !important; }
+html[data-boltk-page="filters"] #refine-home .filternav--item--label { font-size: 16px !important; line-height: 24px !important; font-weight: 400 !important;
+  color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; margin: 0 !important; padding: 0 !important; }
+html[data-boltk-page="filters"] #refine-home .filternav--item--value { font-size: 16px !important; line-height: 24px !important; margin: 10.15px 0 0 !important; padding: 0 !important;
+  color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)) !important; background: none !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the app's chevron, by the value */
+html[data-boltk-page="filters"] #refine-home .filternav--item::after { content: ""; position: absolute; right: 5px; top: 43.17px; width: 24px; height: 24px;
+  background: rgb(var(--kds-sema-color-on-surface-rgb));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 8 12.75 12 9.5 16' fill='none' stroke='%23000' stroke-width='1.45' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px 24px no-repeat; }
+/* "Buy now" only: one line and a switch (the app's: a light track, a dark knob; on: the colour of the buttons) */
+html[data-boltk-page="filters"] #refine-home li.boltk-toggle .filternav--item { height: 60px; padding-top: 0 !important; justify-content: center; }
+html[data-boltk-page="filters"] #refine-home li.boltk-toggle .filternav--item::after,
+html[data-boltk-page="filters"] #refine-home li.boltk-toggle .filternav--item--value { display: none !important; }
+html[data-boltk-page="filters"] .boltk-switch { position: absolute; right: 16px; top: 14px; width: 52px; height: 32px; border-radius: 16px; box-sizing: border-box;
+  background: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); transition: background-color .15s; }
+html[data-boltk-page="filters"] .boltk-switch::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%;
+  background: rgb(var(--kds-sema-color-surface-rgb)); transition: transform .15s; }
+/* on: the colour of links and choices, the knob in the colour on it, with a tick */
+html[data-boltk-page="filters"] li.boltk-toggle.on .boltk-switch { background: rgb(var(--kds-sema-color-interactive-rgb)); }
+html[data-boltk-page="filters"] li.boltk-toggle.on .boltk-switch::after { transform: translateX(20px); background: rgb(var(--kds-sema-color-on-interactive-rgb)); }
+html[data-boltk-page="filters"] li.boltk-toggle.on .boltk-switch::before { content: ""; position: absolute; z-index: 1; left: 24px; top: 4px; width: 24px; height: 24px;
+  background: rgb(var(--kds-sema-color-interactive-rgb));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.4 12.3l3.6 3.4 7.6-7.4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 24px 24px no-repeat; }
+/* the site's note on the order goes (the order is the app's Sort row) */
+html[data-boltk-page="filters"] #j-sorting-info-overlay { display: none !important; }
+
 /* a chip opens its row on the filter page: the list stays hidden until then */
 html.boltk-row-opening #refine-home { visibility: hidden !important; }
 
-/* the order: a chip with its name, and a sheet to choose it (a dialog: Back closes it) */
-#boltk-chips .sort { display: flex; align-items: center; gap: 6px; padding: 0 14px 0 10px; }
-#boltk-chips .sort svg { width: 18px; height: 18px; }
+/* the sheet to choose the order (the filter page's Sort row; a dialog: Back closes it) */
 #boltk-sort { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; box-sizing: border-box; border: 0; border-radius: 20px 20px 0 0;
   padding: 8px 0 16px; background: rgb(var(--kds-sema-color-surface-rgb)); color: rgb(var(--kds-sema-color-on-surface-rgb)); }
 #boltk-sort::backdrop { background: rgba(0, 0, 0, .45); }

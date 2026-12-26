@@ -58,6 +58,9 @@
     <string name="t_results">Ergebnisse anzeigen</string>
     <string name="t_apply">Übernehmen</string>
     <string name="t_sort">Sortieren</string>
+    <string name="t_sorting">Sortierung</string>
+    <string name="t_fbuynowonly">Nur „Direkt kaufen“</string>
+    <string name="t_reset">Zurücksetzen</string>
     <string name="t_sortbest">Relevanz</string>
     <string name="t_sortnew">Neueste</string>
     <string name="t_sortcheap">Niedrigster Preis</string>

@@ -6,7 +6,6 @@ var BACK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" str
 var SEARCH = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.34" stroke-linecap="round" d="M5.68 11a5.32 5.32 0 1 1 10.65 0 5.32 5.32 0 1 1-10.65 0ZM14.77 14.77l3.06 3.06"/></svg>';
 var CLEAR = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" d="M7.76 7.76l8.48 8.48m0-8.48-8.48 8.48"/></svg>';
 var TUNE = '<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h3m6 0h9M3 16h9m6 0h3"/><circle cx="9" cy="8" r="3"/><circle cx="15" cy="16" r="3"/></g></svg>';
-var SORT = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3 5 6.99h3V14h2V6.99h3L9 3z"/></svg>';
 var SORTS = [['RECOMMENDED', 'sortbest', 'Relevance'], ['SORTING_DATE', 'sortnew', 'Newest'], ['PRICE_AMOUNT', 'sortcheap', 'Lowest price'],
   ['PRICE_AMOUNT_DESC', 'sortdear', 'Highest price'], ['DISTANCE', 'sortnear', 'Distance']];
 function sortNow() {
@@ -14,28 +13,21 @@ function sortNow() {
   return m && SORTS.some(function (o) { return o[0] === m[1]; }) ? m[1] : 'SORTING_DATE';
 }
 function sortName(v) { for (var i = 0; i < SORTS.length; i++) if (SORTS[i][0] === v) return tx[SORTS[i][1]] || SORTS[i][2]; return ''; }
-// a search with a place (".../k0l3331r20"): only then is there a distance to sort by
-function hasPlace() { var m = /l(\d+)(r\d+)?$/.exec(location.pathname); return !!(m && m[1] !== '0'); }
-function sortSheet() {
+// the sheet to choose the order (the filter page's Sort row): pick(order) with the one chosen
+function sortSheet(cur, place, pick) {
   var dl = d.getElementById('boltk-sort');
-  if (!dl) {
-    dl = d.createElement('dialog'); dl.id = 'boltk-sort';
-    var hd = d.createElement('h2'); hd.textContent = tx.sort || 'Sort'; dl.appendChild(hd);
-    SORTS.forEach(function (o) {
-      if (o[0] === 'DISTANCE' && !hasPlace()) return;
-      var b = d.createElement('button'); b.type = 'button'; b.textContent = sortName(o[0]);
-      if (o[0] === sortNow()) b.className = 'on';
-      b.onclick = function () {
-        dl.close();
-        if (o[0] === sortNow()) return;
-        // the same search in the new order, in place of this one (Back doesn't step through orders)
-        location.replace(location.pathname + (o[0] === 'SORTING_DATE' ? '' : '?sortingField=' + o[0]));
-      };
-      dl.appendChild(b);
-    });
-    dl.addEventListener('click', function (e) { if (e.target === dl) dl.close(); }); // outside the sheet
-    d.body.appendChild(dl);
-  }
+  if (dl) dl.remove(); // made again: the choices can change (a place, a distance to sort by)
+  dl = d.createElement('dialog'); dl.id = 'boltk-sort';
+  var hd = d.createElement('h2'); hd.textContent = tx.sort || 'Sort'; dl.appendChild(hd);
+  SORTS.forEach(function (o) {
+    if (o[0] === 'DISTANCE' && !place) return;
+    var b = d.createElement('button'); b.type = 'button'; b.textContent = sortName(o[0]);
+    if (o[0] === cur) b.className = 'on';
+    b.onclick = function () { dl.close(); if (o[0] !== cur) pick(o[0]); };
+    dl.appendChild(b);
+  });
+  dl.addEventListener('click', function (e) { if (e.target === dl) dl.close(); }); // outside the sheet
+  d.body.appendChild(dl);
   dl.showModal();
 }
 // Listings of a desktop result page (DesktopPages) built like the phone page's own cards
@@ -198,6 +190,7 @@ function saveButton() {
 function filters(row) {
   var b = d.querySelector('.filterbutton'), u = b && b.getAttribute('data-href');
   if (!u) return;
+  try { localStorage.setItem('boltk-filtersort', sortNow()); } catch (e) { } // its Sort row starts there
   u = location.origin + u + (typeof row === 'string' ? '#boltk-row=' + encodeURIComponent(row) : '');
   if (app && app.open) app.open(u); else location.href = u;
 }
@@ -236,12 +229,9 @@ function results() {
     if (t[1] && chipOn(t[1])) c.className = 'on'; // set, as the app shows it
     chips.appendChild(c);
   });
-  // the order, as in the app: the phone page only has "newest"; the others come from the desktop page
-  var sort = sortNow(), sc = d.createElement('button'); sc.type = 'button'; sc.className = 'sort';
-  sc.innerHTML = SORT + '<span></span>';
-  sc.lastChild.textContent = sortName(sort);
-  sc.onclick = sortSheet;
-  chips.insertBefore(sc, chips.firstChild);
+  // the order is chosen on the filter page, as in the app: the phone page only has "newest", the
+  // others come from the desktop page
+  var sort = sortNow();
   d.body.appendChild(bar);
   d.body.appendChild(chips);
   // the field in use: the app's search screen (app-look's), with this search's words in it; a
@@ -293,6 +283,7 @@ if (boltk.page === 'filters' && boltk.onBack) boltk.onBack(function () {
 if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () {
   var arg = (location.hash.split('#boltk-row=')[1] || '').split('&');
   var want = decodeURIComponent(arg[0]), forHome = arg[1] === 'home';
+  if (want === 'Direkt kaufen') { history.replaceState(history.state, '', location.pathname + location.search); return; } // a switch
   if (forHome) { // its button only sets the place (app-look made it already, or makes it later)
     h.classList.add('boltk-for-home');
     var lab = d.querySelector('#boltk-sendbar span');
@@ -327,7 +318,7 @@ if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () 
       var form = d.querySelector('form[action="/s-suche-veraendern"]');
       if (forHome && form) { // Home's pin: the site keeps the place; Home shows it, no results open
         var q = []; [].forEach.call(form.elements, function (e) {
-          if (e.name && e.name !== 'q' && (e.type !== 'checkbox' && e.type !== 'radio' || e.checked)) q.push(encodeURIComponent(e.name) + '=' + encodeURIComponent(e.value));
+          if (e.name && e.name !== 'q' && e.name !== 'sortingField' && (e.type !== 'checkbox' && e.type !== 'radio' || e.checked)) q.push(encodeURIComponent(e.name) + '=' + encodeURIComponent(e.value));
         });
         fetch('/s-suche-veraendern?' + q.join('&'), { credentials: 'include' }).catch(function () { }).then(function () {
           try { localStorage.setItem('boltk-place-set', String(Date.now())); } catch (e) { }
@@ -340,6 +331,160 @@ if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () 
     });
   }
 })();
+// The filter page as the app's sheet: the order first, then the site's rows in the app's groups and
+// order, each group a rounded card (the CSS), and "Buy now" as a switch
+var GROUPS = [['boltk-sortrow'], ['refine-home-filter-location', 'refine-home-filter-price', 'refine-home-filter-category'],
+  ['refine-home-filter-buynow', 'refine-home-filter-shipping', 'refine-home-filter-shippingcarrier'], ['attributes'],
+  ['refine-home-filter-postertype', 'refine-home-filter-adtype']];
+function sheet() {
+  var home = d.getElementById('refine-home'), form = d.querySelector('form[action="/s-suche-veraendern"]');
+  if (!home || !form) return;
+  // the site changes its rows (a category's own rows come and go, the values change): done again
+  if (!home.boltkWatched && window.MutationObserver) {
+    home.boltkWatched = 1;
+    var q = 0;
+    new MutationObserver(function () { if (!q) q = setTimeout(function () { q = 0; sheet(); }, 50); })
+      .observe(home, { childList: true, subtree: true, characterData: true });
+  }
+  // a row open (the site's list of places, prices...): Back in the bar, no Reset
+  var row = /^#refine-editor/.test(location.hash);
+  if (h.classList.contains('boltk-filter-row') !== row) h.classList.toggle('boltk-filter-row', row);
+  // its name in the bar (app-look's title): the row last tapped
+  if (!home.boltkNamed) {
+    home.boltkNamed = 1;
+    home.addEventListener('click', function (e) {
+      var lab = e.target.closest && e.target.closest('li') && e.target.closest('li').querySelector('.filternav--item--label');
+      if (lab) h.setAttribute('data-boltk-row', lab.textContent.trim());
+    }, true);
+  }
+  var bt = d.querySelector('#boltk-pagebar .t'), name = row && h.getAttribute('data-boltk-row') || tx.filters || 'Filters';
+  if (bt && bt.textContent !== name) bt.textContent = name;
+  if (!h.classList.contains('boltk-for-home')) { sortRow(home, form); reset(form); } // Home's pin only sets the place
+  buyNow();
+  // no price set: the app's "any" (the site writes " - €")
+  var pv = d.getElementById('refine-home-filter-price-value');
+  if (pv && /^\s*-\s*€\s*$/.test(pv.textContent)) pv.textContent = 'Beliebig';
+  var groups = GROUPS.map(function () { return []; }); groups.push([]); // the last: rows the app doesn't have
+  [].forEach.call(home.querySelectorAll('li'), function (li) {
+    var g = li.parentElement && li.parentElement.id === 'refine-home-attributes-list' ? 3 : -1, k = 0;
+    if (g < 0) GROUPS.forEach(function (ids, i) { var j = ids.indexOf(li.id); if (j >= 0) { g = i; k = j; } });
+    if (g < 0) g = GROUPS.length;
+    groups[g].push([k, li]);
+  });
+  var n = 0, top = true;
+  groups.forEach(function (g) {
+    // in the app's order (the category's own rows as the site has them); rows the site hides don't count
+    var rows = g.sort(function (a, b) { return a[0] - b[0]; }).map(function (r) { return r[1]; })
+      .filter(function (li) { return li.getClientRects().length > 0; });
+    rows.forEach(function (li, i) {
+      if (li.style.order !== String(n)) li.style.order = String(n);
+      n++;
+      li.classList.toggle('boltk-gf', i === 0);
+      li.classList.toggle('boltk-gl', i === rows.length - 1);
+      li.classList.toggle('boltk-gtop', i === 0 && top);
+    });
+    if (rows.length) top = false;
+  });
+}
+// the order, as the results had it (the results' own page only has "newest"; the rest comes from the desktop
+// page): sent along with the filters, and the app keeps it for the results (MainActivity.filtersDone)
+function sortRow(home, form) {
+  var inp = form.querySelector('input[name=sortingField]');
+  if (!inp) {
+    inp = d.createElement('input'); inp.type = 'hidden'; inp.name = 'sortingField';
+    var v = ''; try { v = localStorage.getItem('boltk-filtersort') || ''; } catch (e) { }
+    inp.value = SORTS.some(function (o) { return o[0] === v; }) ? v : 'SORTING_DATE';
+    form.appendChild(inp);
+    // the distance needs a place: without one the results come newest first
+    form.addEventListener('submit', function () {
+      var loc = form.querySelector('input[name=locationId]');
+      if (inp.value === 'DISTANCE' && (!loc || !loc.value || loc.value === '0')) inp.value = 'SORTING_DATE';
+    }, true);
+  }
+  var li = d.getElementById('boltk-sortrow');
+  if (!li) {
+    var nav = d.createElement('nav'); nav.className = 'filternav'; nav.id = 'boltk-sortnav';
+    nav.innerHTML = '<ul class="filternav--list"><li id="boltk-sortrow"><div class="filternav--item">'
+      + '<strong class="filternav--item--label"></strong><div class="filternav--item--value"></div></div></li></ul>';
+    li = nav.querySelector('li');
+    li.querySelector('strong').textContent = tx.sorting || 'Sort by';
+    li.onclick = function (e) {
+      e.stopPropagation();
+      var loc = form.querySelector('input[name=locationId]');
+      sortSheet(inp.value, !!(loc && loc.value && loc.value !== '0'), function (v) {
+        inp.value = v;
+        li.querySelector('.filternav--item--value').textContent = sortName(v);
+        sheet();
+      });
+    };
+    home.insertBefore(nav, home.firstChild);
+  }
+  var val = li.querySelector('.filternav--item--value');
+  if (val.textContent !== sortName(inp.value)) val.textContent = sortName(inp.value);
+}
+// Reset in the bar, as in the app: every filter back to none (the words stay), the order to newest; it
+// lights up once something is set. The rows show it at once; "Show results" sends it.
+var BASE = { locationId: '0', distance: '0', categoryId: '0', minPrice: '', maxPrice: '', adType: '', posterType: '', buyNowOnly: 'false',
+  shippable: '', shippingCarrier: '', sortingField: 'SORTING_DATE' };
+var NONE = { location: 'Ganz Deutschland', category: 'Alle Kategorien', price: 'Beliebig', adtype: 'Beliebig', postertype: 'Beliebig',
+  shipping: 'Beliebig', shippingcarrier: 'Beliebig' };
+function filtered(form) {
+  return [].some.call(form.elements, function (e) {
+    if (!e.name || e.name === 'q' || e.type === 'number') return false;
+    return !/^(|0|false|SORTING_DATE)$/.test(e.value); // (the site leaves some empty, others 0 or false)
+  });
+}
+function reset(form) {
+  var bar = d.getElementById('boltk-pagebar');
+  if (!bar) return;
+  var b = bar.querySelector('.reset');
+  if (!b) {
+    b = d.createElement('button'); b.type = 'button'; b.className = 'reset'; b.textContent = tx.reset || 'Reset';
+    b.onclick = function () {
+      [].forEach.call(form.elements, function (e) {
+        if (!e.name || e.name === 'q') return;
+        e.value = e.name in BASE ? BASE[e.name] : '';
+      });
+      Object.keys(NONE).forEach(function (k) { var v = d.getElementById('refine-home-filter-' + k + '-value'); if (v) v.textContent = NONE[k]; });
+      var at = d.getElementById('refine-home-attributes-list');
+      if (at) at.textContent = ''; // a category's own rows: no category now
+      var sr = d.getElementById('boltk-sortrow');
+      if (sr) sr.querySelector('.filternav--item--value').textContent = sortName('SORTING_DATE');
+      sheet();
+    };
+    bar.appendChild(b);
+  }
+  var on = filtered(form);
+  if (b.disabled === on) b.disabled = !on;
+}
+// "Buy now" only or not: a switch in its row, as in the app (the site's field: true or false)
+function buyNow() {
+  var li = d.getElementById('refine-home-filter-buynow'), inp = d.getElementById('buynowonly-editor-input');
+  if (!li || !inp) return;
+  var sw = li.querySelector('.boltk-switch');
+  if (!sw) {
+    li.classList.add('boltk-toggle');
+    sw = d.createElement('span'); sw.className = 'boltk-switch'; sw.setAttribute('role', 'switch');
+    sw.setAttribute('aria-label', tx.fbuynowonly || 'Buy now only');
+    li.querySelector('.filternav--item').appendChild(sw);
+    // before the site's own handler (it would open the row's choices)
+    li.addEventListener('click', function (e) {
+      e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault();
+      inp.value = inp.value === 'true' ? 'false' : 'true';
+      sheet();
+    }, true);
+  }
+  var lab = li.querySelector('.filternav--item--label'), want = tx.fbuynowonly || 'Buy now only';
+  if (lab && lab.textContent !== want) lab.textContent = want;
+  var on = inp.value === 'true';
+  li.classList.toggle('on', on);
+  if (sw.getAttribute('aria-checked') !== String(on)) sw.setAttribute('aria-checked', String(on));
+}
+if (boltk.page === 'filters') {
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', sheet); else sheet();
+  boltk.once('filter-sheet', function () { addEventListener('hashchange', function () { setTimeout(sheet, 0); }); });
+}
+
 // A listing's similar listings and a seller's ads (the same cards): Direkt kaufen as the app's chip there too
 if (boltk.page === 'item' || boltk.page === 'member') (function () {
   function chips() {

@@ -88,6 +88,11 @@
   button (not on the website) before the filter.
 - Favourites with nothing saved: the picture as large as the app's, in the middle and without the
   shadow under it, so the heading, the text and the button sit where the app has them.
+- The filter page as the app's sheet: a handle, the title in the middle and Reset at the right
+  (lit once something is set); the order first, as in the app (it moved there from the results'
+  chips); the rows in the app's groups and order as rounded cards, each name over its value with
+  a chevron; "Buy now only" as a switch. The empty band under its bar is gone, and an open row
+  (a place, a price) has its name and Back in the bar.
 
 ## 0.1.6 (2026-12-26)
 

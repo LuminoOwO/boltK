@@ -206,6 +206,9 @@
     <string name="t_results">Show results</string>
     <string name="t_apply">Apply</string>
     <string name="t_sort">Sort</string>
+    <string name="t_sorting">Sort by</string>
+    <string name="t_fbuynowonly">Buy now only</string>
+    <string name="t_reset">Reset</string>
     <string name="t_sortbest">Relevance</string>
     <string name="t_sortnew">Newest</string>
     <string name="t_sortcheap">Lowest price</string>
