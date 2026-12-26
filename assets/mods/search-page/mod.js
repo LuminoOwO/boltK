@@ -114,6 +114,10 @@ function cards() {
   [].forEach.call(d.querySelectorAll('#srp-results li[data-adid]'), function (li) {
     var dt = li.querySelector('.adlist--item--info--date');
     if (dt && !dt.hasAttribute('data-boltk-date')) { var o = dt.textContent.trim(); dt.setAttribute('data-boltk-date', o); dt.textContent = shortDate(o); }
+    // a description the site cut in the middle of a tag swallows the price (and the tags) after it:
+    // they go back under the title, where the app has them
+    var desc = li.querySelector('.adlist--item--description');
+    if (desc) [].forEach.call(desc.querySelectorAll('.adlist--item--price, .adlist--item--attributes'), function (e) { desc.parentNode.appendChild(e); });
     var ib = li.querySelector('.adlist--item--imagebox');
     if (ib && /\btopad\b|-topad\b/.test(li.className) && !ib.querySelector('.boltk-top')) {
       var b = d.createElement('span'); b.className = 'boltk-top'; b.textContent = 'TOP'; ib.appendChild(b);
