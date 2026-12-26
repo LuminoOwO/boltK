@@ -180,7 +180,9 @@ if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) 
     if (site && form) { site.value = inp.value; form.submit(); }
   };
   var chips = d.createElement('div'); chips.id = 'boltk-chips';
-  [[tx.location || 'Location', 'Ort'], [tx.category || 'Category', 'Kategorie'], [tx.price || 'Price', 'Preis'], [tx.filters || 'Filters']].forEach(function (t) {
+  [[tx.location || 'Location', 'Ort'], [tx.category || 'Category', 'Kategorie'], [tx.price || 'Price', 'Preis'],
+    [tx.fship || 'Shipping', 'Versand'], [tx.fbuynow || 'Buy now', 'Direkt kaufen'], [tx.fseller || 'Seller', 'Anbieter'],
+    [tx.fadtype || 'Offer type', 'Angebotstyp'], [tx.filters || 'Filters']].forEach(function (t) {
     var c = d.createElement('button'); c.type = 'button'; c.textContent = t[0]; c.onclick = function () { filters(t[1]); }; chips.appendChild(c);
   });
   // the order, as in the app: the phone page only has "newest"; the others come from the desktop page
@@ -232,9 +234,10 @@ if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () 
   };
   // the site makes its rows work some time after the page has loaded: until the row shows, tap again
   (function tap(n) {
-    var hit = [].filter.call(d.querySelectorAll('form[action="/s-suche-veraendern"] *'), function (e) {
-      return e.childElementCount === 0 && e.textContent.trim() === want;
-    })[0];
+    // the row's own label (the same words can stand in a row's choices too)
+    var same = function (e) { return e.childElementCount === 0 && e.textContent.trim() === want; };
+    var hit = [].filter.call(d.querySelectorAll('form[action="/s-suche-veraendern"] .filternav--item--label'), same)[0]
+      || [].filter.call(d.querySelectorAll('form[action="/s-suche-veraendern"] *'), same)[0];
     if (hit && d.readyState === 'complete') {
       if (shown()) { h.classList.remove('boltk-row-opening'); scrollTo(0, 0); return applied(); }
       if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);

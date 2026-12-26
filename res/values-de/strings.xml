@@ -26,6 +26,10 @@
     <string name="t_adcount">{n} Anzeigen</string>
     <string name="t_savesearch">Suche speichern</string>
     <string name="t_yesterday">Gestern</string>
+    <string name="t_fship">Versand</string>
+    <string name="t_fbuynow">Direkt kaufen</string>
+    <string name="t_fseller">Anbieter</string>
+    <string name="t_fadtype">Angebotstyp</string>
     <string name="t_searchsaved">Suche gespeichert</string>
     <string name="t_message">Nachricht</string>
     <string name="t_results">Ergebnisse anzeigen</string>
