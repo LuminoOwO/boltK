@@ -323,6 +323,8 @@ public class MainActivity extends Activity {
                         + ",plusprotect:" + jsString(getString(R.string.t_plusprotect))
                         + ",since:" + jsString(getString(R.string.t_since))
                         + ",adcount:" + jsString(getString(R.string.t_adcount))
+                        + ",savesearch:" + jsString(getString(R.string.t_savesearch))
+                        + ",searchsaved:" + jsString(getString(R.string.t_searchsaved))
                         + ",results:" + jsString(getString(R.string.t_results))
                         + ",apply:" + jsString(getString(R.string.t_apply))
                         + ",sort:" + jsString(getString(R.string.t_sort))

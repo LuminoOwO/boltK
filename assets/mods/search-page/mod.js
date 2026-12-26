@@ -87,6 +87,44 @@ function sorted(sort) {
   };
   app.sortedResults(location.href);
 }
+// "Save search" at the bottom, as in the app. The phone page has none; the site's desktop button
+// posts the search to /m-suche-abonnieren.json (and the same to /m-suche-loeschen.json to delete it)
+var SAVE = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 16v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6zm-4 5c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2z"/></svg>';
+function saveButton() {
+  var form = d.getElementById('headerbar-search'), csrf = d.querySelector('meta[name=_csrf]');
+  if (!form || !csrf || d.getElementById('boltk-save')) return;
+  var key = 'boltk-saved:' + location.pathname + location.search;
+  var v = function (n) { var e = form.querySelector('[name=' + n + ']'); return e ? e.value : ''; };
+  var body = function () {
+    var q = { keywords: v('q'), categoryId: v('categoryId'), locationId: v('locationId'), radius: v('distance'), sortingField: sortNow(),
+      adType: v('adType'), posterType: v('posterType'), pageNum: '1', action: 'find', minPrice: v('minPrice'), maxPrice: v('maxPrice'), buyNowEnabled: 'false' };
+    return Object.keys(q).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&');
+  };
+  var b = d.createElement('button'); b.type = 'button'; b.id = 'boltk-save';
+  b.innerHTML = SAVE + '<span></span>';
+  var show = function () {
+    var on = localStorage.getItem(key) === '1';
+    b.classList.toggle('on', on);
+    b.lastChild.textContent = on ? (tx.searchsaved || 'Search saved') : (tx.savesearch || 'Save search');
+  };
+  show();
+  b.onclick = function () {
+    if (d.getElementById('login-area') && !d.getElementById('logout-area')) { // signed out: sign in first
+      var u = location.origin + '/m-einloggen.html?targetUrl=' + encodeURIComponent(location.pathname + location.search);
+      if (app && app.open) app.open(u); else location.href = u;
+      return;
+    }
+    var on = localStorage.getItem(key) === '1';
+    b.disabled = true;
+    fetch(on ? '/m-suche-loeschen.json' : '/m-suche-abonnieren.json', { method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'x-csrf-token': csrf.content }, body: body() })
+      .then(function (r) {
+        if (!r.ok) throw 0;
+        if (on) localStorage.removeItem(key); else localStorage.setItem(key, '1');
+      }).catch(function () { }).then(function () { b.disabled = false; show(); });
+  };
+  d.body.appendChild(b);
+}
 // the site's filter page (its filter button only has the address); a chip opens it at its own row
 function filters(row) {
   var b = d.querySelector('.filterbutton'), u = b && b.getAttribute('data-href');
@@ -128,6 +166,7 @@ if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) 
   d.body.appendChild(bar);
   d.body.appendChild(chips);
   if (sort !== 'SORTING_DATE') sorted(sort);
+  saveButton();
 }
 
 // Back on the filter page closes an open row first (the site shows it by the address's #part only),

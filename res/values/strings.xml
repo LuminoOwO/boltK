@@ -171,6 +171,8 @@
     <string name="t_plusprotect">Plus buyer protection</string>
     <string name="t_since">Active since {date}</string>
     <string name="t_adcount">{n} listings</string>
+    <string name="t_savesearch">Save search</string>
+    <string name="t_searchsaved">Search saved</string>
     <string name="t_message">Message</string>
     <string name="t_results">Show results</string>
     <string name="t_apply">Apply</string>

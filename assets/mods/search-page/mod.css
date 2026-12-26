@@ -60,3 +60,11 @@ html.boltk-row-opening #refine-home { visibility: hidden !important; }
 #boltk-sort button.on::after { border: 6px solid rgb(var(--kds-sema-color-interactive-rgb)); }
 /* while the listings in the chosen order come: the newest-first ones don't show */
 html.boltk-sorting #srp-results li { visibility: hidden; }
+
+/* "Save search" floating at the bottom, as in the app */
+#boltk-save { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2147481000; display: flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 20px 0 16px; border: 0; border-radius: 22px; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap;
+  background: rgb(var(--kds-sema-color-primary-rgb)); color: rgb(var(--kds-sema-color-on-primary-rgb)); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+#boltk-save svg { width: 20px; height: 20px; }
+#boltk-save.on { background: rgb(var(--kds-sema-color-surface-subdued-rgb)); color: rgb(var(--kds-sema-color-interactive-rgb)); }
+#boltk-save:disabled { opacity: .6; }
