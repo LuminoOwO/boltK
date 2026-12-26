@@ -257,6 +257,8 @@ final class Placeholder {
     }
 
     boolean slide = true;
+    /** The next cover rises from the bottom with its page (the filter page) instead of sliding in. */
+    boolean rise;
 
     /**
      * The page shown in w starts loading a new document (the site went on to the same page again, a
@@ -348,7 +350,8 @@ final class Placeholder {
         card.setVisibility(card.info != null ? View.VISIBLE : View.GONE);
         card.invalidate();
         final int my = ++token;
-        final boolean slideNow = slide && Animations.on(a, "slide");
+        final boolean slideNow = slide && Animations.on(a, "slide"), riseNow = rise;
+        rise = false;
         photo.setImageDrawable(null);
         view.animate().cancel();
         // The photo is in the image cache (the card shows it): wait a moment for it, so the first frame
@@ -360,10 +363,15 @@ final class Placeholder {
                 done = true;
                 view.setAlpha(1f);
                 view.setVisibility(View.VISIBLE);
-                if (slideNow) {
+                view.setTranslationX(0f);
+                view.setTranslationY(0f);
+                if (slideNow && riseNow) { // as the filter page rises (a sheet in the app)
+                    view.setTranslationY(a.content.getHeight());
+                    view.animate().translationY(0).setDuration(MainActivity.RISE_MS).setInterpolator(MainActivity.RISE).start();
+                } else if (slideNow) {
                     view.setTranslationX(a.content.getWidth() * 0.25f);
                     view.animate().translationX(0).setDuration(180).start(); // as the page slides in
-                } else view.setTranslationX(0f);
+                }
             }
         };
         if (url == null) start.run(); else a.ui.postDelayed(start, 80);

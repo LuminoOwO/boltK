@@ -67,7 +67,7 @@ also copy a folder there over USB or adb.
 ## Writing CSS
 
 - The page has `html.boltk` and `html[data-boltk-page=...]` with one of `home`, `search`,
-  `catalog` (results and categories), `item`, `member`, `inbox`, `favourites`, `searches`, `mine`,
+  `catalog` (results and categories), `filters`, `item`, `member`, `inbox`, `favourites`, `searches`, `mine`,
   `settings`, `sell`, `consent`, `other`.
 - Dark mode is `html[data-theme="dark"]`. Use the site's colour tokens so both themes work, always
   in their `-rgb` form, e.g. `rgb(var(--kds-sema-color-surface-rgb))` (page background),
@@ -75,6 +75,9 @@ also copy a folder there over USB or adb.
   (links and accents); `rgba(var(--kds-sema-color-on-surface-rgb), .14)` makes a divider.
 - The site has older pages (ids and `adlist--item`-style classes) and newer ones (Tailwind classes).
   Prefer ids; match Tailwind classes with `[class*="..."]`.
+- While a mod shows something that isn't the page's usual first screen (a part of the page opened
+  over it), it can set `html.boltk-no-outline`: the Loading outlines mod then doesn't measure the
+  page for the next time.
 
 ## Writing JS
 

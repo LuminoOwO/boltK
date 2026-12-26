@@ -513,6 +513,7 @@
   function outline() {
     var W = innerWidth, H = innerHeight;
     if (!W || !H || (d.scrollingElement || h).scrollTop > 4 || d.visibilityState === 'hidden') return;
+    if (h.classList.contains('boltk-no-outline')) return; // a mod has something open that isn't the page's usual first screen
     var out = [], max = 400, rg = d.createRange();
     var R = function (v) { return Math.round(v * 10) / 10; };
     var seen = function (e) { return !e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };

@@ -218,12 +218,35 @@ function saveButton() {
   d.body.appendChild(b);
 }
 // the site's filter page (its filter button only has the address); a chip opens it at its own row
-function filters(row) {
+function filterUrl(row) {
   var b = d.querySelector('.filterbutton'), u = b && b.getAttribute('data-href');
-  if (!u) return;
+  if (!u) return null;
   try { localStorage.setItem('boltk-filtersort', sortNow()); } catch (e) { } // its Sort row starts there
-  u = location.origin + u + (typeof row === 'string' ? '#boltk-row=' + encodeURIComponent(row) : '');
+  return location.origin + u + (typeof row === 'string' ? '#boltk-row=' + encodeURIComponent(row) : '');
+}
+function filters(row) {
+  var u = filterUrl(row);
+  if (!u) return;
   if (app && app.open) app.open(u); else location.href = u;
+}
+// the filter page starts loading when a finger rests on its button or a chip (not a scroll of the
+// chips), as a listing does: by the time the finger is up it is on its way
+function preTouch(el, row) {
+  if (!app || !app.preload) return;
+  var pre = null, sx = 0, sy = 0;
+  el.addEventListener('touchstart', function (e) {
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    clearTimeout(pre);
+    pre = setTimeout(function () { var u = filterUrl(row); pre = 'sent'; if (u) app.preload(u); }, 70);
+  }, { passive: true });
+  el.addEventListener('touchmove', function (e) {
+    if (!pre) return;
+    var t = e.touches[0];
+    if (Math.abs(t.clientX - sx) + Math.abs(t.clientY - sy) < 12) return;
+    if (pre === 'sent') app.cancelPreload(); else clearTimeout(pre);
+    pre = null;
+  }, { passive: true });
+  el.addEventListener('touchend', function () { if (pre !== 'sent') clearTimeout(pre); pre = null; }, { passive: true });
 }
 // The results page as the app's. Built once its parts are all there: boltK's first pass can come while
 // the page is still arriving (a page loaded again by Back, from the cache), with no field and no list yet.
@@ -246,6 +269,7 @@ function results() {
   bar.querySelector('.x').onclick = function () { inp.value = ''; inp.focus(); };
   bar.querySelector('.tune').setAttribute('aria-label', tx.filters || 'Filters');
   bar.querySelector('.tune').onclick = function () { filters(); };
+  preTouch(bar.querySelector('.tune'));
   // a new search keeps the filters: the site's own form sends it
   bar.querySelector('form').onsubmit = function (e) {
     e.preventDefault();
@@ -265,6 +289,7 @@ function results() {
       if (on && e.target.closest('.x')) return refilter(c, CHIP_OFF[t[2]]);
       filters(t[2]);
     };
+    if (t[2] !== 'Direkt kaufen') preTouch(c, t[2]);
     chips.appendChild(c);
   });
   // the order is chosen on the filter page, as in the app: the phone page only has "newest", the
@@ -386,7 +411,7 @@ function sheet() {
   }
   // a row open (the site's list of places, prices...): Back in the bar, no Reset
   var row = /^#refine-editor/.test(location.hash);
-  if (h.classList.contains('boltk-filter-row') !== row) h.classList.toggle('boltk-filter-row', row);
+  if (h.classList.contains('boltk-filter-row') !== row) { h.classList.toggle('boltk-filter-row', row); h.classList.toggle('boltk-no-outline', row); }
   // its name in the bar (app-look's title): the row last tapped
   if (!home.boltkNamed) {
     home.boltkNamed = 1;

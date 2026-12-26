@@ -92,7 +92,9 @@
   (lit once something is set); the order first, as in the app (it moved there from the results'
   chips); the rows in the app's groups and order as rounded cards, each name over its value with
   a chevron; "Buy now only" as a switch. The empty band under its bar is gone, and an open row
-  (a place, a price) has its name and Back in the bar.
+  (a place, a price) has its name and Back in the bar. It rises from the bottom over the results
+  and goes down again, as the app's sheet does, and starts loading as a finger rests on the
+  filter button or a chip.
 - The results' chips as the app's: the filters set come first, filled, each with an X that takes
   it off; "Direkt kaufen" goes on and off with one tap; shipping and parcel service have a chip
   each, the seller and offer type only show once set, and the extra Filters chip is gone (the

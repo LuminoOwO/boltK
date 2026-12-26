@@ -756,22 +756,33 @@ public class MainActivity extends Activity {
         live(l);
         trim();
         String path = Uri.parse(url).getPath();
-        if (path != null && path.startsWith("/s-") && !path.startsWith("/s-anzeige/")) placeholder.grid(l.web);
+        // the filter page rises from the bottom over the results, as the app's sheet does
+        final boolean sheet = "filters".equals(Skeleton.kind(url));
+        placeholder.rise = sheet;
+        if (path != null && path.startsWith("/s-") && !path.startsWith("/s-anzeige/") && !sheet) placeholder.grid(l.web);
         else placeholder.cover(l.web); // an item card replaces it with its photo and texts (openCard)
         final WebView slid = l.web;
         // the page slides in from the side (Animations mod; else it is just there)
         boolean anim = Animations.on(this, "slide");
-        l.web.setTranslationX(anim ? content.getWidth() * 0.25f : 0f);
-        slid.animate().translationX(0).setDuration(anim ? 180 : 0).withEndAction(new Runnable() {
-            @Override public void run() { refresh(); }
-        }).start();
+        if (sheet) {
+            l.web.setTranslationY(anim ? content.getHeight() : 0f);
+            slid.animate().translationY(0).setDuration(anim ? RISE_MS : 0).setInterpolator(RISE).withEndAction(new Runnable() {
+                @Override public void run() { refresh(); }
+            }).start();
+        } else {
+            l.web.setTranslationX(anim ? content.getWidth() * 0.25f : 0f);
+            slid.animate().translationX(0).setDuration(anim ? 180 : 0).withEndAction(new Runnable() {
+                @Override public void run() { refresh(); }
+            }).start();
+        }
         // if anything stops the slide halfway, the page would stay offset with the one under showing
         ui.postDelayed(new Runnable() {
             @Override public void run() {
                 Layer t = top(tab);
-                if (t == null || t.web != slid || slid.getTranslationX() == 0f) return;
+                if (t == null || t.web != slid || slid.getTranslationX() == 0f && slid.getTranslationY() == 0f) return;
                 slid.animate().cancel();
                 slid.setTranslationX(0f);
+                slid.setTranslationY(0f);
                 refresh();
             }
         }, 600);
@@ -911,7 +922,12 @@ public class MainActivity extends Activity {
         if (l.web == null) { refresh(); return; }
         freeze(l.web); // the bottom bar may come back under it as it slides out
         if (!Animations.on(this, "slide")) { destroy(l); refresh(); return; }
-        l.web.animate().translationX(content.getWidth() * 0.25f).alpha(0f).setDuration(160).withEndAction(new Runnable() {
+        if ("filters".equals(Skeleton.kind(l.web.getUrl()))) // the filter page goes down again, as the app's sheet
+            l.web.animate().translationY(content.getHeight()).setDuration(200)
+                    .setInterpolator(new android.view.animation.AccelerateInterpolator(1.5f)).withEndAction(new Runnable() {
+                @Override public void run() { destroy(l); }
+            }).start();
+        else l.web.animate().translationX(content.getWidth() * 0.25f).alpha(0f).setDuration(160).withEndAction(new Runnable() {
             @Override public void run() { destroy(l); }
         }).start();
         refresh(l);
@@ -1128,6 +1144,10 @@ public class MainActivity extends Activity {
     static final java.util.LinkedHashMap<String, String> SORTED = new java.util.LinkedHashMap<String, String>(16, 0.75f, true) {
         @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, String> e) { return size() > 12; }
     };
+    /** The filter page's rise from the bottom (the app's sheet), and its easing. */
+    static final int RISE_MS = 250;
+    static final android.view.animation.Interpolator RISE = new android.view.animation.DecelerateInterpolator(1.5f);
+
     static final java.util.regex.Pattern SORTS = java.util.regex.Pattern.compile("RECOMMENDED|SORTING_DATE|PRICE_AMOUNT|PRICE_AMOUNT_DESC|DISTANCE");
 
     /**
