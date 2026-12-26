@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6 (2026-12-26)
+
+- A heart tapped on a card could turn itself off again a moment later while the page stayed open
+  (the listing was saved all the same, and a second tap took it out again). The page now keeps
+  one list of what is saved.
+
 ## 0.1.5 (2026-12-26)
 
 - Going Back to search results could show them half built (an empty search field, the cards and

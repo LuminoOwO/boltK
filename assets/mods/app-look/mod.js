@@ -228,24 +228,26 @@ boltk.once('app-look', function () {
 // site's own watchlist (the heart on a listing does the same); which ads are saved comes from
 // Favourites, read again at most once a minute.
 var HEART = '<svg viewBox="0 0 24 24"><path d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
-var savedIds = null;
+// (one list for the document: every pass of this mod sees the same, or an older pass's observer would
+// set a heart back to what its own copy said)
+var SAVED = window.__boltkSaved || (window.__boltkSaved = { ids: null });
 function savedLoad(done) {
   try {
     var c = JSON.parse(sessionStorage.getItem('boltk-saved') || 'null');
-    if (c && Date.now() - c.t < 60000) { savedIds = c.ids; return done(); }
+    if (c && Date.now() - c.t < 60000) { SAVED.ids = c.ids; return done(); }
   } catch (e) { }
   fetch('/m-merkliste.html', { credentials: 'include' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     var ids = {}, re = /&quot;id&quot;:\[0,(\d{7,})\]/g, m;
     while ((m = re.exec(t))) ids[m[1]] = 1;
-    savedIds = ids; savedStore(); done();
-  }).catch(function () { savedIds = savedIds || {}; done(); });
+    SAVED.ids = ids; savedStore(); done();
+  }).catch(function () { SAVED.ids = SAVED.ids || {}; done(); });
 }
-function savedStore() { try { sessionStorage.setItem('boltk-saved', JSON.stringify({ t: Date.now(), ids: savedIds })); } catch (e) { } }
+function savedStore() { try { sessionStorage.setItem('boltk-saved', JSON.stringify({ t: Date.now(), ids: SAVED.ids })); } catch (e) { } }
 function csrf() { var m = d.querySelector('meta[name="_csrf"]'); return m ? m.content : null; }
 function toggleSaved(id, btn) {
-  var on = !savedIds[id], tok = csrf();
+  var on = !SAVED.ids[id], tok = csrf();
   if (!tok) return;
-  if (on) savedIds[id] = 1; else delete savedIds[id];
+  if (on) SAVED.ids[id] = 1; else delete SAVED.ids[id];
   btn.classList.toggle('on', on); savedStore();
   fetch(on ? '/merkliste-anzeige-hinzufuegen' : '/merkliste-anzeige-loeschen', {
     method: 'POST', credentials: 'include', body: 'adId=' + encodeURIComponent(id),
@@ -254,14 +256,14 @@ function toggleSaved(id, btn) {
     if (!r.ok) throw 0;
     try { localStorage.setItem('boltk-fav-at', String(Date.now())); } catch (e) { }
   }).catch(function () {
-    if (on) delete savedIds[id]; else savedIds[id] = 1;
+    if (on) delete SAVED.ids[id]; else SAVED.ids[id] = 1;
     btn.classList.toggle('on', !on); savedStore();
   });
 }
 // Favourites on screen again: the site makes the page on its server, so what was saved since it loaded
 // (a listing in another tab, a search) isn't on it. As the app's lists are always fresh, it loads
 // again then, or when it has been away for five minutes.
-if (boltk.page === 'favourites' || boltk.page === 'searches') (function () {
+if (boltk.page === 'favourites' || boltk.page === 'searches') boltk.once('fav-fresh', function () {
   var key = boltk.page === 'favourites' ? 'boltk-fav-at' : 'boltk-searches-at', loaded = Date.now();
   d.addEventListener('visibilitychange', function () {
     if (d.visibilityState !== 'visible') return;
@@ -269,12 +271,12 @@ if (boltk.page === 'favourites' || boltk.page === 'searches') (function () {
     try { at = +localStorage.getItem(key) || 0; } catch (e) { }
     if (at > loaded || Date.now() - loaded > 300000) location.reload();
   });
-})();
+});
 function hearts() {
   if (!csrf()) return; // signed out (or a page without the site's forms): no hearts
   var cards = d.querySelectorAll('#srp-results li[data-adid] .adlist--item--imagebox, #boltk-feed a[data-adid] .ph');
   if (!cards.length) return;
-  if (!savedIds) return savedLoad(hearts);
+  if (!SAVED.ids) return savedLoad(hearts);
   [].forEach.call(cards, function (box) {
     var card = box.closest('[data-adid]'), id = card && card.getAttribute('data-adid');
     var b = box.querySelector('.boltk-heart');
@@ -285,13 +287,15 @@ function hearts() {
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); toggleSaved(id, b); }, true);
       box.appendChild(b);
     }
-    b.classList.toggle('on', !!savedIds[id]);
+    b.classList.toggle('on', !!SAVED.ids[id]);
   });
 }
 if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', hearts); else hearts();
-if (window.MutationObserver) {
-  var heartQ = 0;
-  new MutationObserver(function () { if (!heartQ) heartQ = setTimeout(function () { heartQ = 0; hearts(); }, 250); })
-    .observe(d.documentElement, { childList: true, subtree: true });
-}
-addEventListener('pageshow', function () { savedIds = null; hearts(); });
+boltk.once('hearts', function () {
+  if (window.MutationObserver) {
+    var heartQ = 0;
+    new MutationObserver(function () { if (!heartQ) heartQ = setTimeout(function () { heartQ = 0; hearts(); }, 250); })
+      .observe(d.documentElement, { childList: true, subtree: true });
+  }
+  addEventListener('pageshow', function () { SAVED.ids = null; hearts(); });
+});
