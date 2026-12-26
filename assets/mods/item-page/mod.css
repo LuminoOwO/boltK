@@ -64,9 +64,9 @@ html[data-boltk-page="item"] .ctacontainer { position: fixed !important; left: 0
 html[data-boltk-page="item"] .ctacontainer--cta { flex: 1 !important; height: 48px !important; border-radius: 24px !important; font-size: 16px !important; font-weight: 600 !important; margin: 0 !important; width: auto !important; }
 html[data-boltk-page="item"] .ctacontainer--cta:only-child, html[data-boltk-page="item"] .ctacontainer:not(:has(#vip-buy-now)) #vip-contact-mail {
   background: rgb(var(--kds-sema-color-primary-rgb)) !important; color: rgb(var(--kds-sema-color-on-primary-rgb)) !important; border-color: transparent !important; }
-/* The photos as the app has them, from the top of the screen (under the status bar): as tall as the
-   first photo is at full width, up to a square (mod.js measures it; until then a square). A photo
-   shorter than that is shown whole, with the page's background under it down to the card. */
+/* The photos as the app has them, from the top of the screen (under the status bar): a square, or for
+   a business as tall as its first photo is at full width (mod.js measures it), shown whole, with the
+   page's background under it down to the card. */
 html[data-boltk-page="item"] { --boltk-ph: min(100vw, calc(70vh + var(--boltk-sb, 0px))); --boltk-pb: var(--boltk-ph); }
 html[data-boltk-page="item"] #vip-ad-picture-box, html[data-boltk-page="item"] #vip-ad-picture-list, html[data-boltk-page="item"] #vip-ad-picture-list > li { height: var(--boltk-pb) !important; max-height: none !important; }
 html[data-boltk-page="item"] #vip-ad-picture-list > li img { width: 100% !important; height: var(--boltk-ph) !important; object-fit: cover !important; max-height: none !important; }

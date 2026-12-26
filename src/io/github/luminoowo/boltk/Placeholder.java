@@ -36,8 +36,11 @@ final class Placeholder {
     String photoUrl;
     Bitmap photoBmp;
     boolean gridMode;
-    /** The tapped card's photo shape (height / width; 0 not known yet), its page's status bar inset (px). */
-    float ratio;
+    /**
+     * The listing's photo and photo box heights as its page has them (CSS px; 0 until the page says,
+     * then a square as for a private seller), and its status bar inset (px).
+     */
+    float boxPh, boxPb;
     int sbPx;
     /** The last listing's outline as measured (its width in CSS px), before it is fitted to this photo. */
     Skeleton.Shape[] itemShapes;
@@ -57,7 +60,7 @@ final class Placeholder {
             @Override protected void onMeasure(int w, int h) {
                 int width = MeasureSpec.getSize(w);
                 float d = getResources().getDisplayMetrics().density;
-                setMeasuredDimension(width, Math.round(photoBox(ratio, width, MeasureSpec.getSize(h), sbPx, d)[0]));
+                setMeasuredDimension(width, Math.round(boxPh > 0 ? boxPh * d : photoBox(0, width, MeasureSpec.getSize(h), sbPx, d)[0]));
             }
         };
         photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -257,7 +260,7 @@ final class Placeholder {
      * The listing's photo and photo box heights, as the item-page mod makes them (fitPhoto): as tall as
      * the photo is at w wide (r: height / width), with room for 36 CSS px (css: px per CSS px) under it
      * down to the card; at most a square, or 70 % of the page's height h plus its status bar sb.
-     * r not known: that most (the page's start too).
+     * r 0: that most (a private seller's, and the page's start).
      */
     static float[] photoBox(float r, float w, float h, float sb, float css) {
         float cap = Math.min(w, h * 0.7f + sb);
@@ -277,7 +280,7 @@ final class Placeholder {
         for (Skeleton.Shape s : sh) if (s.type == 'i' && s.y < 1 && s.w > cssw * 0.9f) { g = s; break; }
         if (g == null) return sh;
         float k = view.getWidth() / cssw, hc = view.getHeight() / k, sb = sbPx / k;
-        float[] now = photoBox(ratio, cssw, hc, sb, 1);
+        float[] now = boxPh > 0 ? new float[]{boxPh, boxPb} : photoBox(0, cssw, hc, sb, 1);
         float cap = photoBox(0, cssw, hc, sb, 1)[0], oldPb = g.h + 36 > cap ? g.h : g.h + 36;
         float from = Math.min(g.h, oldPb - 22) - 1, dy = now[1] - oldPb;
         Skeleton.Shape[] out = new Skeleton.Shape[sh.length];
@@ -288,6 +291,19 @@ final class Placeholder {
             else out[i] = s;
         }
         return out;
+    }
+
+    /**
+     * The listing loading in w has sized its photos (item-page mod: a business's to their shape):
+     * the cover's photo and outline take the same box, while the page is still under it.
+     */
+    void pageBox(WebView w, float ph, float pb) {
+        if (w != forWeb || photoUrl == null || !(ph > 0) || !(pb >= ph)) return;
+        if (Math.abs(ph - boxPh) < 0.5f && Math.abs(pb - boxPb) < 0.5f) return;
+        boxPh = ph;
+        boxPb = pb;
+        photo.requestLayout();
+        if (itemShapes != null) { skel.shapes = fitted(itemShapes, itemW); skel.invalidate(); }
     }
 
     /** A list page (search results, a category) is loading in w: its outline until it is built. */
@@ -369,7 +385,7 @@ final class Placeholder {
             if (f.topMargin != m) { f.topMargin = m; view.setLayoutParams(f); }
             sbPx = -m;
         }
-        ratio = 0;
+        boxPh = boxPb = 0;
         // a page prepared while the finger rested may be showing already: then only its build is awaited
         pageShown = w.getAlpha() >= 1f;
         pageBuilt = false;
@@ -445,11 +461,6 @@ final class Placeholder {
                         if (bmp != null) {
                             photo.setImageBitmap(bmp);
                             photoBmp = bmp;
-                            if (bmp.getWidth() > 0) {
-                                ratio = bmp.getHeight() / (float) bmp.getWidth();
-                                photo.requestLayout();
-                                if (itemShapes != null) { skel.shapes = fitted(itemShapes, itemW); skel.invalidate(); }
-                            }
                         }
                         a.ui.removeCallbacks(start);
                         start.run();

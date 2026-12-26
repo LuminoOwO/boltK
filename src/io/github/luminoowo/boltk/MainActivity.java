@@ -1428,6 +1428,12 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public float statusInset() { return statusH / getResources().getDisplayMetrics().density; }
 
+        /** A listing has sized its photos (CSS px): the cover over it while it loads takes the same box. */
+        @android.webkit.JavascriptInterface
+        public void photoBox(final float ph, final float pb) {
+            ui.post(new Runnable() { @Override public void run() { placeholder.pageBox(owner, ph, pb); } });
+        }
+
         /** A listing's bar turned solid (true) or clear over the photo again: the status icons follow. */
         @android.webkit.JavascriptInterface
         public void barSolid(final boolean solid) {

@@ -15,26 +15,33 @@ if (boltk.page === 'item') (function () {
     b.setAttribute('aria-label', label); b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fn(); };
     return b;
   }
-  // The photos as tall as the first one is at full width, as in the app, up to a square (and 70 % of
-  // the screen): the tapped card's photo tells its shape at once (inject.js keeps it), the page's own
-  // once it has loaded. Shorter than that: shown whole, the card 16 px under it. Placeholder.java
-  // covers a loading listing the same way (photoBox).
+  // The photos as in the app: a private seller's as a square (the CSS's start), a business's as tall
+  // as its first photo is at full width (up to that square, and 70 % of the screen), shown whole with
+  // the card 16 px under it. The shape comes from the tapped card (inject.js keeps it) or the photo
+  // once it has loaded; the app's cover on a tap takes the same box (Placeholder.pageBox).
+  var told = '';
   function fitPhoto(r) {
-    if (!(r > 0.2 && r < 5)) return;
     var sb = app && app.statusInset ? app.statusInset() : 0, w = innerWidth || 448;
-    var cap = Math.min(w, (innerHeight || 800) * 0.7 + sb), ph = w * r, pb = ph + 36;
-    if (pb > cap) ph = pb = cap;
+    var cap = Math.min(w, (innerHeight || 800) * 0.7 + sb), ph = cap, pb = cap;
+    if (r > 0.2 && r < 5 && w * r + 36 <= cap) { ph = w * r; pb = ph + 36; }
     h.style.setProperty('--boltk-ph', ph.toFixed(1) + 'px');
     h.style.setProperty('--boltk-pb', pb.toFixed(1) + 'px');
+    var now = ph.toFixed(1) + ',' + pb.toFixed(1);
+    if (now !== told && app && app.photoBox) { told = now; app.photoBox(ph, pb); }
   }
-  var adId = (location.pathname.match(/\/(\d+)-\d+-\d+\/?$/) || [])[1];
-  try { fitPhoto((JSON.parse(localStorage.getItem('boltk-ratio') || '{}') || {})[adId]); } catch (e) { }
-  (function first(tries) {
+  function business() {
+    var t = d.querySelector('#vip-userprofile .userprofile-teaser--postertype');
+    return !!t && /^Gewerblich/.test(t.textContent.trim());
+  }
+  function shapePhotos() {
+    if (!business()) { fitPhoto(0); return; }
+    var adId = (location.pathname.match(/\/(\d+)-\d+-\d+\/?$/) || [])[1];
+    try { fitPhoto((JSON.parse(localStorage.getItem('boltk-ratio') || '{}') || {})[adId]); } catch (e) { }
     var i = d.querySelector('#vip-ad-picture-list img');
-    if (!i) { if (d.readyState === 'loading' || tries < 20) setTimeout(function () { first(tries + 1); }, 50); return; }
     var got = function () { if (i.naturalWidth) fitPhoto(i.naturalHeight / i.naturalWidth); };
-    if (i.complete) got(); else i.addEventListener('load', got, { once: true });
-  })(0);
+    if (i) { if (i.complete) got(); else i.addEventListener('load', got, { once: true }); }
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', shapePhotos); else shapePhotos();
   function watch() { return d.getElementById('vip-action-watchlist'); }
   function saved() { var w = watch(); return !!w && (w.getAttribute('data-is-on-watchlist') === 'true' || w.classList.contains('is-on-watchlist')); }
   function build() {
