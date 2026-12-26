@@ -1,0 +1,41 @@
+# Changelog
+
+## 0.1.0 (not released yet)
+
+The first boltK build: the boltV shell on the Kleinanzeigen website, laid out like the official
+app.
+
+### Looks like the app
+- Tabs: Search, Favourites, Post, Messages, My ads. The tab bar goes on listings, chats and while
+  typing.
+- Home: search field with the place pin and the saved-searches bell, category icons, gallery and
+  the newest listings as a two-column grid.
+- Search results: search field, chips for order, place, category, price and all filters. The
+  filters open on the site's own filter page, at the chosen row.
+- Listings: tall photo, card with place, price, shipping and buyer protection, seller card with
+  listings count and "Active since". The bottom bar has Make an offer and Buy now, and once the
+  price scrolls away it shows the price with a round offer button.
+- Messages as a full-width list, each chat on its own page. Messages stay unread until their
+  chat is opened.
+- Favourites with Saved ads and Saved searches; My ads laid out like the app's profile.
+- Post an ad opens the form at once; the site's dialogs (AI step, category picker) fit the phone.
+- Colour schemes with boltV's names (boltK pink by default, Kleinanzeigen green as an option),
+  site icons in the scheme's colours, dark mode and OLED black. English, or German when the
+  phone is set to German.
+
+### What the website leaves out on phones
+- Sorting results: Relevance, Newest, Lowest price, Highest price, Distance.
+- Buyer protection and the Buy now / Make an offer flags of a listing (from the site's desktop
+  page, fetched without cookies).
+- Buy now through the website's own checkout; Make an offer through the site's offer step in
+  the chat.
+
+### Privacy
+- Cookie consent rejected automatically; ads, trackers and the site's usage statistics blocked.
+- Third-party cookies off. Before a payment box of another company (PayPal, Klarna, a card
+  check) loads, boltK asks, and allows only that company's cookies, here or always.
+
+### Other
+- Notifications for new messages and site notifications, without Google services.
+- Mods: built-in ones to turn on and off, and your own.
+- Font: Figtree (SIL Open Font License).
