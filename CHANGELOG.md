@@ -74,6 +74,9 @@
   Cancel while typing and an X to clear; the filter icon opens the site's filter (Back closes
   it). The ads go on as you scroll (the infinite scroll mod), and there's a share button in the
   bar and no tab bar, as in the app.
+- Tapping a listing card shows its title and price at once, as the app does: over the photo's
+  stand-in and the listing's outline, where the listing will have them (a TOP listing's a little
+  lower), until the listing is there.
 
 ## 0.1.5 (2026-12-26)
 

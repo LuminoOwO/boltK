@@ -83,31 +83,22 @@ final class Placeholder {
     }
 
     /**
-     * The item page's first screen as the tapped card knows it, where the page will show it: Back and
-     * More over the photo, the favourites button on it, then title, size · condition · brand, the
-     * prices, and the buy buttons at the bottom. Drawn in the page's own CSS pixels (the last item
-     * page sent its width, so the scale is the page's even with zoomed or wide pages), sizes and
-     * colours, as measured on the page: the same layout as an item without banners above the title.
+     * The tapped card's title and price over a listing's outline, as the app shows them at once: where
+     * the last listing had its own (inject.js measured them with the outline, "k"), in their sizes,
+     * weights and colours, the title broken into the lines it takes at that width. What is under the
+     * title moves by the lines it has more or fewer, and by the badges row a TOP listing has; the place,
+     * chips and the rest stay outlines until the listing is there.
      */
     static final class Card extends View {
-        JSONObject info;
+        JSONObject info, keys;
         final android.text.TextPaint tp = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG);
-        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final RectF r = new RectF();
-        final float dp;
-        float k;
-        /** The page's text zoom (the phone's font size setting): its text and lines are that much bigger. */
-        float zoom = 1f;
-        final android.graphics.drawable.Drawable back, heart;
+        /** The outline's width in CSS px; the photo's change (fitted): from this CSS y down, dy lower. */
+        float cssw = 448, from = 1e9f, dy;
+        /** The title's lines, and how much lower the title (a badges row) and what is under it go. */
+        String[] lines = new String[0];
+        float featDy, shift;
 
-        Card(Context c) {
-            super(c);
-            dp = c.getResources().getDisplayMetrics().density;
-            k = dp;
-            back = c.getDrawable(R.drawable.ic_back).mutate();
-            back.setTint(Color.WHITE);
-            heart = c.getDrawable(R.drawable.ic_p_heart).mutate();
-        }
+        Card(Context c) { super(c); }
 
         static int color(String css, int fallback) {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?").matcher(css == null ? "" : css);
@@ -116,143 +107,78 @@ final class Placeholder {
             return Color.argb(al, Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
         }
 
-        void font(float size, int weight, int col) {
-            tp.setTextSize(size * zoom * k);
+        /** A part's measures: x, y, width, height, font size, line height, weight (CSS px), or null. */
+        float[] role(String n) {
+            org.json.JSONArray a = keys == null ? null : keys.optJSONArray(n);
+            if (a == null || a.length() < 7) return null;
+            float[] f = new float[7];
+            for (int i = 0; i < 7; i++) f[i] = (float) a.optDouble(i, 0);
+            return f;
+        }
+
+        int roleColor(String n, int fallback) {
+            org.json.JSONArray a = keys == null ? null : keys.optJSONArray(n);
+            return a == null ? fallback : color(a.optString(7), fallback);
+        }
+
+        static boolean in(float[] r, float x, float y) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }
+
+        /**
+         * This card (null: none) on the last listing's outline sh (w CSS px wide, k its measures, dark
+         * whether the app is): the outline without the title's and price's own shapes, what is under
+         * them moved. Without measures, in the other mode or without a title, the outline as it was.
+         */
+        Skeleton.Shape[] set(JSONObject card, JSONObject k, Skeleton.Shape[] sh, float w, boolean dark) {
+            info = card; keys = k; cssw = w > 200 && w < 2000 ? w : 448; from = 1e9f; dy = 0; featDy = shift = 0;
+            lines = new String[0];
+            float[] t = role("title"), p = role("price"), f = role("feat");
+            if (info == null || t == null || info.optString("title").length() == 0 || k.optBoolean("dark") != dark) { info = null; return sh; }
+            String s = info.optString("title");
+            tp.setTypeface(Ui.font(getContext(), Math.round(t[6])));
+            tp.setTextSize(t[4]);
+            android.text.StaticLayout l = new android.text.StaticLayout(s, tp, Math.max(1, Math.round(t[2])),
+                    android.text.Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false);
+            int n = Math.min(l.getLineCount(), 4);
+            lines = new String[n];
+            for (int i = 0; i < n; i++) lines[i] = s.substring(l.getLineStart(i), l.getLineEnd(i)).trim();
+            if (l.getLineCount() > n) lines[n - 1] += "…";
+            float lh = t[5] > 0 ? t[5] : t[4] * 1.3f;
+            boolean top = info.optBoolean("top");
+            featDy = f != null && !top ? -f[3] : f == null && top ? 31 : 0; // the TOP badges row (31 px)
+            shift = featDy + (n - Math.max(1, Math.round(t[3] / lh))) * lh;
+            if (sh == null) return null;
+            float tb = t[1] + t[3];
+            java.util.ArrayList<Skeleton.Shape> out = new java.util.ArrayList<Skeleton.Shape>();
+            for (Skeleton.Shape q : sh) {
+                float cx = q.x + q.w / 2, cy = q.y + q.h / 2;
+                if (in(t, cx, cy) || (p != null && in(p, cx, cy)) || (f != null && !top && in(f, cx, cy))) continue;
+                if (q.y >= tb - 1) out.add(new Skeleton.Shape(q.type, q.x, q.y + shift, q.w, q.h, q.r));
+                else if (q.y < t[1] && q.y + q.h > tb) out.add(new Skeleton.Shape(q.type, q.x, q.y, q.w, Math.max(1, q.h + shift), q.r));
+                else out.add(q);
+            }
+            return out.toArray(new Skeleton.Shape[0]);
+        }
+
+        float at(float y) { return y >= from ? y + dy : y; }
+
+        /** Draws s in a line box lh high with its top at y (CSS px), as the browser does. */
+        void text(Canvas c, float k, String s, float x, float y, float size, float lh, int weight, int col) {
             tp.setTypeface(Ui.font(getContext(), weight));
+            tp.setTextSize(size * k);
             tp.setColor(col);
-        }
-
-        /** Width of s in CSS px at this size and weight. */
-        float width(String s, float size, int weight) {
-            font(size, weight, 0);
-            return tp.measureText(s) / k;
-        }
-
-        /** Draws s in a line box lh high with its top at y, as the browser does; returns its width (CSS px). */
-        float text(Canvas c, String s, float x, float y, float size, float lh, int weight, int col) {
-            font(size, weight, col);
             Paint.FontMetrics fm = tp.getFontMetrics();
-            c.drawText(s, x * k, y * k + (lh * zoom * k - (fm.descent - fm.ascent)) / 2 - fm.ascent, tp);
-            return tp.measureText(s) / k;
+            c.drawText(s, x * k, y * k + (lh * k - (fm.descent - fm.ascent)) / 2 - fm.ascent, tp);
         }
-
-        static final int BODY = 375; // the site's regular text weight
 
         @Override protected void onDraw(Canvas c) {
-            if (info == null) return;
-            double cssw = info.optDouble("cssw", 0);
-            k = cssw > 200 && cssw < 2000 ? (float) (getWidth() / cssw) : dp;
-            float w = getWidth() / k, h = getHeight() / k, photoH = w * 4 / 3;
-            int text = color(info.optString("text"), Color.BLACK), muted = color(info.optString("muted"), Color.GRAY);
-            int accent = color(info.optString("accent"), Color.MAGENTA), bg = color(info.optString("bg"), Color.WHITE);
-            // Back and More over the photo (item-page mod: a 56 px bar, 48 px buttons 4 px in)
-            p.setShadowLayer(2 * k, 0, 0, 0x73000000);
-            back.setBounds(Math.round(16 * k), Math.round(16 * k), Math.round(40 * k), Math.round(40 * k));
-            back.draw(c);
-            p.setColor(Color.WHITE);
-            for (int i = -1; i <= 1; i++) c.drawCircle((w - 28) * k, (28 + i * 7) * k, 2 * k, p);
-            p.clearShadowLayer();
-            // the favourites button on the photo, bottom right: heart and count in a round box
-            String favs = info.optString("favs");
-            float fw = 9 + 24 + 9 + (favs.length() > 0 ? 4 + width(favs, 16, BODY) : 0);
-            float fx = w - 16 - fw, fy = photoH - 58;
-            r.set(fx * k, fy * k, (fx + fw) * k, (fy + 42) * k);
-            p.setColor(color(info.optString("hbg"), bg));
-            c.drawRoundRect(r, 21 * k, 21 * k, p);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(k);
-            p.setColor(color(info.optString("hbd"), text));
-            r.inset(k / 2, k / 2);
-            c.drawRoundRect(r, 21 * k, 21 * k, p);
-            p.setStyle(Paint.Style.FILL);
-            int hcol = color(info.optString("hcol"), muted);
-            heart.setTint(hcol);
-            heart.setBounds(Math.round((fx + 9) * k), Math.round((fy + 9) * k), Math.round((fx + 33) * k), Math.round((fy + 33) * k));
-            heart.draw(c);
-            if (favs.length() > 0) text(c, favs, fx + 37, fy + (42 - 22 * zoom) / 2, 16, 22, BODY, hcol);
-            // the banner the last item page had under the photo (its room and colour; its words come with the page)
-            float gap = (float) Math.max(0, Math.min(200, info.optDouble("gap", 0)));
-            if (gap > 0) {
-                // a card with round top corners
-                float rad = (float) Math.max(0, Math.min(24, info.optDouble("gaprad", 0)));
-                p.setColor(color(info.optString("gapbg"), bg));
-                c.save();
-                c.clipRect(0, photoH * k, w * k, (photoH + gap) * k);
-                r.set(0, photoH * k, w * k, (photoH + gap + rad) * k);
-                c.drawRoundRect(r, rad * k, rad * k, p);
-                c.restore();
-            }
-            // title (up to four lines), 16 px under the photo (or that banner)
-            float y = photoH + gap + 16;
-            font(16, Ui.MEDIUM, text);
-            String title = info.optString("title");
-            float lh = 22 * zoom * k;
-            android.text.StaticLayout tl = android.text.StaticLayout.Builder.obtain(title, 0, title.length(), tp, (int) ((w - 32) * k))
-                    .setMaxLines(4).setEllipsize(android.text.TextUtils.TruncateAt.END).setIncludePad(false)
-                    .setLineSpacing(lh - tp.getFontSpacing(), 1f).build();
-            Paint.FontMetrics fm = tp.getFontMetrics();
-            c.save();
-            c.translate(16 * k, y * k + (lh - (fm.descent - fm.ascent)) / 2);
-            tl.draw(c);
-            c.restore();
-            y += 22 * zoom * tl.getLineCount();
-            // "size · condition · brand": the parts 4 px either side of the dots, the brand a link
-            java.util.List<String> parts = new java.util.ArrayList<String>();
-            for (String part : info.optString("sub").split("\\s+·\\s+")) if (part.trim().length() > 0) parts.add(part.trim());
-            String brand = info.optString("brand");
-            float x = 16;
-            for (int i = 0; i < parts.size(); i++) {
-                if (i > 0) x += 4 + text(c, "·", x + 4, y, 16, 22, BODY, muted) + 4;
-                x += text(c, parts.get(i), x, y, 16, 22, BODY, muted);
-            }
-            // without a brand the card shows the title there (games): that isn't one
-            if (brand.length() > 0 && !parts.contains(brand) && !brand.trim().equalsIgnoreCase(title.trim())) {
-                if (!parts.isEmpty()) x += 4 + text(c, "·", x + 4, y, 16, 22, BODY, muted) + 4;
-                tp.setUnderlineText(true);
-                text(c, brand, x, y, 16, 22, BODY, accent);
-                tp.setUnderlineText(false);
-            }
-            // the prices: the item's own, small, then what you pay in the accent with "incl. fee"
-            y += 22 * zoom + 12;
-            if (info.optString("price").length() > 0) text(c, info.optString("price"), 16, y, 14, 18, BODY, muted);
-            String total = info.optString("total");
-            if (total.length() > 0) {
-                float tw = text(c, total, 16, y + 18 * zoom, 16, 22, BODY, accent);
-                if (info.optString("incl").length() > 0) text(c, info.optString("incl"), 16 + tw + 4, y + 20 * zoom, 14, 18, BODY, accent);
-            }
-            // the buy buttons in their bar at the bottom, a faint line on top
-            float top = h - 108;
-            p.setColor(color(info.optString("barbg"), bg));
-            c.drawRect(0, top * k, w * k, h * k, p);
-            p.setColor(color(info.optString("barline"), 0x14808080));
-            c.drawRect(0, top * k, w * k, top * k + Math.max(1f, k), p);
-            float bw = (w - 40) / 2;
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(k);
-            p.setColor(accent);
-            r.set(16.5f * k, (top + 17.5f) * k, (16 + bw - .5f) * k, (top + 60.5f) * k);
-            c.drawRoundRect(r, 6 * k, 6 * k, p);
-            p.setStyle(Paint.Style.FILL);
-            r.set((24 + bw) * k, (top + 17) * k, (w - 16) * k, (top + 61) * k);
-            c.drawRoundRect(r, 6 * k, 6 * k, p);
-            centred(c, info.optString("offer"), 16 + bw / 2, top + 17 + (44 - 22 * zoom) / 2, accent);
-            centred(c, info.optString("buy"), 24 + bw + bw / 2, top + 17 + (44 - 22 * zoom) / 2, bg);
-            // "Vinted protects every purchase", underlined, under the buttons (item-page mod)
-            String pr = info.optString("protects");
-            if (pr.length() > 0) {
-                tp.setUnderlineText(true);
-                // the site's font is narrower at this size: as wide as the page had it
-                float tw = width(pr, 12, 400), want = (float) info.optDouble("protw", 0);
-                if (want > tw * 0.8f && want < tw * 1.1f) { tp.setTextScaleX(want / tw); tw = want; }
-                text(c, pr, w / 2 - tw / 2, top + 77, 12, 15, 400, accent);
-                tp.setUnderlineText(false);
-                tp.setTextScaleX(1f);
-            }
-        }
-
-        void centred(Canvas c, String s, float cx, float y, int col) {
-            if (s.length() == 0) return;
-            text(c, s, cx - width(s, 16, Ui.MEDIUM) / 2, y, 16, 22, Ui.MEDIUM, col);
+            float[] t = role("title"), p = role("price");
+            if (info == null || t == null || lines.length == 0) return;
+            float k = getWidth() / cssw, lh = t[5] > 0 ? t[5] : t[4] * 1.3f, y = at(t[1] + featDy);
+            int col = roleColor("title", Color.WHITE);
+            for (int i = 0; i < lines.length; i++) text(c, k, lines[i], t[0], y + i * lh, t[4], lh, Math.round(t[6]), col);
+            String pr = info.optString("price");
+            if (p != null && pr.length() > 0)
+                text(c, k, pr, p[0], at(p[1] + shift), p[4], p[5] > 0 ? p[5] : p[3], Math.round(p[6]), roleColor("price", Color.MAGENTA));
         }
     }
 
@@ -283,6 +209,7 @@ final class Placeholder {
         float[] now = boxPh > 0 ? new float[]{boxPh, boxPb} : photoBox(0, cssw, hc, sb, 1);
         float cap = photoBox(0, cssw, hc, sb, 1)[0], oldPb = g.h + 36 > cap ? g.h : g.h + 36;
         float from = Math.min(g.h, oldPb - 22) - 1, dy = now[1] - oldPb;
+        card.from = from; card.dy = dy; card.invalidate(); // its texts move with it
         Skeleton.Shape[] out = new Skeleton.Shape[sh.length];
         for (int i = 0; i < sh.length; i++) {
             Skeleton.Shape s = sh[i];
@@ -393,7 +320,9 @@ final class Placeholder {
         // grid); not under a card
         JSONObject mod = Animations.settings(a);
         float[] cw = {448};
-        Skeleton.Shape[] sh = info != null || mod == null || !mod.optBoolean("outline", true) ? null : Skeleton.load(a, a.urlOf(w), cw);
+        Skeleton.Shape[] sh = mod == null || !mod.optBoolean("outline", true) ? null : Skeleton.load(a, a.urlOf(w), cw);
+        // a listing card's title and price on it, where the last listing had them (Card)
+        sh = card.set(url != null ? info : null, url != null && info != null ? Skeleton.keys(a, a.urlOf(w)) : null, sh, cw[0], a.dark);
         if (sh == null && gridMode && info == null) {
             sh = Skeleton.grid(454, a.content.getHeight() / (a.content.getWidth() / 454f));
             cw[0] = 454;
@@ -414,11 +343,9 @@ final class Placeholder {
             skel.setVisibility(View.GONE);
         }
         photo.setVisibility(url != null ? View.VISIBLE : View.GONE);
-        card.info = info;
-        card.zoom = Math.max(50, Math.min(300, w.getSettings().getTextZoom())) / 100f;
         photoUrl = url;
         photoBmp = null;
-        card.setVisibility(info != null ? View.VISIBLE : View.GONE);
+        card.setVisibility(card.info != null ? View.VISIBLE : View.GONE);
         card.invalidate();
         final int my = ++token;
         final boolean slideNow = slide && Animations.on(a, "slide");

@@ -218,6 +218,14 @@
   };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', shutOut); else shutOut();
   var ITEM = /^\/s-anzeige\//;
+  // A listing card's title and price (results, Home, a business's page): the app shows them over the
+  // listing's outline at once, as the app does, until the listing is there
+  var cardInfo = function (box) {
+    var q = function (sel) { var e = box.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+    var title = q('.adlist--item--boldtitle, [data-boltk-pro="ti"], #boltk-feed .ti');
+    if (!title || title.length > 300) return null;
+    return { title: title, price: q('.adlist--item--price, [data-boltk-pro="pr"], #boltk-feed .pr'), top: !!box.querySelector('.boltk-top') };
+  };
   // A listing card's photo shape (height / width), kept for the listing it opens: its page has its
   // photos as tall from the start (item-page mod), before its own photo has loaded. The last 40.
   var keepRatio = function (u, box) {
@@ -288,7 +296,11 @@
         var box = t.closest('[data-adid], article, li') || target;
         keepRatio(u, box);
         var img = box && box.querySelector('img'), src = img && (img.currentSrc || img.src);
-        if (src && /^https:\/\//.test(src)) { app.openItem(u.href, src); return; }
+        if (src && /^https:\/\//.test(src)) {
+          var info = box && cardInfo(box);
+          if (info && app.openCard) app.openCard(u.href, src, JSON.stringify(info)); else app.openItem(u.href, src);
+          return;
+        }
       }
       app.open(u.href);
     }, true);
@@ -564,7 +576,22 @@
         add('t', q.left, cy - bh / 2, q.width, bh, bh / 2);
       }
     }
-    if (out.length) app.outline(location.href, JSON.stringify({ w: W, h: H, s: out }));
+    // a listing's: where its title, price and TOP badges row are, in their sizes and colours (the app
+    // draws a tapped card's title and price there the next time: Placeholder.Card)
+    var keys = null;
+    if (page === 'item') {
+      var role = function (e) {
+        if (!e) return null;
+        var r = e.getBoundingClientRect();
+        if (!r.height || r.top >= H) return null;
+        var c = getComputedStyle(e);
+        return [R(r.left), R(r.top), R(r.width), R(r.height), parseFloat(c.fontSize) || 14, parseFloat(c.lineHeight) || 0, +c.fontWeight || 400, c.color];
+      };
+      var hd = d.getElementById('vip-ad-header');
+      keys = { dark: matchMedia('(prefers-color-scheme: dark)').matches, title: role(d.getElementById('vip-ad-title')),
+        price: role(d.getElementById('vip-ad-price')), feat: role(hd && hd.querySelector('.features-row')) };
+    }
+    if (out.length) app.outline(location.href, JSON.stringify({ w: W, h: H, s: out, k: keys }));
   }
   api.rerun();
 })();

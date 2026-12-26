@@ -195,6 +195,17 @@ final class Skeleton extends View {
         }
     }
 
+    /** The parts inject.js measured on this kind of page with its outline (a listing's title, price: Placeholder.Card), or null. */
+    static JSONObject keys(Context c, String url) {
+        String kind = kind(url);
+        if (kind == null) return null;
+        try {
+            return new JSONObject(store(c).getString(kind, "{}")).optJSONObject("k");
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** A list of items never seen yet: search field, chips, two columns of cards (the site's layout). */
     static Shape[] grid(float cssw, float cssh) {
         java.util.ArrayList<Shape> l = new java.util.ArrayList<Shape>();

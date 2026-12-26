@@ -1509,22 +1509,11 @@ public class MainActivity extends Activity {
             return cm == null || cm.isActiveNetworkMetered();
         }
 
-        /**
-         * The page in this WebView has been taken over by the site and the mods have run on it. An
-         * item page also sends its words for the buttons and its text colours, for the next cover.
-         */
+        /** The page in this WebView has been taken over by the site and the mods have run on it (the argument is unused). */
         @android.webkit.JavascriptInterface
         public void built(final String itemTexts) {
             ui.post(new Runnable() {
                 @Override public void run() {
-                    // the item page tells as soon as it shows, before every mod is in: words it
-                    // doesn't have yet (the protection link) stay as the last page had them
-                    if (itemTexts != null) try {
-                        JSONObject now = new JSONObject(itemTexts), kept = new JSONObject(prefs.getString("item_texts", "{}"));
-                        java.util.Iterator<String> ks = kept.keys();
-                        while (ks.hasNext()) { String k = ks.next(); if (now.optString(k).length() == 0) now.put(k, kept.get(k)); }
-                        prefs.edit().putString("item_texts", now.toString()).apply();
-                    } catch (Exception ignored) { }
                     if (BuildConfig.DEBUG) Log.d(TAG, "built: " + owner.getUrl() + " " + itemTexts);
                     builtWebs.put(owner, Boolean.TRUE);
                     placeholder.built(owner);
@@ -1536,7 +1525,7 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** An item card was tapped: as openItem, and the cover shows the card's texts too. */
+        /** A listing card was tapped: as openItem, and the cover shows its title and price too (Placeholder.Card). */
         @android.webkit.JavascriptInterface
         public void openCard(final String url, final String photo, final String info) {
             ui.post(new Runnable() {
@@ -1548,17 +1537,6 @@ public class MainActivity extends Activity {
                     Layer t = top(tab);
                     JSONObject card = null;
                     try { card = new JSONObject(info); } catch (Exception ignored) { }
-                    // the item page's own words and colours, kept from the last one in the same mode
-                    if (card != null) try {
-                        JSONObject kept = new JSONObject(prefs.getString("item_texts", "{}"));
-                        for (String k : new String[]{"offer", "buy", "incl", "protects", "cssw", "gap", "gaprad", "protw"})
-                            if (card.optString(k).length() == 0) card.put(k, kept.optString(k));
-                        if (kept.optBoolean("dark") == card.optBoolean("dark")) {
-                            if (kept.has("title")) card.put("text", kept.getString("title"));
-                            if (kept.has("muted")) card.put("muted", kept.getString("muted"));
-                            for (String k : new String[]{"hbg", "hbd", "hcol", "barline", "barbg", "gapbg"}) if (kept.has(k)) card.put(k, kept.getString(k));
-                        }
-                    } catch (Exception ignored) { }
                     if (t != null && t.web != null && t.web != owner) placeholder.show(t.web, photo, card);
                 }
             });
