@@ -26,3 +26,12 @@ if (boltk.page === 'chat') (function title(tries) {
   t.onclick = function () { a.click(); };
   d.documentElement.classList.add('boltk-chat-ready');
 })(0);
+
+// Opened by a listing's "Preis vorschlagen" (#boltk-offer): the chat starts the site's own offer
+// step, as tapping its "Preis vorschlagen" button would. Once only.
+if (boltk.page === 'chat' && location.hash === '#boltk-offer') (function offer(tries) {
+  var b = [].filter.call(d.querySelectorAll('button'), function (x) { return /Preis vorschlagen|Make an offer/.test(x.textContent); })[0];
+  if (!b) { if ((tries || 0) < 60) setTimeout(function () { offer((tries || 0) + 1); }, 150); return; }
+  history.replaceState(history.state, '', location.pathname + location.search);
+  b.click();
+})();

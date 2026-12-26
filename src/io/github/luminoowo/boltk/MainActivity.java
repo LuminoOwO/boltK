@@ -312,6 +312,8 @@ public class MainActivity extends Activity {
                         + ",write:" + jsString(getString(R.string.t_write))
                         + ",send:" + jsString(getString(R.string.t_send))
                         + ",protect:" + jsString(getString(R.string.t_protect))
+                        + ",offer:" + jsString(getString(R.string.t_offer))
+                        + ",message:" + jsString(getString(R.string.t_message))
                         + ",favads:" + jsString(getString(R.string.t_favads))
                         + ",searchall:" + jsString(getString(R.string.t_searchall))
                         + ",location:" + jsString(getString(R.string.t_location))

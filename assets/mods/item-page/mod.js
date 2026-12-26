@@ -3,6 +3,8 @@
 // shows the title.
 if (boltk.page === 'item') (function () {
   var d = document, h = d.documentElement, app = window.boltkApp, tx = boltk.texts || {};
+  var OFFER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l7.9 7.9a1.4 1.4 0 0 1 0 2l-6.2 6.2a1.4 1.4 0 0 1-2 0z"/><circle cx="8.2" cy="8.2" r="1.5" fill="currentColor"/></svg>';
+  var CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/><path stroke="currentColor" stroke-width="1.8" d="M8 9.5h8M8 12.5h5"/></svg>';
   var SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 2.2 6 2.25V11c0 3.9-2.5 7.6-6 8.9-3.5-1.3-6-5-6-8.9V6.45l6-2.25Zm1.7 4.3c-1.9 0-3.3 1.1-3.8 2.7H9v1.3h.7v.5H9v1.3h.9c.5 1.6 1.9 2.7 3.8 2.7.7 0 1.3-.1 1.8-.4l-.4-1.3c-.4.2-.9.3-1.4.3-1 0-1.9-.5-2.3-1.3h2.6V13h-2.9v-.5h2.9v-1.3h-2.6c.4-.8 1.3-1.3 2.3-1.3.5 0 1 .1 1.4.3l.4-1.3c-.5-.3-1.1-.4-1.8-.4Z" fill="currentColor"/></svg>';
   var BACK = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M20 12H4.5M11 5l-7 7 7 7"/></svg>';
   var HEART = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
@@ -57,6 +59,7 @@ if (boltk.page === 'item') (function () {
     // The buyer protection box, as in the app: the fee comes from the site's desktop page (its
     // mobile page leaves it out). No fee known: no box, and no space kept for one.
     window.__boltkFacts = function (f) {
+      if (f && f.offer) offerButtons();
       if (!f || !f.buy || !f.fee || d.getElementById('boltk-protect')) return;
       var line = d.querySelector('.ad-keydetails--ad-line') || d.getElementById('vip-ad-header');
       if (!line) return;
@@ -71,6 +74,41 @@ if (boltk.page === 'item') (function () {
       box.insertAdjacentHTML('beforeend', SHIELD);
       line.parentNode.insertBefore(box, line.nextSibling);
     };
+    // Listings that take offers, as in the app: "Preis vorschlagen" next to "Direkt kaufen" at the
+    // bottom, and "Nachricht" as a wide button in the card. On the website an offer is made in the
+    // chat: an existing chat about this listing opens and starts the site's offer step; without one,
+    // the first message comes first (the contact page).
+    function offerButtons() {
+      var bar = d.querySelector('.ctacontainer'), mail = d.getElementById('vip-contact-mail'), buy = d.getElementById('vip-buy-now');
+      if (!bar || !mail || !buy || d.getElementById('boltk-offer')) return;
+      var off = d.createElement('button'); off.type = 'button'; off.id = 'boltk-offer';
+      off.className = 'ctacontainer--cta button-secondary fullsize';
+      off.innerHTML = OFFER + '<span>' + (tx.offer || 'Make an offer') + '</span>';
+      off.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); offer(mail); }, true);
+      bar.insertBefore(off, buy);
+      h.classList.add('boltk-offers');
+      var wide = d.createElement('button'); wide.type = 'button'; wide.id = 'boltk-message';
+      wide.innerHTML = CHAT + '<span>' + (tx.message || 'Message') + '</span>';
+      wide.addEventListener('click', function () { mail.click(); });
+      var anchor = d.getElementById('boltk-protect') || d.querySelector('.ad-keydetails--ad-line');
+      if (anchor) anchor.parentNode.insertBefore(wide, anchor.nextSibling);
+    }
+    function offer(mail) {
+      var cfg = window.Belen && Belen.Config;
+      var ad = cfg && String(cfg.adId);
+      fetch('/m-access-token.json', { credentials: 'include' }).then(function (t) {
+        var a = t.headers.get('authorization');
+        if (!a) throw 0;
+        var p = JSON.parse(atob(a.split(' ')[1].split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        return fetch('https://gateway.kleinanzeigen.de/messagebox/api/users/' + p['https://www.kleinanzeigen.de/user_id'] + '/conversations?page=0&size=50',
+          { headers: { authorization: a } }).then(function (r) { return r.json(); });
+      }).then(function (j) {
+        var c = (j.conversations || []).filter(function (x) { return String(x.adId) === ad; })[0];
+        if (!c) throw 0;
+        var u = location.origin + '/m-nachrichten.html?conversationId=' + encodeURIComponent(c.id) + '#boltk-offer';
+        if (app && app.open) app.open(u); else location.href = u;
+      }).catch(function () { mail.click(); });
+    }
     if (app && app.listingFacts) app.listingFacts(location.href.split('#')[0].split('?')[0]);
     h.classList.add('boltk-item-ready');
   }
