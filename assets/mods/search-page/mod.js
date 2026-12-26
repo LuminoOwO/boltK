@@ -578,10 +578,10 @@ if (boltk.page === 'filters') {
   // The page is whole once the site has its categories (api.kleinanzeigen.de …/s-kategorie-baum):
   // a category's own rows are drawn from them a few ms later. Then it is shown at once, not after
   // holding still for a while.
-  if (boltk.ready && window.PerformanceObserver) boltk.once('filter-ready', function () {
+  if (boltk.whole && window.PerformanceObserver) boltk.once('filter-ready', function () {
     var app = window.boltkApp;
     var go = function () {
-      setTimeout(function () { if (d.readyState === 'loading') return d.addEventListener('DOMContentLoaded', go); sheet(); boltk.ready(); }, 20);
+      setTimeout(function () { if (d.readyState === 'loading') return d.addEventListener('DOMContentLoaded', go); sheet(); boltk.whole(); }, 20);
       // the app keeps the tree for a day (it answers the page's next requests for it from that copy):
       // once a day it is loaded here again for it, after the page has drawn its rows
       if (app && app.treeFresh && !app.treeFresh()) setTimeout(function () {

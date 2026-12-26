@@ -487,9 +487,9 @@
   api.texts = __TEXTS__;
 
   // Enabled mods, each wrapped as (function (boltk) { ... })(api) in its own try/catch.
-  // boltk.ready(): a mod that knows its page is whole says so, and the page is shown without waiting
+  // boltk.whole(): a mod that knows its page is whole says so, and the page is shown without waiting
   // for it to hold still (built() below)
-  api.ready = function () { api.isReady = 1; built(); };
+  api.whole = function () { api.isWhole = 1; built(); };
   api.rerun = function () {
     __MODS__
     built();
@@ -524,7 +524,7 @@
     }
     // a listing the server drew is shown as soon as its title and first photo are in place
     var item = page === 'item' && d.readyState !== 'loading' && !consenting && d.getElementById('vip-ad-title');
-    if (!item && (!api.settled() || (!api.isReady && Date.now() - api.quietSince < 200))) return setTimeout(built, 100);
+    if (!item && (!api.settled() || (!api.isWhole && Date.now() - api.quietSince < 200))) return setTimeout(built, 100);
     api.builtSent = true;
     api.builtAt = Math.round(performance.now()); // for measuring
     // one frame later: the mods' changes are painted by then
