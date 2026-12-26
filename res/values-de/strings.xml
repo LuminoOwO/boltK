@@ -36,6 +36,8 @@
     <string name="t_chatreport">Nutzer melden</string>
     <string name="t_chatblock">Nutzer blockieren</string>
     <string name="t_chatprofile">Profil von %s</string>
+    <string name="t_adsonline1">1 Anzeige online</string>
+    <string name="t_adsonline">%d Anzeigen online</string>
     <string name="t_favnonetext">Einfach auf das Herz einer Anzeige tippen, Anzeige speichern und über Preissenkungen informiert werden.</string>
     <string name="t_yesterday">Gestern</string>
     <string name="t_statads">Anzeigen</string>

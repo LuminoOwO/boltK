@@ -362,6 +362,8 @@ public class MainActivity extends Activity {
                         + ",chatreport:" + jsString(getString(R.string.t_chatreport))
                         + ",chatblock:" + jsString(getString(R.string.t_chatblock))
                         + ",chatprofile:" + jsString(getString(R.string.t_chatprofile))
+                        + ",adsonline1:" + jsString(getString(R.string.t_adsonline1))
+                        + ",adsonline:" + jsString(getString(R.string.t_adsonline))
                         + ",searchnonetext:" + jsString(getString(R.string.t_searchnonetext))
                         + ",statads:" + jsString(getString(R.string.t_statads))
                         + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))
@@ -1233,7 +1235,7 @@ public class MainActivity extends Activity {
         }
         boolean chat = p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId=");
         boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/checkout.html") || p.startsWith("/s-suche-eingrenzen") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
-                || chat;
+                || p.startsWith("/s-bestandsliste") || chat; // a seller's page: no tabs, as in the app
         statusFor(v, cur);
         navFor(chat);
         int vis = full || imeOpen ? View.GONE : View.VISIBLE;

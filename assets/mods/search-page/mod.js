@@ -317,8 +317,8 @@ if (boltk.page === 'filters' && /#boltk-row=/.test(location.hash)) (function () 
     });
   }
 })();
-// A listing's similar listings (the same cards): Direkt kaufen as the app's chip there too
-if (boltk.page === 'item') (function () {
+// A listing's similar listings and a seller's ads (the same cards): Direkt kaufen as the app's chip there too
+if (boltk.page === 'item' || boltk.page === 'member') (function () {
   function chips() {
     [].forEach.call(d.querySelectorAll('#srp-results .adlist--item .simpletag:not(.boltk-buynow)'), function (s) {
       if (/^Direkt kaufen$/.test(s.textContent.trim())) { s.classList.add('boltk-buynow'); s.insertAdjacentHTML('afterbegin', SHIELD); }
@@ -330,3 +330,27 @@ if (boltk.page === 'item') (function () {
     new MutationObserver(function () { if (!q) q = setTimeout(function () { q = 0; chips(); }, 300); }).observe(d.body, { childList: true, subtree: true });
   }
 })();
+
+// A seller's page as the app's: their name over the number of their ads in the bar (when the page
+// holds them all), and the cards' dates without the comma ("Gestern 22:36")
+if (boltk.page === 'member' && /^\/s-bestandsliste/.test(location.pathname)) (function bar(k) {
+  var t = d.querySelector('#boltk-pagebar .t'), name = d.querySelector('.userprofile--title');
+  if (!t || !name) { if (k < 40) setTimeout(function () { bar(k + 1); }, 150); return; }
+  t.setAttribute('data-own', ''); t.textContent = '';
+  var s = d.createElement('span'); s.className = 'n';
+  var b = d.createElement('b'); b.textContent = name.textContent.trim(); s.appendChild(b);
+  var n = d.querySelectorAll('#srp-results > li.adlist--item').length;
+  var paged = d.querySelector('#srp-results ~ .pagination, .pagination-pages, [class*="pagination"]');
+  if (n && !paged) {
+    var sm = d.createElement('small');
+    sm.textContent = n === 1 ? (tx.adsonline1 || '1 ad online') : (tx.adsonline || '%d ads online').replace('%d', n);
+    s.appendChild(sm);
+  }
+  t.appendChild(s);
+  var since = d.querySelector('.userprofile--usersince'); // "Aktiv seit 11.04.26", as the app writes it
+  if (since) since.textContent = since.textContent.replace(/(\d\d\.\d\d\.)\d\d(\d\d)\b/, '$1$2');
+  [].forEach.call(d.querySelectorAll('#srp-results .adlist--item--info--date'), function (e) {
+    var v = e.textContent.trim(), w = v.replace(/^(Heute|Gestern),\s*/, '$1 ');
+    if (w !== v) e.textContent = w;
+  });
+})(0);

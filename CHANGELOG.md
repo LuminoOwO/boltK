@@ -40,6 +40,10 @@
   writes it (01:06, or 22:46, Dec 25, 2026); "Direkt kaufen" and "Preis vorschlagen" together
   in a pill over the field; "Über <name>" in the safety note opens their profile, and the
   navigation bar takes the chat's colour.
+- A seller's page as the app's: their name over the number of their ads in the bar, their photo
+  and facts on a card under it ("Aktiv seit" with a short year), their ads as the app's rows with
+  the heart at the row's foot, and no tab bar; no follower count or popular searches (the app
+  shows neither).
 - Home's Galerie as in the app: larger cards with 4:3 photos, two-line titles and the price
   under them, the row running from edge to edge.
 - Fast inbox (new mod, on): Messages and your chats show at once, as they looked when you last

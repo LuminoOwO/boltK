@@ -91,3 +91,57 @@ html.boltk-sorting #srp-results li { visibility: hidden; }
   background: rgb(var(--kds-sema-color-primary-container-rgb)) !important; color: rgb(var(--kds-sema-color-on-primary-container-rgb)) !important;
   font-size: 12px !important; font-weight: 700 !important; }
 #srp-results .simpletag.boltk-buynow svg { width: 14px; height: 14px; flex: none; }
+
+/* ---- A seller's page (s-bestandsliste) as the app's, measured against it: their photo, name and
+   facts on the page's card 8 px under the bar, their ads as the app's rows on it (photo 160x112,
+   place and date 13.5 px, title 14.5 px, price 16 px, the heart at the row's foot); no follower
+   count, no popular searches (the app has neither); the app's Follow button isn't on the website,
+   so its place stays empty */
+html[data-boltk-page="member"], html[data-boltk-page="member"] body { background: rgb(var(--kds-sema-color-surface-subdued-rgb)) !important; }
+html[data-boltk-page="member"] #page { margin-top: 0 !important; padding-top: 8px !important; background: none !important; } /* under the bar (the body keeps its 64) */
+html[data-boltk-page="member"] #page-content { background: none !important; padding: 0 !important; margin: 0 !important; }
+html[data-boltk-page="member"] :is(#srp-header, #srp-results) { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
+html[data-boltk-page="member"] .l-modulecontainer-fullsize:has(#popular-searches), html[data-boltk-page="member"] .userprofile--indicators { display: none !important; }
+html[data-boltk-page="member"] #srp-header { border: 0 !important; padding: 8px 16px 8px !important; margin: 0 !important; box-shadow: none !important; }
+html[data-boltk-page="member"] .userprofile { display: block !important; margin: 0 !important; padding: 0 !important; }
+html[data-boltk-page="member"] .userprofile--image { width: 48px !important; height: 48px !important; margin: 0 !important; float: none !important; }
+html[data-boltk-page="member"] .userprofile--image :is(.user-profile-badge, img) { width: 48px !important; height: 48px !important; border-radius: 50% !important; object-fit: cover; }
+html[data-boltk-page="member"] .user-profile-badge { display: flex !important; align-items: center; justify-content: center; background: rgb(var(--kds-sema-color-utility-subdued-rgb)) !important;
+  color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)) !important; font-size: 20px !important; }
+html[data-boltk-page="member"] .userprofile--info { margin: 11px 0 0 !important; padding: 0 !important; }
+html[data-boltk-page="member"] .userprofile--title { font-size: 13.5px !important; font-weight: 700 !important; line-height: 18px !important; margin: 0 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
+html[data-boltk-page="member"] .userprofile--info--wrapper { margin: 3px 0 0 !important; padding: 0 !important; }
+html[data-boltk-page="member"] .userprofile--info--wrapper > span { display: flex !important; align-items: center; gap: 4px; height: 24px; font-size: 12.5px !important; line-height: 24px !important;
+  color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
+html[data-boltk-page="member"] .userprofile--info--wrapper > span::before { content: ""; width: 16px; height: 16px; flex: none; background: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); }
+html[data-boltk-page="member"] .userprofile--postertype::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 1.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4ZM12 13c-3.3 0-8 1.6-8 4.5V20h16v-2.5c0-2.9-4.7-4.5-8-4.5Zm0 1.8c3 0 6.2 1.4 6.2 2.7v.7H5.8v-.7c0-1.3 3.2-2.7 6.2-2.7Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 1.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4ZM12 13c-3.3 0-8 1.6-8 4.5V20h16v-2.5c0-2.9-4.7-4.5-8-4.5Zm0 1.8c3 0 6.2 1.4 6.2 2.7v.7H5.8v-.7c0-1.3 3.2-2.7 6.2-2.7Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+html[data-boltk-page="member"] .userprofile--usersince::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Zm.2 15.3L12 16.1l-5.2 2.2V5c0-.1.1-.2.2-.2h10c.1 0 .2.1.2.2v13.3Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Zm.2 15.3L12 16.1l-5.2 2.2V5c0-.1.1-.2.2-.2h10c.1 0 .2.1.2.2v13.3Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* the bar: their name (15 px) over the number of their ads (12 px) */
+html[data-boltk-page="member"] #boltk-pagebar .t .n { display: flex; flex-direction: column; min-width: 0; }
+html[data-boltk-page="member"] #boltk-pagebar .t .n > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-boltk-page="member"] #boltk-pagebar .t b { font-size: 15px; font-weight: 600; line-height: 18px; }
+html[data-boltk-page="member"] #boltk-pagebar .t small { font-size: 12px; font-weight: 400; line-height: 14px; }
+html[data-boltk-page="member"] #boltk-pagebar .back { color: rgb(var(--kds-sema-color-interactive-rgb)); }
+/* the rows */
+html[data-boltk-page="member"] #srp-results { margin: 0 !important; padding: 0 0 4px !important; }
+html[data-boltk-page="member"] #srp-results > li.adlist--item { position: relative !important; margin: 0 !important; padding: 8px 8px 0 !important; border: 0 !important; background: none !important;
+  box-shadow: none !important; min-height: 0 !important; }
+html[data-boltk-page="member"] #srp-results > li .adlist--item--imagebox { position: static !important; width: 160px !important; height: 112px !important; min-width: 160px !important; min-height: 0 !important; max-height: 112px !important; flex: none !important; }
+html[data-boltk-page="member"] #srp-results .adlist--item--imagebox > img { width: 100% !important; height: 100% !important; object-fit: cover !important; max-width: none !important; max-height: none !important; border-radius: 4px; }
+html[data-boltk-page="member"] #srp-results .has-image-count { position: absolute !important; right: auto !important; top: auto !important; left: 143px !important; bottom: 4px !important;
+  min-width: 20px !important; height: 24px !important; padding: 0 5px !important; box-sizing: border-box !important; border-radius: 4px !important; background: rgba(0, 0, 0, .9) !important;
+  color: #fff !important; font-size: 14.5px !important; font-weight: 700 !important; line-height: 24px !important; text-align: center; border: 0 !important; box-shadow: none !important; }
+html[data-boltk-page="member"] #srp-results .has-image-count::before { display: none !important; }
+html[data-boltk-page="member"] #srp-results .boltk-heart { top: auto !important; right: 12px !important; bottom: 4px !important; width: 40px !important; height: 40px !important; background: none !important; }
+html[data-boltk-page="member"] #srp-results .boltk-heart svg { width: 24px; height: 24px; stroke: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
+html[data-boltk-page="member"] #srp-results .boltk-heart.on svg { fill: rgb(var(--kds-sema-color-interactive-rgb)); stroke: rgb(var(--kds-sema-color-interactive-rgb)); }
+html[data-boltk-page="member"] #srp-results .adlist--item--descarea { justify-content: flex-start !important; padding: 3px 4px 0 8px !important; gap: 0; }
+html[data-boltk-page="member"] #srp-results .adlist--item--descarea > * { margin-top: 0 !important; margin-bottom: 0 !important; flex-shrink: 0 !important; }
+html[data-boltk-page="member"] #srp-results .adlist--item--description { display: none !important; }
+html[data-boltk-page="member"] #srp-results .adlist--item--info { font-size: 13.5px !important; line-height: 16px !important; color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)) !important; }
+html[data-boltk-page="member"] #srp-results .adlist--item--info * { font: inherit !important; color: inherit !important; }
+html[data-boltk-page="member"] #srp-results .adlist--item--boldtitle, html[data-boltk-page="member"] #srp-results .adlist--item--boldtitle a { font-size: 14.5px !important; font-weight: 400 !important; line-height: 17px !important;
+  color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; max-height: none !important; height: auto !important; }
+html[data-boltk-page="member"] #srp-results .adlist--item--boldtitle { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html[data-boltk-page="member"] #srp-results .adlist--item--descarea > .adlist--item--price { margin-top: -1px !important; }
+html[data-boltk-page="member"] #srp-results .adlist--item--price { font-size: 16px !important; font-weight: 700 !important; line-height: 18px !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
