@@ -372,7 +372,9 @@ function home() {
   var gal = d.getElementById('home-adgallery'), main = d.getElementById('page-content');
   if (!main || d.getElementById('boltk-feed')) return;
   var feed = d.createElement('section'); feed.id = 'boltk-feed';
-  feed.innerHTML = '<h2></h2><div class="grid"></div><div class="more"></div>';
+  // until the first cards are there: four cards' shapes, so the page doesn't grow when they come
+  var sk = '<a class="sk" aria-hidden="true"><div class="ph"></div><div class="loc"></div><div class="ti"></div><div class="pr"></div></a>';
+  feed.innerHTML = '<h2></h2><div class="grid">' + sk + sk + sk + sk + '</div><div class="more"></div>';
   feed.querySelector('h2').textContent = tx.justin || 'Gerade neu reingekommen';
   if (gal && gal.nextSibling) main.insertBefore(feed, gal.nextSibling); else main.appendChild(feed);
   var grid = feed.querySelector('.grid'), seen = {}, pageNo = 0, busy = false, done = false;
@@ -397,10 +399,11 @@ function home() {
           + '<div class="loc">' + esc(q('.adlist--item--info--location')) + '</div><div class="ti">' + esc(q('.adlist--item--boldtitle')) + '</div>'
           + '<div class="pr">' + esc(price) + '</div></a>';
       });
+      [].forEach.call(grid.querySelectorAll('.sk'), function (e) { e.remove(); });
       if (out) grid.insertAdjacentHTML('beforeend', out);
       if (!n || pageNo >= 20) done = true;
       busy = false;
-    }).catch(function () { busy = false; done = true; });
+    }).catch(function () { busy = false; done = true; [].forEach.call(grid.querySelectorAll('.sk'), function (e) { e.remove(); }); });
   };
   load();
   if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting) load(); }, { rootMargin: '1200px' }).observe(feed.querySelector('.more'));
@@ -560,7 +563,10 @@ function hearts() {
   if (!csrf()) return; // signed out (or a page without the site's forms): no hearts
   var cards = d.querySelectorAll('#srp-results li[data-adid] .adlist--item--imagebox, #boltk-feed a[data-adid] .ph, a[data-boltk-pro="link"][data-adid]');
   if (!cards.length) return;
-  if (!SAVED.ids) return savedLoad(hearts);
+  // drawn at once; while the list is being read they show as not saved, and the saved ones fill in
+  // when it is there (it used to hold all hearts back, so they could come in after the page showed)
+  if (!SAVED.ids && !SAVED.waiting) savedLoad(hearts);
+  var ids = SAVED.ids || {};
   [].forEach.call(cards, function (box) {
     var card = box.closest('[data-adid]'), id = card && card.getAttribute('data-adid');
     var b = box.querySelector('.boltk-heart');
@@ -568,10 +574,10 @@ function hearts() {
     if (!b) {
       b = d.createElement('button'); b.type = 'button'; b.className = 'boltk-heart'; b.innerHTML = HEART;
       b.setAttribute('aria-label', tx.save || 'Save');
-      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); toggleSaved(id, b); }, true);
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if (SAVED.ids) toggleSaved(id, b); else savedLoad(function () { toggleSaved(id, b); }); }, true);
       box.appendChild(b);
     }
-    b.classList.toggle('on', !!SAVED.ids[id]);
+    b.classList.toggle('on', !!ids[id]);
   });
 }
 if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', hearts); else hearts();

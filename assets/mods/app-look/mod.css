@@ -200,6 +200,11 @@ html[data-boltk-page="home"] #home-adgallery .adgallery--itemprice { font-size: 
 #boltk-feed .ti { margin-top: 2px; font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #boltk-feed .pr { margin-top: 2px; font-size: 16px; font-weight: 700; color: rgb(var(--kds-sema-color-interactive-rgb)); }
 #boltk-feed .more { height: 1px; }
+/* the shapes of four cards while the first ones load: a title on two lines, a price */
+#boltk-feed .sk .loc, #boltk-feed .sk .ti, #boltk-feed .sk .pr { border-radius: 4px; background: rgb(var(--kds-sema-color-surface-subdued-rgb)); }
+#boltk-feed .sk .loc { width: 45%; height: 12px; margin-top: 8px; }
+#boltk-feed .sk .ti { width: 90%; height: 34px; margin-top: 6px; }
+#boltk-feed .sk .pr { width: 30%; height: 18px; margin-top: 6px; }
 /* hearts on the cards */
 .adlist--item--imagebox, #boltk-feed .ph { position: relative !important; }
 /* as the app's: a 24px disc in the page's colour, 8px in from the photo's corner; saved = a lavender heart */
