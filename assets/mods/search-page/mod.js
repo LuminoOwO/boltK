@@ -113,6 +113,21 @@ function cards() {
     }
   });
 }
+// Whether a filter is set, from the results address (/s-preis:10:50/lampe/k0c82l3331r20)
+function chipOn(row) {
+  var p = location.pathname, last = p.split('/').pop() || '';
+  var num = function (re) { var m = re.exec(last); return !!(m && m[1] !== '0'); };
+  switch (row) {
+    case 'Ort': return num(/l(\d+)/);
+    case 'Kategorie': return num(/c(\d+)/);
+    case 'Preis': return /\/s-(?:[^/]*\/)*preis:|[/-]preis:/.test(p);
+    case 'Versand': return /versand:|paketdienst:/.test(p);
+    case 'Direkt kaufen': return /direktkaufen:/.test(p);
+    case 'Anbieter': return /anbieter:/.test(p);
+    case 'Angebotstyp': return /anzeige:/.test(p);
+  }
+  return false;
+}
 // "Save search" at the bottom, as in the app. The phone page has none; the site's desktop button
 // posts the search to /m-suche-abonnieren.json (and the same to /m-suche-loeschen.json to delete it)
 var SAVE = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 16v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6zm-4 5c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2z"/></svg>';
@@ -183,7 +198,9 @@ if (boltk.page === 'catalog' && d.body && !d.getElementById('boltk-searchbar')) 
   [[tx.location || 'Location', 'Ort'], [tx.category || 'Category', 'Kategorie'], [tx.price || 'Price', 'Preis'],
     [tx.fship || 'Shipping', 'Versand'], [tx.fbuynow || 'Buy now', 'Direkt kaufen'], [tx.fseller || 'Seller', 'Anbieter'],
     [tx.fadtype || 'Offer type', 'Angebotstyp'], [tx.filters || 'Filters']].forEach(function (t) {
-    var c = d.createElement('button'); c.type = 'button'; c.textContent = t[0]; c.onclick = function () { filters(t[1]); }; chips.appendChild(c);
+    var c = d.createElement('button'); c.type = 'button'; c.textContent = t[0]; c.onclick = function () { filters(t[1]); };
+    if (t[1] && chipOn(t[1])) c.className = 'on'; // set, as the app shows it
+    chips.appendChild(c);
   });
   // the order, as in the app: the phone page only has "newest"; the others come from the desktop page
   var sort = sortNow(), sc = d.createElement('button'); sc.type = 'button'; sc.className = 'sort';
