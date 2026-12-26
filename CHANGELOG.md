@@ -42,6 +42,12 @@
   spacing. The site asked you to tap a star, which boltK doesn't show: an empty Merkliste speaks
   of the heart, empty saved searches of the "Save search" button under the results.
 
+## 0.1.4 (2026-12-26)
+
+- A listing saved (or removed) from another tab now shows in Favourites when you go back to it;
+  it used to show only after restarting the app. Saved searches likewise, and both are fresh
+  again after five minutes away.
+
 ## 0.1.3 (2026-12-26)
 
 - Free listings in search results and Home's feed say "Zu verschenken", as in the app (in the
