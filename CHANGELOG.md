@@ -2,6 +2,7 @@
 
 ## 0.2.0 (not released yet)
 
+- The photo counter on a listing as the app's: "1/9" on a dark pill.
 - A listing's details as in the app: rows of the app's height in its type size, eight of them and
   "More details" for the rest, a car's in the app's order.
 - A listing's features (Ausstattung) in the app's groups, such as a car's exterior, interior and
@@ -33,9 +34,9 @@
 - Listings closer to the app: the key-facts card lies over the photo's lower edge, the date line
   and the buyer protection band run the card's whole width, title and price a little smaller.
 - Listings reach the top of the screen as in the app: the photo lies under a clear status bar
-  (its icons light over the photo, dark again once the bar turns solid). As in the app, a
-  private seller's photos fill a square; a business's show whole at their own shape, with the
-  card a little below them.
+  (its icons light over the photo, dark again once the bar turns solid). As in the app, clothes
+  and the like have tall 3:4 photos with the card over their lower edge, everything else 4:3
+  photos with the card a little below them.
 - Tapping a listing shows its card's photo straight away again, where the listing's will be, with
   the outline fitted to it (on phones that can't decode AVIF photos themselves the cover stayed
   blank: boltK notices that once and asks for WebP from then on).

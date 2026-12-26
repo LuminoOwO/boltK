@@ -245,20 +245,8 @@
     var q = function (sel) { var e = box.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
     var title = q('.adlist--item--boldtitle, [data-boltk-pro="ti"], #boltk-feed .ti');
     if (!title || title.length > 300) return null;
-    return { title: title, price: q('.adlist--item--price, [data-boltk-pro="pr"], #boltk-feed .pr'), top: !!box.querySelector('.boltk-top') };
-  };
-  // A listing card's photo shape (height / width), kept for the listing it opens: its page has its
-  // photos as tall from the start (item-page mod), before its own photo has loaded. The last 40.
-  var keepRatio = function (u, box) {
-    var img = box && box.querySelector('img'), id = (u.pathname.match(/\/(\d+)-\d+-\d+\/?$/) || [])[1];
-    if (!id || !img || !img.naturalWidth) return;
-    try {
-      var all = JSON.parse(localStorage.getItem('boltk-ratio') || '{}') || {}, ks = Object.keys(all);
-      delete all[id];
-      for (var i = 0; i < ks.length - 39; i++) delete all[ks[i]];
-      all[id] = Math.round(img.naturalHeight / img.naturalWidth * 1000) / 1000;
-      localStorage.setItem('boltk-ratio', JSON.stringify(all));
-    } catch (x) { }
+    return { title: title, price: q('.adlist--item--price, [data-boltk-pro="pr"], #boltk-feed .pr'), top: !!box.querySelector('.boltk-top'),
+      tall: h.classList.contains('boltk-grid') }; // (clothes and the like: the listing's photo is 3:4, search-page's layout)
   };
   var flow = /^\/(gdpr|pur|p-|m-einloggen|m-abmelden|m-passwort|m-registrieren|m-zahlung|zahlung|liberty|sicher-bezahlen|kaufen|checkout)/;
   var pushable = function (u) {
@@ -315,7 +303,6 @@
       // a listing card: its photo goes along, so the app shows it at once while the page loads
       if (ITEM.test(u.pathname) && app.openItem) {
         var box = t.closest('[data-adid], article, li') || target;
-        keepRatio(u, box);
         var img = box && box.querySelector('img'), src = img && (img.currentSrc || img.src);
         if (src && /^https:\/\//.test(src)) {
           var info = box && cardInfo(box);
@@ -416,7 +403,6 @@
         try { u = new URL(a.getAttribute('href') || a.getAttribute('data-href'), location.href); } catch (x) { return; }
         if (!ITEM.test(u.pathname) || !pushable(u)) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-        keepRatio(u, t.closest('[data-adid], article, li') || a); // before the page starts loading
         clearTimeout(pre);
         pre = setTimeout(function () { pre = 'sent'; app.preload(u.href); }, 70);
       }, { passive: true, capture: true });

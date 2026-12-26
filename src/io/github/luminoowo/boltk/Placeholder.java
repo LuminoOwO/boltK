@@ -43,6 +43,8 @@ final class Placeholder {
      * then a square as for a private seller), and its status bar inset (px).
      */
     float boxPh, boxPb;
+    /** The tapped card was in a grid of clothes and the like: the listing's photo is 3:4 (photoBox). */
+    boolean tall;
     int sbPx;
     /** The last listing's outline as measured (its width in CSS px), before it is fitted to this photo. */
     Skeleton.Shape[] itemShapes;
@@ -62,7 +64,7 @@ final class Placeholder {
             @Override protected void onMeasure(int w, int h) {
                 int width = MeasureSpec.getSize(w);
                 float d = getResources().getDisplayMetrics().density;
-                setMeasuredDimension(width, Math.round(boxPh > 0 ? boxPh * d : photoBox(0, width, MeasureSpec.getSize(h), sbPx, d)[0]));
+                setMeasuredDimension(width, Math.round(boxPh > 0 ? boxPh * d : photoBox(tall, width, MeasureSpec.getSize(h), sbPx, d)[0]));
             }
         };
         photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -188,17 +190,15 @@ final class Placeholder {
     }
 
     /**
-     * The listing's photo and photo box heights, as the item-page mod makes them (fitPhoto): as tall as
-     * the photo is at w wide (r: height / width), with room for 36 CSS px (css: px per CSS px) under it
-     * down to the card; at most a square, or 70 % of the page's height h plus its status bar sb.
-     * r 0: that most (a private seller's, and the page's start).
+     * The listing's photo and photo box heights, as the item-page mod makes them (fitPhoto), in the app's
+     * shapes: clothes and the like (tall: the tapped card was in a grid) 3:4, at most 70 % of the page's
+     * height h plus its status bar sb, the card over its lower edge; anything else 4:3, with room for
+     * 36 CSS px (css: px per CSS px) under it down to the card.
      */
-    static float[] photoBox(float r, float w, float h, float sb, float css) {
-        float cap = Math.min(w, h * 0.7f + sb);
-        if (!(r > 0.2f && r < 5f)) return new float[]{cap, cap};
-        float ph = w * r, pb = ph + 36 * css;
-        if (pb > cap) ph = pb = cap;
-        return new float[]{ph, pb};
+    static float[] photoBox(boolean tall, float w, float h, float sb, float css) {
+        if (tall) { float ph = Math.min(w * 4f / 3f, h * 0.7f + sb); return new float[]{ph, ph}; }
+        float ph = w * 0.75f;
+        return new float[]{ph, ph + 36 * css};
     }
 
     /**
@@ -211,8 +211,8 @@ final class Placeholder {
         for (Skeleton.Shape s : sh) if (s.type == 'i' && s.y < 1 && s.w > cssw * 0.9f) { g = s; break; }
         if (g == null) return sh;
         float k = view.getWidth() / cssw, hc = view.getHeight() / k, sb = sbPx / k;
-        float[] now = boxPh > 0 ? new float[]{boxPh, boxPb} : photoBox(0, cssw, hc, sb, 1);
-        float cap = photoBox(0, cssw, hc, sb, 1)[0], oldPb = g.h + 36 > cap ? g.h : g.h + 36;
+        float[] now = boxPh > 0 ? new float[]{boxPh, boxPb} : photoBox(tall, cssw, hc, sb, 1);
+        float oldPb = g.h > cssw * 0.9f ? g.h : g.h + 36; // (a tall photo has the card over it, a 4:3 one 16 px under it)
         float from = Math.min(g.h, oldPb - 22) - 1, dy = now[1] - oldPb;
         card.from = from; card.dy = dy; card.invalidate(); // its texts move with it
         Skeleton.Shape[] out = new Skeleton.Shape[sh.length];
@@ -339,6 +339,7 @@ final class Placeholder {
             sbPx = -m;
         }
         boxPh = boxPb = 0;
+        tall = info != null && info.optBoolean("tall");
         // a page prepared while the finger rested may be showing already: then only its build is awaited
         pageShown = w.getAlpha() >= 1f;
         pageBuilt = false;
