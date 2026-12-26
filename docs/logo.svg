@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="512" height="512">
+<title>boltK</title>
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="26.75" x2="0" y2="81.25"><stop offset="0" stop-color="#FFB7E1"/><stop offset="1" stop-color="#DF5CB3"/></linearGradient></defs>
+<rect x="18" y="18" width="72" height="72" rx="16.9" fill="#160F1C"/>
+<path d="M33.94,27.70 L43.08,28.15 L42.04,53.69 L46.61,53.92 L38.51,81.25 L36.73,58.76 L32.16,58.54 Z" fill="url(#g)"/>
+<path d="M75.84,32.54 L69.98,26.75 L57.44,39.79 L54.51,36.91 L45.39,55.45 L58.09,45.74 L61.02,48.63 Z" fill="url(#g)"/>
+<path d="M44.09,56.52 L50.13,50.93 L62.66,64.77 L65.68,61.99 L74.63,81.25 L61.89,70.77 L58.87,73.57 Z" fill="url(#g)"/>
+</svg>
