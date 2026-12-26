@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 (2026-12-26)
+
+- Search results: some cards (often TOP listings) showed no price. The site cuts a card's
+  description short, sometimes in the middle of a tag, and the price ended up inside the hidden
+  description; it now shows under the title again.
+- A chat read down to its newest message stays there when the keyboard opens (the newest
+  messages used to slide out of view under it).
+
 ## 0.1.1 (2026-12-26)
 
 - Kleinanzeigen could shut out a network for a while ("IP-Bereich vorübergehend gesperrt"), probably
