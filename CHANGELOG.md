@@ -9,6 +9,7 @@
 - The seller's card as the app's: its type sizes and spacing, "Privater Anbieter", the rating as
   a "TOP Zufriedenheit" badge under the chips, a business's logo next to its name, and its
   Nachricht button only on listings whose bottom bar holds the offer and buy buttons.
+  A business's "Rechtliche Angaben" as a link at the card's foot.
 - A listing's similar listings as the results' cards: the facts line, short dates and the
   results' photo size; "Versand möglich" as the app's grey tag, and no "Nur Abholung" (the app
   never shows it).
@@ -145,6 +146,13 @@
   it off; "Direkt kaufen" goes on and off with one tap; shipping and parcel service have a chip
   each, the seller and offer type only show once set, and the extra Filters chip is gone (the
   filter button does that). The results change in place and keep their order.
+
+## 0.1.10 (2026-12-26)
+
+- The end of a long listing could not be scrolled out from under the bottom bar (for a business,
+  its "Rechtliche Angaben"): the room for the bar now lies under the listing.
+- The site's dialogs on a listing (such as a business's "Rechtliche Angaben") lay under boltK's
+  top and bottom bars, their close button under the status bar.
 
 ## 0.1.9 (2026-12-26)
 

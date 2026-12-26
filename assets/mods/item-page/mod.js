@@ -132,6 +132,15 @@ if (boltk.page === 'item') (function () {
     }
     var mail0 = d.getElementById('vip-contact-mail');
     if (mail0) sellerMessage(mail0);
+    // a business's "Rechtliche Angaben" (its imprint; the site's dialog) as the app has it: a link at the seller card's foot
+    // (a stand-in that clicks the site's section, now hidden: the card itself is a link to the seller's page)
+    var imp = d.getElementById('vip-ad-imprint'), up = d.getElementById('vip-userprofile');
+    if (imp && up && !d.getElementById('boltk-imprint')) {
+      var il = d.createElement('div'); il.id = 'boltk-imprint'; il.setAttribute('role', 'link'); il.tabIndex = 0;
+      var it = d.createElement('span'); it.textContent = (imp.querySelector('h2') || imp).textContent.trim(); il.appendChild(it);
+      il.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); imp.click(); }, true);
+      up.appendChild(il); h.classList.add('boltk-imprint');
+    }
     // the seller's type and rating as the app words them: "Privater Anbieter", a "TOP Zufriedenheit" badge
     var pt = d.querySelector('#vip-userprofile .userprofile-teaser--postertype');
     if (pt && /\sNutzer$/.test(pt.textContent.trim())) pt.textContent = pt.textContent.trim().replace(/Nutzer$/, 'Anbieter');

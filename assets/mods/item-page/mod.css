@@ -3,7 +3,9 @@ html[data-boltk-page="item"] #headerbar, html[data-boltk-page="item"] #vip-ad-sh
 html[data-boltk-page="item"] .vip-ctas, html[data-boltk-page="item"] #vip-ad-pictures + .bordered-section-spaced.unpadded,
 html[data-boltk-page="item"] section.bordered-section-spaced.unpadded:not(#vip-ad-similar) { display: none !important; }
 html[data-boltk-page="item"] #page, html[data-boltk-page="item"] #page-content { margin-top: 0 !important; padding-top: 0 !important; }
-html[data-boltk-page="item"] body { padding-bottom: 76px !important; }
+/* room for the bottom bar: on #page, as the site's body is a 100 % tall flex box that #page overflows (its padding
+   would lie under the content, and the page's last lines under the bar) */
+html[data-boltk-page="item"] #page { padding-bottom: 76px !important; }
 /* the bar: over the photo at first, solid with the title once it has scrolled away */
 #boltk-itembar { position: fixed; top: 0; left: 0; right: 0; height: calc(64px + var(--boltk-sb, 0px)); box-sizing: border-box; z-index: 2147482000; display: flex; align-items: center;
   padding: var(--boltk-sb, 0px) 4px 0; color: #fff; background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,0)); transition: background-color .15s; }
@@ -174,3 +176,11 @@ html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--image:has(img
   width: 40px !important; height: 40px !important; margin: 0 !important; padding: 0 !important; position: static !important; }
 html[data-boltk-page="item"] #vip-userprofile .userprofile-teaser--image:has(img) img { display: block; width: 40px !important; height: 40px !important; object-fit: contain; border-radius: 4px; margin: 0 !important; }
 html[data-boltk-page="item"] #vip-userprofile:has(.userprofile-teaser--image img) .userprofile-teaser--info { grid-column: 2 / -1 !important; grid-row: 1; }
+/* the site's dialogs (Rechtliche Angaben, ...) over boltK's bars, under the status bar */
+html[data-boltk-page="item"] #modal { z-index: 2147483000 !important; padding-top: var(--boltk-sb, 0px) !important; box-sizing: border-box !important;
+  background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
+/* "Rechtliche Angaben" at the seller card's foot, as in the app: a line across the card, then an underlined link */
+html.boltk-imprint[data-boltk-page="item"] #vip-ad-imprint { display: none !important; }
+html[data-boltk-page="item"] #boltk-imprint { grid-column: 1 / -1; margin: 16px -16px -15px; padding: 7.67px 16px 5px;
+  border-top: 1px solid rgba(var(--kds-sema-color-on-surface-rgb), .14); cursor: pointer; }
+html[data-boltk-page="item"] #boltk-imprint span { font-size: 12.5px; line-height: 20px; font-weight: 500; text-decoration: underline; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
