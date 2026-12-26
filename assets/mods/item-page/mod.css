@@ -82,6 +82,8 @@ html[data-boltk-page="item"] .ad-keydetails--shipping-header {
   background: rgba(var(--kds-sema-color-on-surface-rgb), .14) !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important;
 }
 
+html[data-boltk-page="item"] .ad-keydetails--shipping-header.boltk-empty { display: none !important; }
+
 /* the seller as a card, as in the app: name, kind of seller, number of ads as a chip */
 html[data-boltk-page="item"] #vip-userprofile {
   display: grid !important; grid-template-columns: 1fr auto !important; align-items: center !important;
