@@ -34,6 +34,12 @@
   rows, the description cut after three lines with "Show more", a "Message" button in the
   seller's card, and "Similar listings" as the heading of the listings under it.
 
+## 0.1.3 (2026-12-26)
+
+- Free listings in search results and Home's feed say "Zu verschenken", as in the app (in the
+  site's free category the price used to be empty).
+- Listings without shipping no longer show an empty grey chip after the price.
+
 ## 0.1.2 (2026-12-26)
 
 - Search results: some cards (often TOP listings) showed no price. The site cuts a card's
