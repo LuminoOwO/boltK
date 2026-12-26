@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8 (2026-12-26)
+
+- Fewer requests to the site: which ads you saved (for the hearts on cards) is read once and
+  shared by all of the app's pages for five minutes, or until you save or remove one. A results
+  page used to read Favourites up to five times at once.
+
 ## 0.1.7 (2026-12-26)
 
 - Sign-in in dark mode: the button's label ("Weiter", "Fortfahren") was nearly invisible. The

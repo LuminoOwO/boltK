@@ -231,18 +231,27 @@ var HEART = '<svg viewBox="0 0 24 24"><path d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8
 // (one list for the document: every pass of this mod sees the same, or an older pass's observer would
 // set a heart back to what its own copy said)
 var SAVED = window.__boltkSaved || (window.__boltkSaved = { ids: null });
+// Which are saved is read from Favourites once per document at most, and the answer is shared by all
+// of the app's pages (localStorage) for 5 minutes, unless something was saved or removed since
+// ('boltk-fav-at', stamped by every save and unsave). Every pass and page asked on its own before:
+// a results page fetched Favourites five times.
 function savedLoad(done) {
   try {
-    var c = JSON.parse(sessionStorage.getItem('boltk-saved') || 'null');
-    if (c && Date.now() - c.t < 60000) { SAVED.ids = c.ids; return done(); }
+    var c = JSON.parse(localStorage.getItem('boltk-saved') || 'null'), at = +localStorage.getItem('boltk-fav-at') || 0;
+    if (c && c.ids && Date.now() - c.t < 300000 && c.t >= at) { SAVED.ids = c.ids; return done(); }
   } catch (e) { }
+  if (SAVED.waiting) return SAVED.waiting.push(done);
+  SAVED.waiting = [done];
+  var end = function () { var w = SAVED.waiting; SAVED.waiting = null; w.forEach(function (f) { try { f(); } catch (e) { } }); };
   fetch('/m-merkliste.html', { credentials: 'include' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     var ids = {}, re = /&quot;id&quot;:\[0,(\d{7,})\]/g, m;
     while ((m = re.exec(t))) ids[m[1]] = 1;
-    SAVED.ids = ids; savedStore(); done();
-  }).catch(function () { SAVED.ids = SAVED.ids || {}; done(); });
+    SAVED.ids = ids;
+    if (t) savedStore();
+    end();
+  }).catch(function () { SAVED.ids = SAVED.ids || {}; end(); });
 }
-function savedStore() { try { sessionStorage.setItem('boltk-saved', JSON.stringify({ t: Date.now(), ids: SAVED.ids })); } catch (e) { } }
+function savedStore() { try { localStorage.setItem('boltk-saved', JSON.stringify({ t: Date.now(), ids: SAVED.ids })); } catch (e) { } }
 function csrf() { var m = d.querySelector('meta[name="_csrf"]'); return m ? m.content : null; }
 function toggleSaved(id, btn) {
   var on = !SAVED.ids[id], tok = csrf();
@@ -255,6 +264,7 @@ function toggleSaved(id, btn) {
   }).then(function (r) {
     if (!r.ok) throw 0;
     try { localStorage.setItem('boltk-fav-at', String(Date.now())); } catch (e) { }
+    savedStore(); // this page's list knows the change: still good for the others
   }).catch(function () {
     if (on) delete SAVED.ids[id]; else SAVED.ids[id] = 1;
     btn.classList.toggle('on', !on); savedStore();
