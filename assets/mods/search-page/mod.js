@@ -103,6 +103,10 @@ function shortDate(t) {
   }
   return m[1] + '.' + m[2] + '.' + m[3].slice(2);
 }
+function isFree(price, href) {
+  var p = String(price || '').trim();
+  return /^zu verschenken$/i.test(p) || (!p && /\/\d+-192-\d+\/?$/.test(href || ''));
+}
 function cards() {
   [].forEach.call(d.querySelectorAll('#srp-results li[data-adid]'), function (li) {
     var dt = li.querySelector('.adlist--item--info--date');
@@ -111,6 +115,10 @@ function cards() {
     // they go back under the title, where the app has them
     var desc = li.querySelector('.adlist--item--description');
     if (desc) [].forEach.call(desc.querySelectorAll('.adlist--item--price, .adlist--item--attributes'), function (e) { desc.parentNode.appendChild(e); });
+    // free listings as the app says it: the site leaves the price empty in the "Zu verschenken"
+    // category (192, in the listing's address) and writes "Zu Verschenken" elsewhere
+    var pr = li.querySelector('.adlist--item--price');
+    if (pr && isFree(pr.textContent, li.getAttribute('data-href'))) pr.textContent = 'Zu verschenken';
     var ib = li.querySelector('.adlist--item--imagebox');
     if (ib && /\btopad\b|-topad\b/.test(li.className) && !ib.querySelector('.boltk-top')) {
       var b = d.createElement('span'); b.className = 'boltk-top'; b.textContent = 'TOP'; ib.appendChild(b);

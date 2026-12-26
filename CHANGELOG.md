@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 (2026-12-26)
+
+- Free listings in search results and Home's feed say "Zu verschenken", as in the app (in the
+  site's free category the price used to be empty).
+- Listings without shipping no longer show an empty grey chip after the price.
+
 ## 0.1.2 (2026-12-26)
 
 - Search results: some cards (often TOP listings) showed no price. The site cuts a card's

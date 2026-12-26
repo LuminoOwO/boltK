@@ -175,9 +175,12 @@ function home() {
         seen[id] = 1; n++;
         var im = li.querySelector('img'), src = im ? (im.getAttribute('src') || '').replace(/rule=\$_\d+\.AUTO/, 'rule=$_59.AUTO') : '';
         var q = function (sel) { var e = li.querySelector(sel); return e ? e.textContent.trim().replace(/\s+/g, ' ') : ''; };
+        // free listings as the app says it (an empty price in the "Zu verschenken" category, 192)
+        var price = q('.adlist--item--price');
+        if (/^zu verschenken$/i.test(price) || (!price && /\/\d+-192-\d+\/?$/.test(href))) price = 'Zu verschenken';
         out += '<a href="' + esc(href) + '" data-adid="' + esc(id) + '"><div class="ph">' + (src ? '<img loading="lazy" src="' + esc(src) + '" alt="">' : '') + '</div>'
           + '<div class="loc">' + esc(q('.adlist--item--info--location')) + '</div><div class="ti">' + esc(q('.adlist--item--boldtitle')) + '</div>'
-          + '<div class="pr">' + esc(q('.adlist--item--price')) + '</div></a>';
+          + '<div class="pr">' + esc(price) + '</div></a>';
       });
       if (out) grid.insertAdjacentHTML('beforeend', out);
       if (!n || pageNo >= 20) done = true;

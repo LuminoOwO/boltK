@@ -44,7 +44,10 @@ if (boltk.page === 'item') (function () {
     if (head && addr && head.firstElementChild !== addr) head.insertBefore(addr, head.firstElementChild);
     // shipping as a chip next to the price, without the leading "+"
     var ship = d.querySelector('.ad-keydetails--shipping-header');
-    if (ship) ship.textContent = ship.textContent.trim().replace(/^\+\s*/, '');
+    if (ship) {
+      ship.textContent = ship.textContent.trim().replace(/^\+\s*/, '');
+      if (!ship.textContent) ship.classList.add('boltk-empty'); // the site leaves it empty without shipping
+    }
     // "Direkt kaufen": on phones the site only offers its app there (/direkt-kaufen); its own web
     // checkout (the one its chat opens) needs the seller's name and id, which this page has
     d.addEventListener('click', function (e) {
