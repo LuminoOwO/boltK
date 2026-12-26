@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.11 (2026-12-26)
+
+- The filters' last row and the message form's last lines could lie under their bottom buttons
+  (the same cause as 0.1.10's listing fix).
+
 ## 0.1.10 (2026-12-26)
 
 - The end of a long listing could not be scrolled out from under the bottom bar (for a business,
