@@ -227,14 +227,18 @@ html[data-boltk-page="searches"] main .mx-auto.flex-col.items-center[class*="max
   justify-content: center;
   box-sizing: border-box;
 }
-/* ...and as tight as the app's: a smaller picture, 8 px between picture, heading, text and button, the
-   text 32 px in from the sides */
+/* ...and as tight as the app's: 8 px between picture, heading, text and button, the text 32 px in from
+   the sides; the site's picture as large as the app's (its figure 144 px from the hearts to the feet),
+   without the shadow under it, which the app's has not */
 html[data-boltk-page="favourites"] main .mx-auto.flex-col.items-center[class*="max-w-[520px]"] {
   gap: 8px !important; padding-left: 32px !important; padding-right: 32px !important;
 }
 html[data-boltk-page="favourites"] main .mx-auto.flex-col.items-center[class*="max-w-[520px]"] > svg {
-  width: 110px !important; height: 119px !important; margin: 5px 0 13px !important;
+  width: 136.4px !important; height: 147.6px !important; margin: -7.96px 0 0.71px !important;
+  position: relative; left: 12px; /* its figure in the middle, as the app's (the picture leans left) */
 }
+html[data-boltk-page="favourites"] main .mx-auto.flex-col.items-center[class*="max-w-[520px]"] > a { margin-top: -1px !important; }
+html[data-boltk-page="favourites"] main .mx-auto.flex-col.items-center[class*="max-w-[520px]"] > svg > path:first-child { display: none; }
 html[data-boltk-page="favourites"] main .mx-auto.flex-col.items-center[class*="max-w-[520px]"] > h2 { line-height: 19px !important; }
 html[data-boltk-page="favourites"] main .mx-auto.flex-col.items-center[class*="max-w-[520px]"] > p { line-height: 16px !important; }
 /* Saved ads as the app's rows: a 150 x 112 photo with its count at the lower left; place and date,

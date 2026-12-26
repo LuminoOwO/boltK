@@ -86,6 +86,8 @@
 - The results bar as the app's: its outline lens, clear and filter icons, its back arrow (also on
   the other bars), and the field as wide as the app's, which keeps the room of its assistant
   button (not on the website) before the filter.
+- Favourites with nothing saved: the picture as large as the app's, in the middle and without the
+  shadow under it, so the heading, the text and the button sit where the app has them.
 
 ## 0.1.6 (2026-12-26)
 
