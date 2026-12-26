@@ -121,7 +121,7 @@ html[data-boltk-page="home"] #home-adgallery > header * { display: none; }
 #boltk-feed .more { height: 1px; }
 /* hearts on the cards */
 .adlist--item--imagebox, #boltk-feed .ph { position: relative !important; }
-.boltk-heart { position: absolute !important; top: 6px !important; right: 6px !important; left: auto !important; width: 30px !important; height: 30px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; box-sizing: border-box !important; border-radius: 50% !important; border: 0 !important; padding: 0 !important; z-index: 2;
+.boltk-heart { position: absolute !important; top: 6px !important; right: 6px !important; left: auto !important; width: 30px !important; height: 30px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; box-sizing: border-box !important; border-radius: 50% !important; border: 0 !important; padding: 0 !important; z-index: 4; /* (over the site's photo, z-index 3 in its un-cropped boxes) */
   background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
 .boltk-heart svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; }
 .boltk-heart.on svg { fill: #fff; }
