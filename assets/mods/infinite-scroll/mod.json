@@ -1,6 +1,6 @@
 {
   "name": "Infinite scroll",
-  "description": "Results keep coming as you near the end of the list, as in the app, instead of the website's \"Weiter\" button.",
+  "description": "Results, and a business's ads, keep coming as you near the end of the list, as in the app, instead of the website's page buttons.",
   "enabled": true,
   "settings": [
     {"type": "info", "text": "The next page loads only while you scroll near the end of the list, one at a time and with a pause between: what a tap on \"Weiter\" would load. Sorted results come the same way, in their order."},

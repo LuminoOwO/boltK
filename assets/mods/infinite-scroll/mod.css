@@ -11,3 +11,13 @@ html.boltk-inf #srp-pagination { display: none !important; }
   border: 1px solid rgb(var(--kds-sema-color-interactive-rgb)); color: rgb(var(--kds-sema-color-interactive-rgb)); background: transparent;
 }
 @keyframes boltk-inf-spin { to { transform: rotate(360deg); } }
+/* a business's page: the copies above the site's list are rows like its own; its page buttons give
+   way to a spinner while the next ones load (and the site's rows wait hidden) */
+#boltk-prohold { display: contents; }
+html.boltk-pro-inf [data-boltk-pro="pages"] { min-height: 72px; margin: 0 !important; display: flex; justify-content: center; align-items: flex-start; }
+html.boltk-pro-inf [data-boltk-pro="pages"] > * { display: none !important; }
+html.boltk-pro-wait [data-boltk-pro="list"] > :not(#boltk-prohold) { display: none !important; }
+html.boltk-pro-wait [data-boltk-pro="pages"]::after { content: ""; margin-top: 16px; width: 24px; height: 24px; border-radius: 50%; box-sizing: border-box;
+  border: 3px solid rgba(var(--kds-sema-color-on-surface-nonessential-rgb), .4); border-top-color: rgb(var(--kds-sema-color-interactive-rgb));
+  animation: boltk-inf-spin .8s linear infinite; }
+[data-boltk-pro="list"] > [data-boltk-dup] { display: none !important; }

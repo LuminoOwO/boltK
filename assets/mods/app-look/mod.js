@@ -86,14 +86,17 @@ function run() {
     big.onclick = function () { submit.click(); };
     d.body.appendChild(big);
   }
-  var share = bar.querySelector('.share');
-  if (boltk.page === 'mine' && !share && app && app.share && myId()) {
-    // the profile others see, as the app's share button sends
+  var share = bar.querySelector('.share'), pro = boltk.page === 'member' && /^\/pro\//.test(location.pathname);
+  if ((boltk.page === 'mine' || pro) && !share && app && app.share && (pro || myId())) {
+    // the profile others see, as the app's share button sends (a business's page: that page)
     share = d.createElement('button'); share.type = 'button'; share.className = 'share'; share.innerHTML = SHARE;
     share.setAttribute('aria-label', tx.share || 'Share');
-    share.onclick = function () { var id = myId(); if (id) app.share(location.origin + '/s-bestandsliste.html?userId=' + id, ''); };
+    share.onclick = function () {
+      if (pro) return app.share(location.origin + location.pathname, title());
+      var id = myId(); if (id) app.share(location.origin + '/s-bestandsliste.html?userId=' + id, '');
+    };
     bar.insertBefore(share, bar.querySelector('.gear')); // share, then the gear, as in the app
-  } else if (boltk.page !== 'mine' && share) share.remove();
+  } else if (boltk.page !== 'mine' && !pro && share) share.remove();
   var gear = bar.querySelector('.gear');
   if (boltk.page === 'mine' && !gear && app && app.settings) {
     gear = d.createElement('button'); gear.type = 'button'; gear.className = 'gear'; gear.innerHTML = GEAR;
@@ -540,13 +543,13 @@ if (boltk.page === 'favourites' || boltk.page === 'searches') (function () {
 })();
 function hearts() {
   if (!csrf()) return; // signed out (or a page without the site's forms): no hearts
-  var cards = d.querySelectorAll('#srp-results li[data-adid] .adlist--item--imagebox, #boltk-feed a[data-adid] .ph');
+  var cards = d.querySelectorAll('#srp-results li[data-adid] .adlist--item--imagebox, #boltk-feed a[data-adid] .ph, a[data-boltk-pro="link"][data-adid]');
   if (!cards.length) return;
   if (!savedIds) return savedLoad(hearts);
   [].forEach.call(cards, function (box) {
     var card = box.closest('[data-adid]'), id = card && card.getAttribute('data-adid');
     var b = box.querySelector('.boltk-heart');
-    if (!id) return;
+    if (!id || box.closest('astro-island[ssr]')) return; // a React island not live yet (search-page's /pro/ note)
     if (!b) {
       b = d.createElement('button'); b.type = 'button'; b.className = 'boltk-heart'; b.innerHTML = HEART;
       b.setAttribute('aria-label', tx.save || 'Save');
@@ -560,6 +563,6 @@ if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', hearts); 
 if (window.MutationObserver) {
   var heartQ = 0;
   new MutationObserver(function () { if (!heartQ) heartQ = setTimeout(function () { heartQ = 0; hearts(); }, 250); })
-    .observe(d.documentElement, { childList: true, subtree: true });
+    .observe(d.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['ssr', 'data-adid'] }); // (a card marked later: search-page's /pro/ rows)
 }
 addEventListener('pageshow', function () { savedIds = null; hearts(); });

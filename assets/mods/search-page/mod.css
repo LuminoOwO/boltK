@@ -157,3 +157,108 @@ html[data-boltk-page="member"] #srp-results .adlist--item--boldtitle, html[data-
 html[data-boltk-page="member"] #srp-results .adlist--item--boldtitle { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 html[data-boltk-page="member"] #srp-results .adlist--item--descarea > .adlist--item--price { margin-top: -1px !important; }
 html[data-boltk-page="member"] #srp-results .adlist--item--price { font-size: 16px !important; font-weight: 700 !important; line-height: 18px !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
+
+/* A business's page (/pro/<name>) as the app's seller page (mod.js names its parts data-boltk-pro).
+   Measured against the app: the logo 64 px beside the name (16.3 px bold) and three lines of facts
+   (12.25 px), the badges 18 px tall, Follow outlined 120 x 40; 8 px bands between the parts; the
+   tabs 48 px; the search field 44 px with the filter icon beside it; rows 104 px (photo 128 x 96) */
+html.boltk-pro, html.boltk-pro body { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
+html.boltk-pro [data-boltk-pro="crumbs"], html.boltk-pro [data-boltk-pro="address"], html.boltk-pro [data-boltk-pro="sharebtn"],
+html.boltk-pro [data-boltk-pro="desc"], html.boltk-pro [data-boltk-pro="tags"], html.boltk-pro [data-boltk-pro="meta"] span:has(> svg) { display: none !important; }
+html.boltk-pro [data-boltk-pro="wrap"] { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+html.boltk-pro [data-boltk-pro="card"] { display: block !important; margin: 0 !important; padding: 0 16px 22px !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
+html.boltk-pro [data-boltk-pro="card"] > div:not([data-boltk-pro]) { display: block !important; margin: 0 !important; }
+html.boltk-pro [data-boltk-pro="head"] { display: grid !important; grid-template-columns: 64px 1fr; column-gap: 12px; margin: 0 !important; gap: 0 12px !important; }
+html.boltk-pro [data-boltk-pro="logo"] { width: 64px !important; height: 64px !important; border: 0 !important; border-radius: 4px !important; margin: 0 !important; }
+html.boltk-pro [data-boltk-pro="logo"] img { width: 64px !important; height: 64px !important; object-fit: contain; }
+html.boltk-pro [data-boltk-pro="info"] { display: contents !important; }
+html.boltk-pro [data-boltk-pro="info"] h1 { grid-column: 2; margin: 0 0 1.3px !important; font-size: 16.3px !important; font-weight: 700 !important; line-height: 20px !important;
+  color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.boltk-pro [data-boltk-pro="fact"] { grid-column: 2; margin: 0 !important; font-size: 12.25px !important; line-height: 17.67px !important;
+  color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)) !important; }
+html.boltk-pro [data-boltk-pro="fact"] > span::before { content: "\2022" !important; margin: 0 4px !important; }
+/* the site's islands lay out as their contents: the badges and Follow are the grid's own rows, after the facts */
+html.boltk-pro :is([data-boltk-pro="badges"], [data-boltk-pro="actions"]) { grid-column: 1 / -1; order: 10; }
+html.boltk-pro [data-boltk-pro="logo"] { grid-row: 1 / span 4; }
+html.boltk-pro [data-boltk-pro="badges"] { display: flex !important; gap: 8px !important; margin: 8.7px 0 0 !important; }
+html.boltk-pro [data-boltk-pro="badges"] > button { display: flex !important; height: 18px !important; }
+html.boltk-pro [data-boltk-pro="badges"] > button > span { height: 18px !important; min-height: 0 !important; padding: 0 4px 0 5px !important; gap: 4px !important; font-size: 12px !important; font-weight: 700 !important; line-height: 18px !important; }
+html.boltk-pro [data-boltk-pro="badges"] > button > span > span { padding: 0 !important; }
+html.boltk-pro [data-boltk-pro="badges"] svg { width: 13px !important; height: 13px !important; }
+html.boltk-pro [data-boltk-pro="actions"] { display: flex !important; order: 11; margin: 11.6px 0 0 !important; }
+html.boltk-pro [data-boltk-pro="follow"] { width: 120px !important; height: 40px !important; min-height: 0 !important; padding: 0 !important; border: 1.5px solid rgb(var(--kds-sema-color-utility-rgb)) !important;
+  border-radius: 20px !important; background: none !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; font-size: 14.5px !important; font-weight: 700 !important; box-sizing: border-box !important; }
+html.boltk-pro [data-boltk-pro="follow"] svg { width: 20px !important; height: 20px !important; }
+/* the tabs, with the app's band over them and a line under them */
+html.boltk-pro [data-boltk-pro="tabs"] { margin: 0 !important; border-top: 8px solid rgb(var(--kds-sema-color-surface-subdued-rgb)); border-bottom: 1px solid rgb(var(--kds-sema-color-utility-nonessential-rgb)); }
+html.boltk-pro [data-boltk-pro="tabs"] > div { margin: 0 !important; }
+html.boltk-pro [data-boltk-pro="tabs"] [role="tablist"], html.boltk-pro [data-boltk-pro="tabs"] [role="tab"] + * { padding: 0 !important; }
+html.boltk-pro [data-boltk-pro="tabs"] [role="tab"] { height: 48px !important; padding: 3.2px 0 0 !important; box-sizing: border-box !important; font-size: 14px !important; font-weight: 400 !important; color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)) !important; }
+html.boltk-pro [data-boltk-pro="tabs"] [role="tab"][aria-selected="true"] { font-weight: 600 !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important;
+  box-shadow: inset 0 -3px 0 rgb(var(--kds-sema-color-interactive-rgb)) !important; }
+html.boltk-pro [data-boltk-pro="tabs"] [role="tab"] * { font: inherit !important; color: inherit !important; }
+/* the search field for their ads (the site's filter, which has it) and the filter icon */
+html.boltk-pro [data-boltk-pro="ads"] { margin: 0 !important; }
+html.boltk-pro [data-boltk-pro="ads"] > div { position: relative; }
+/* until the island is live (mod.js) the site's filter button stands in, looking the same, and the icon */
+html.boltk-pro [data-boltk-pro="filter"] { justify-content: flex-start !important; width: auto !important; height: 44px !important; min-height: 0 !important; margin: 10.6px 64px 10px 8px !important;
+  padding: 0 0 0 14px !important; gap: 0 !important; border: 1px solid rgb(var(--kds-sema-color-utility-rgb)) !important; border-radius: 22px !important; background: none !important; box-sizing: border-box !important; }
+html.boltk-pro [data-boltk-pro="filter"] > * { display: none !important; }
+html.boltk-pro [data-boltk-pro="filter"]::before { content: ""; width: 20px; height: 20px; flex: none; background: rgb(var(--kds-sema-color-on-surface-rgb)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='11' cy='10.5' r='8'/%3E%3Cpath d='M16.7 16.2 20.6 20.1' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.boltk-pro [data-boltk-pro="filter"]::after { content: attr(data-boltk-hint); margin-left: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 14px; line-height: 18px; font-weight: 400; color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
+html.boltk-pro:not(.boltk-proq-on) [data-boltk-pro="ads"] > div:has(> [data-boltk-pro="filter"])::after { content: ""; position: absolute; top: 8.6px; right: 8px; width: 48px; height: 48px;
+  background: rgb(var(--kds-sema-color-interactive-rgb)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3.2 7.8H6m6 0h8.8M3.2 16h9m6 0h2.6'/%3E%3Ccircle cx='9' cy='7.8' r='2.9'/%3E%3Ccircle cx='15.2' cy='16' r='2.9'/%3E%3C/svg%3E") center / 24px 24px no-repeat; }
+html.boltk-proq-on [data-boltk-pro="filter"] { display: none !important; }
+html.boltk-pro [data-boltk-pro="meta"]:not([data-boltk-w]) { visibility: hidden; } /* until the dates are the app's */
+#boltk-proq { display: flex; align-items: center; height: 44px; margin: 10.6px 64px 10px 8px; padding: 0 0 0 14px; border: 1px solid rgb(var(--kds-sema-color-utility-rgb));
+  border-radius: 22px; box-sizing: border-box; background: none; }
+#boltk-proq.f { margin: 8.6px 136.7px 8px 8px; border-color: rgb(var(--kds-sema-color-on-surface-rgb)); box-shadow: inset 0 0 0 1px rgb(var(--kds-sema-color-on-surface-rgb)); }
+#boltk-proq .i { width: 20px; height: 20px; flex: none; background: rgb(var(--kds-sema-color-on-surface-rgb));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Ccircle cx='11' cy='10.5' r='8'/%3E%3Cpath d='M16.7 16.2 20.6 20.1' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+#boltk-proq label { position: relative; flex: 1; min-width: 0; height: 100%; margin: 0 0 0 5px; display: block; }
+#boltk-proq .l { position: absolute; left: 0; right: 4px; top: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none;
+  font-size: 14px; line-height: 18px; font-weight: 400; color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
+#boltk-proq.f .l, #boltk-proq.v .l { top: 5px; font-size: 12px; line-height: 16px; }
+#boltk-proq input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 17.4px 4px 0 0; border: 0; outline: 0; background: none; box-sizing: border-box;
+  font-size: 14.5px; line-height: 20px; font-weight: 400; font-family: inherit; color: rgb(var(--kds-sema-color-on-surface-rgb)); caret-color: rgb(var(--kds-sema-color-interactive-rgb)); -webkit-appearance: none; appearance: none; }
+#boltk-proq input:focus { box-shadow: none !important; outline: 0 !important; } /* the site's focus ring */
+#boltk-proq input::-webkit-search-cancel-button { display: none; }
+#boltk-proq .x { display: none; flex: none; width: 40px; height: 40px; margin: 0 3px 0 0; padding: 0; border: 0; background: none; align-items: center; justify-content: center;
+  color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+#boltk-proq.v .x { display: flex; }
+#boltk-proq .x svg { width: 20px; height: 20px; }
+#boltk-proq .x path { stroke: rgb(var(--kds-sema-color-surface-rgb)); }
+#boltk-protune { position: absolute; top: 8.6px; right: 8px; width: 48px; height: 48px; border: 0; background: none; padding: 0; display: flex; align-items: center; justify-content: center;
+  color: rgb(var(--kds-sema-color-interactive-rgb)); }
+#boltk-procancel { display: none; position: absolute; top: 9.2px; right: 8px; height: 44px; padding: 0 15.5px 0 16px; letter-spacing: 0.5px; border: 0; background: none;
+  font-size: 14px; font-weight: 700; text-transform: uppercase; color: rgb(var(--kds-sema-color-interactive-rgb)); }
+html.boltk-proq-f #boltk-protune { display: none; }
+html.boltk-proq-f #boltk-procancel { display: block; }
+/* the site's filter (from the icon) above the page bar, with its own header and "Fertig" */
+html.boltk-pro [role="dialog"][data-open="true"] { z-index: 2147482500 !important; }
+#boltk-protune svg { width: 24px; height: 24px; }
+/* their ads as the app's rows */
+html.boltk-pro [data-boltk-pro="list"] { gap: 0 !important; padding: 0 !important; margin: 0 !important; border-top: 8px solid rgb(var(--kds-sema-color-surface-subdued-rgb)); }
+html.boltk-pro [data-boltk-pro="list"] > div, #boltk-prohold > div { border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+html.boltk-pro [data-boltk-pro="link"] { position: relative !important; display: flex !important; align-items: flex-start !important; gap: 12px !important; height: 104px; box-sizing: border-box;
+  padding: 4px 12px 4px 8px !important; }
+html.boltk-pro [data-boltk-pro="ph"] { width: 128px !important; height: 96px !important; aspect-ratio: auto !important; flex: none !important; border-radius: 4px !important; }
+/* the photo count as on the other cards: white on near-black, in the photo's corner */
+html.boltk-pro [data-boltk-pro="ph"] > div.absolute:not(:empty) { top: auto !important; left: auto !important; right: 4px !important; bottom: 4px !important; height: 24px !important; min-width: 24px; box-sizing: border-box;
+  padding: 0 6px !important; justify-content: center; align-items: center; border-radius: 4px !important; background: rgba(0, 0, 0, .9) !important; color: #fff !important; font-size: 14.5px !important; font-weight: 700 !important; line-height: 24px !important; }
+html.boltk-pro [data-boltk-pro="ph"] > div.absolute:not(:empty) * { color: inherit !important; font: inherit !important; }
+/* the bar: the name as the app writes it there (16.25 px, regular) */
+html.boltk-pro #boltk-pagebar .t { font-size: 16.25px !important; font-weight: 400 !important; }
+html.boltk-pro [data-boltk-pro="tx"] { display: block !important; min-width: 0; padding-top: 3px; }
+html.boltk-pro [data-boltk-pro="meta"] { display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; gap: 8px !important;
+  font-size: 12.25px !important; line-height: 16px !important; color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)) !important; }
+html.boltk-pro [data-boltk-pro="meta"] > div { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block !important; }
+html.boltk-pro [data-boltk-pro="meta"] > div:last-child { flex: none; }
+html.boltk-pro [data-boltk-pro="ti"] { margin: 0 !important; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal !important;
+  font-size: 14px !important; font-weight: 700 !important; line-height: 16px !important; color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
+html.boltk-pro [data-boltk-pro="pr"] { margin: 0 !important; font-size: 14.5px !important; font-weight: 700 !important; line-height: 14px !important; color: rgb(var(--kds-sema-color-interactive-rgb)) !important; }
+html.boltk-pro [data-boltk-pro="link"] .boltk-heart { top: auto !important; right: 12px !important; bottom: 8px !important; width: 40px !important; height: 40px !important; background: none !important; }
+html.boltk-pro [data-boltk-pro="link"] .boltk-heart svg { width: 24px; height: 24px; stroke: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
+html.boltk-pro [data-boltk-pro="link"] .boltk-heart.on svg { fill: rgb(var(--kds-sema-color-interactive-rgb)); stroke: rgb(var(--kds-sema-color-interactive-rgb)); }

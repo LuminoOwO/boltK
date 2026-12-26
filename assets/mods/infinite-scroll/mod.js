@@ -135,3 +135,120 @@ boltk.once('infinite-scroll', function () {
   }, { passive: true });
   setInterval(tick, 1500);
 });
+// A business's page (/pro/, laid out by search-page): their ads go on as you near the end, as in the
+// app. The list is the site's (React) and isn't added to: the rows on screen are copied above it, and
+// the site's own next-page button loads the next ones in their place (its own request, a page at a
+// time, with the same pause and limit). The page stays where it is: the site's rows hide until the
+// next ones are laid out, and its scroll to the list's top is held back meanwhile.
+if (/^\/pro\//.test(location.pathname)) boltk.once('infinite-pro', function () {
+  var LIMIT = +(S.limit == null ? 10 : S.limit) || 0;
+  var ps = { loads: 0, busy: false, done: false, paused: false, last: 0, hold: 0, list: null, seen: '' }, lastScroll = 0;
+  var siv = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function () {
+    if (Date.now() - ps.hold < 4000 && ps.list && this.contains(ps.list)) return;
+    return siv.apply(this, arguments);
+  };
+  var list = function () { return d.querySelector('[data-boltk-pro="list"]'); };
+  var rows = function (l) { return [].filter.call(l.children, function (c) { return c.id !== 'boltk-prohold'; }); };
+  var ids = function (l) { return rows(l).map(function (r) { var a = r.querySelector('a[href*="/s-anzeige/"]'); return a ? a.getAttribute('href') : ''; }).join(' '); };
+  var ready = function (l) { // tagged by search-page, with app-look's hearts (signed in)
+    var heart = !!d.querySelector('meta[name="_csrf"]');
+    return rows(l).every(function (r) { return r.hasAttribute('data-boltk-dup') || (r.querySelector('[data-boltk-w]') && (!heart || r.querySelector('.boltk-heart'))); });
+  };
+  function nextBtn(l) {
+    var b = l.nextElementSibling && l.nextElementSibling.querySelector('nav li:last-child button');
+    return b && !b.disabled && b.getAttribute('aria-disabled') !== 'true' ? b : null;
+  }
+  function holder(l) {
+    var o = d.getElementById('boltk-prohold');
+    if (!o) { o = d.createElement('div'); o.id = 'boltk-prohold'; }
+    if (o.parentNode !== l) l.insertBefore(o, l.firstChild);
+    return o;
+  }
+  function endBtn(on) {
+    var e = d.getElementById('boltk-promore');
+    if (!on) { if (e) e.remove(); return; }
+    if (!e) {
+      e = d.createElement('div'); e.id = 'boltk-promore'; e.className = 'boltk-inf-end';
+      var b = d.createElement('button'); b.type = 'button'; b.textContent = tx.showmore || 'Show more';
+      b.onclick = function () { ps.paused = false; ps.loads = 0; endBtn(false); tick(); };
+      e.appendChild(b);
+    }
+    var l = list();
+    if (l && l.nextElementSibling) l.nextElementSibling.insertAdjacentElement('afterend', e);
+  }
+  function fresh(l) { // a search or filter of theirs: a new list
+    var o = d.getElementById('boltk-prohold');
+    if (o) o.remove();
+    rows(l).forEach(function (r) { r.removeAttribute('data-boltk-dup'); });
+    endBtn(false);
+    ps.loads = 0; ps.done = false; ps.paused = false;
+    ps.seen = ids(l);
+  }
+  function near(el) {
+    var r = el.getBoundingClientRect();
+    return r.top < innerHeight * 1.2 || (r.top < innerHeight * 3 && Date.now() - lastScroll > 300);
+  }
+  function load(l) {
+    var end = l.nextElementSibling;
+    if (!end || !near(end)) return;
+    var b = nextBtn(l);
+    if (!b) { ps.done = true; return; }
+    if (LIMIT && ps.loads >= LIMIT) { ps.paused = true; return endBtn(true); }
+    ps.busy = true; ps.loads++; ps.list = l;
+    var o = holder(l), before = ids(l), batch = [];
+    rows(l).forEach(function (r) {
+      if (r.hasAttribute('data-boltk-dup')) return;
+      var c = r.cloneNode(true);
+      [].forEach.call(c.querySelectorAll('.boltk-heart'), function (x) { x.remove(); }); // app-look gives the copies theirs
+      o.appendChild(c); batch.push(c);
+    });
+    h.classList.add('boltk-pro-wait');
+    ps.hold = Date.now();
+    b.click();
+    var t0 = Date.now(), changed = 0;
+    (function wait() {
+      var now = Date.now(), cur = list();
+      if (cur && ids(cur) !== before && !changed) changed = now;
+      if (changed && (ready(cur) || now - changed > 1500)) {
+        // listings new since push others on: the ones already there stay where they were
+        var have = {};
+        [].forEach.call(o.querySelectorAll('a[href*="/s-anzeige/"]'), function (a) { have[a.getAttribute('href')] = 1; });
+        rows(cur).forEach(function (r) {
+          var a = r.querySelector('a[href*="/s-anzeige/"]');
+          if (a && have[a.getAttribute('href')]) r.setAttribute('data-boltk-dup', ''); else r.removeAttribute('data-boltk-dup'); // (React reuses rows)
+        });
+        h.classList.remove('boltk-pro-wait');
+        ps.seen = ids(cur); ps.busy = false; ps.last = Date.now(); ps.hold = 0;
+        if (!nextBtn(cur)) ps.done = true;
+        return;
+      }
+      if (now - t0 > 15000) { // not to be had: as it was, with the button to try again
+        batch.forEach(function (c) { c.remove(); });
+        h.classList.remove('boltk-pro-wait');
+        ps.busy = false; ps.last = Date.now(); ps.hold = 0; ps.paused = true; ps.loads = LIMIT || 1e9;
+        return endBtn(true);
+      }
+      setTimeout(wait, 80);
+    })();
+  }
+  function tick() {
+    var l = list();
+    if (!l || ps.busy) return;
+    h.classList.add('boltk-pro-inf');
+    if (ps.seen && ids(l) !== ps.seen) fresh(l);
+    else if (!ps.seen) ps.seen = ids(l);
+    if (ps.done || ps.paused || d.hidden || Date.now() - ps.last < 1200) return;
+    load(l);
+  }
+  var queued = false, rest = 0;
+  addEventListener('scroll', function () {
+    lastScroll = Date.now();
+    clearTimeout(rest);
+    rest = setTimeout(tick, 350);
+    if (queued) return;
+    queued = true;
+    setTimeout(function () { queued = false; tick(); }, 150);
+  }, { passive: true });
+  setInterval(tick, 1500);
+});

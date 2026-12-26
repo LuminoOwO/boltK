@@ -68,6 +68,12 @@
 - Favourites with nothing saved as in the app: its words, its smaller picture and tighter
   spacing. The site asked you to tap a star, which boltK doesn't show: an empty Merkliste speaks
   of the heart, empty saved searches of the "Save search" button under the results.
+- A business's page as the app's seller page: the logo beside the name and facts, the badges and
+  an outlined Follow, the tabs, and their ads as the app's rows (district, a short date such as
+  "Do., 24.12.26", a heart). The search field over them searches their ads in place, with
+  Cancel while typing and an X to clear; the filter icon opens the site's filter (Back closes
+  it). The ads go on as you scroll (the infinite scroll mod), and there's a share button in the
+  bar and no tab bar, as in the app.
 
 ## 0.1.5 (2026-12-26)
 

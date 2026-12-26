@@ -38,6 +38,8 @@
     <string name="t_chatprofile">Profil von %s</string>
     <string name="t_adsonline1">1 Anzeige online</string>
     <string name="t_adsonline">%d Anzeigen online</string>
+    <string name="t_prosearch">Suchen in Anzeigen von %s</string>
+    <string name="t_cancel">Abbrechen</string>
     <string name="t_recent">Letzte Suchen</string>
     <string name="t_recentclear">Löschen</string>
     <string name="t_searchwhat">Wonach suchst du?</string>

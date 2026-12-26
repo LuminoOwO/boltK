@@ -377,6 +377,148 @@ if (boltk.page === 'member' && /^\/s-bestandsliste/.test(location.pathname)) (fu
   });
 })(0);
 
+// A business's page (/pro/<name>) as the app's seller page: the logo beside the name and facts, the
+// badges and an outlined Follow under them, the tabs, a search field for their ads (the site's filter,
+// which has that search), and their ads as the app's rows with a heart. The page's parts get a
+// data-boltk-pro name (mod.css lays them out); the site's islands can draw parts again, so it's redone.
+if (boltk.page === 'member' && /^\/pro\//.test(location.pathname)) boltk.once('pro-page', function () {
+  h.classList.add('boltk-pro');
+  var TUNE2 = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.2 7.8H6m6 0h8.8M3.2 16h9m6 0h2.6"/><circle cx="9" cy="7.8" r="2.9"/><circle cx="15.2" cy="16" r="2.9"/></g></svg>'; // mod.css has it too
+  var tag = function (e, n) { if (e && e.getAttribute('data-boltk-pro') !== n) e.setAttribute('data-boltk-pro', n); };
+  // the tabs and ads are the site's React island: until it has taken over the page's own copy (its
+  // "ssr" mark goes) nothing in it changes but marks, or React finds another page, throws its copy
+  // away and draws it again (mod.css shows the field and icon meanwhile, the dates once rewritten)
+  var dry = function (e) { var i = e && e.closest('astro-island'); return !!(i && i.hasAttribute('ssr')); };
+  // a text as the app writes it (the node is the site's: only its words change)
+  var words = function (e, f) {
+    if (!e) return;
+    var w = d.createTreeWalker(e, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { var v = f(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+  };
+  var CLEAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.67" fill="currentColor"/><path d="M7.7 7.7l4.6 4.6m0-4.6-4.6 4.6" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var fq = null;
+  var site = function () { return d.querySelector('[data-boltk-pro="ads"] input#search-input') || d.getElementById('search-input'); };
+  // the site's filter, when it is open (a full-page panel with its own header and "Fertig")
+  var open = function () {
+    return [].filter.call(d.querySelectorAll('[role="dialog"][data-open="true"]'), function (g) { return g.getBoundingClientRect().height > 100; })[0];
+  };
+  // their ads searched with these words: the site's own field gets them and its button is pressed, so
+  // the site loads the list in place (as the app does)
+  function apply(v) {
+    var si = site();
+    if (!si) return;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(si, v);
+    si.dispatchEvent(new Event('input', { bubbles: true }));
+    si.dispatchEvent(new Event('change', { bubbles: true }));
+    var w = si.closest('[data-testid="input-label-wrapper"]') || si.parentElement;
+    while (w && !w.querySelector('button')) w = w.parentElement;
+    var b = w && w.querySelector('button');
+    if (b) setTimeout(function () { b.click(); }, 60);
+  }
+  // the app's search field for a seller's ads: the hint inside it, small above the words once there
+  // are words or a cursor; an X clears; while typing, Cancel stands in for the filter icon
+  function field(filt, name) {
+    var f = d.createElement('form');
+    f.id = 'boltk-proq'; f.setAttribute('role', 'search'); f.setAttribute('action', '#');
+    f.innerHTML = '<span class="i"></span><label><span class="l"></span><input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button type="button" class="x">' + CLEAR + '</button>';
+    var input = f.querySelector('input'), x = f.querySelector('.x');
+    f.querySelector('.l').textContent = (tx.prosearch || 'Search %s’s ads').replace('%s', name);
+    x.setAttribute('aria-label', tx.recentclear || 'Clear');
+    var tb = d.createElement('button'); tb.type = 'button'; tb.id = 'boltk-protune'; tb.innerHTML = TUNE2;
+    tb.setAttribute('aria-label', tx.filters || 'Filters');
+    tb.onclick = function () { var g = d.querySelector('[data-boltk-pro="filter"]'); if (g) g.click(); };
+    var cb = d.createElement('button'); cb.type = 'button'; cb.id = 'boltk-procancel'; cb.textContent = tx.cancel || 'Cancel';
+    fq = { input: input, last: (site() || {}).value || '', mark: function () { f.classList.toggle('v', !!input.value); } };
+    input.value = fq.last; fq.mark();
+    // the buttons keep the field's cursor (else the field lets go first and Cancel is gone before the tap)
+    [x, cb].forEach(function (b) { b.addEventListener('pointerdown', function (e) { e.preventDefault(); }); });
+    input.addEventListener('focus', function () { f.classList.add('f'); h.classList.add('boltk-proq-f'); });
+    input.addEventListener('blur', function () { f.classList.remove('f'); h.classList.remove('boltk-proq-f'); });
+    input.addEventListener('input', fq.mark);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      fq.last = input.value.trim(); input.value = fq.last; fq.mark(); input.blur();
+      apply(fq.last);
+    });
+    x.onclick = function () {
+      input.value = ''; fq.mark();
+      if (fq.last) { fq.last = ''; apply(''); }
+      if (d.activeElement !== input) input.focus();
+    };
+    cb.onclick = function () { input.value = fq.last; fq.mark(); input.blur(); };
+    filt.insertAdjacentElement('afterend', cb);
+    filt.insertAdjacentElement('afterend', tb);
+    filt.insertAdjacentElement('afterend', f);
+    h.classList.add('boltk-proq-on');
+  }
+  // Back closes the site's filter (its "Fertig"), then the typing
+  if (boltk.onBack) boltk.onBack(function () {
+    var g = open();
+    if (g) { var b = g.querySelector('button'); if (b) b.click(); return true; }
+    if (fq && d.activeElement === fq.input) { d.getElementById('boltk-procancel').click(); return true; }
+    return false;
+  });
+  function pass() {
+    var h1 = d.querySelector('main h1, h1');
+    if (!h1) return;
+    var info = h1.parentElement, head = info && info.parentElement, card = head && head.parentElement && head.parentElement.parentElement;
+    tag(d.querySelector('nav ol') && d.querySelector('nav ol').parentElement, 'crumbs');
+    tag(card, 'card'); tag(card && card.parentElement, 'wrap'); tag(head, 'head'); tag(head && head.firstElementChild, 'logo'); tag(info, 'info');
+    if (card && card.children[1]) tag(card.children[1], 'address'); // the address box (the app has it under Contact)
+    [].forEach.call(info.querySelectorAll(':scope > p'), function (p) {
+      tag(p, 'fact');
+      words(p, function (v) { return v.replace(/Aktiv Seit/, 'Aktiv seit').replace(/\b(\d\d\.\d\d\.)\d\d(\d\d)\b/, '$1$2'); });
+    });
+    var badges = info.querySelector(':scope > astro-island > .flex'); tag(badges, 'badges');
+    var acts = info.querySelector('.grid.grid-cols-2');
+    if (acts) { tag(acts, 'actions'); tag(acts.querySelector(':scope > button'), 'follow'); tag(acts.querySelector(':scope > div'), 'sharebtn'); }
+    var tabs = d.querySelector('[role=tablist], [role=tab]');
+    tabs = tabs && tabs.closest('.flex.flex-col'); tag(tabs, 'tabs');
+    var sec = tabs && tabs.nextElementSibling; tag(sec, 'ads');
+    var filt = sec && sec.querySelector(':scope > div > button'); tag(filt, 'filter');
+    if (filt && !filt.hasAttribute('data-boltk-hint')) filt.setAttribute('data-boltk-hint', (tx.prosearch || 'Search %s’s ads').replace('%s', h1.textContent.trim()));
+    var live = sec && !dry(sec);
+    if (live && filt && !d.getElementById('boltk-proq')) field(filt, h1.textContent.trim());
+    // the site's own search (in its filter) changed while ours wasn't in use: ours shows its words
+    var si = site();
+    if (si && fq && d.activeElement !== fq.input && !open() && si.value !== fq.last) { fq.last = fq.input.value = si.value; fq.mark(); }
+    // (not the copies infinite-scroll keeps above the list as it grows)
+    var first = sec && [].filter.call(sec.querySelectorAll('a[href*="/s-anzeige/"]'), function (a) { return !a.closest('#boltk-prohold'); })[0];
+    var list = first && first.parentElement && first.parentElement.parentElement;
+    tag(list, 'list'); tag(list && list.nextElementSibling, 'pages');
+    if (list) [].forEach.call(list.querySelectorAll(':scope > div:not(#boltk-prohold) > a[href*="/s-anzeige/"]'), function (a) {
+      tag(a, 'link');
+      var m = /\/(\d+)-\d+-\d+\/?$/.exec(a.getAttribute('href') || '');
+      if (m && a.getAttribute('data-adid') !== m[1]) a.setAttribute('data-adid', m[1]); // its heart (app-look's)
+      var ph = a.firstElementChild, tx2 = ph && ph.nextElementSibling;
+      tag(ph, 'ph'); tag(tx2, 'tx');
+      if (!tx2) return;
+      var meta = tx2.firstElementChild; tag(meta, 'meta');
+      tag(tx2.querySelector('p.line-clamp-2'), 'desc');
+      tag(tx2.querySelector(':scope > p:not(.line-clamp-2)'), 'ti');
+      tag(tx2.querySelector(':scope > div.text-title3'), 'pr');
+      tag(tx2.querySelector(':scope > div.flex-row'), 'tags');
+      // the district only, the date without the comma and an older one with its weekday, in the site's
+      // words as the rest of the line: "Friedrichshain", "Heute 11:30", "Do., 24.12.26"
+      if (!live) return;
+      if (meta) meta.setAttribute('data-boltk-w', '');
+      words(meta, function (v) {
+        return v.replace(/^.+\s-\s(?=\S)/, '').replace(/^(Heute|Gestern),\s*/, '$1 ').replace(/^(\s*)(\d{2})\.(\d{2})\.(\d{2})(\d{2})(\s*)$/, function (a, s1, dd, mm, c, yy, s2) {
+          var w = ''; // "Do." (some engines leave out the dot)
+          try { w = new Date(+(c + yy), +mm - 1, +dd).toLocaleDateString('de-DE', { weekday: 'short' }).replace(/\.?$/, '.') + ', '; } catch (e) { }
+          return s1 + w + dd + '.' + mm + '.' + yy + s2;
+        });
+      });
+    });
+  }
+  pass();
+  if (window.MutationObserver && d.body) {
+    var q = 0;
+    new MutationObserver(function () { if (!q) q = setTimeout(function () { q = 0; pass(); }, 120); })
+      .observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['ssr'] }); // ssr: an island went live
+  }
+});
+
 // A search's words go to the last searches (on this phone only; Home's search screen lists them)
 if (boltk.page === 'catalog') (function () {
   var q = d.getElementById('headerbar-search-query'), t = q && q.value.trim();
