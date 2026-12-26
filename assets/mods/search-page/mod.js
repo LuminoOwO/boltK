@@ -183,18 +183,20 @@ var CHIPS = [['location', 'Location', 'Ort'], ['category', 'Category', 'Kategori
 function drawChips(chips, attrs) {
   var form = d.getElementById('headerbar-search');
   var val = function (n) { var e = form && form.querySelector('[name="' + n + '"]'); return e ? e.value : ''; };
-  var list = CHIPS.slice(0, 3).concat((attrs || []).map(function (a) { return [null, a.name, a.name, 0, a]; }), CHIPS.slice(3));
-  var isOn = function (t) { return t[4] ? !!val('attributes[' + t[4].key + ']') : chipOn(t[2]); };
-  var set = list.filter(isOn), unset = list.filter(function (t) { return !isOn(t) && !t[3]; });
+  var list = CHIPS.slice(0, 3).concat((attrs || []).map(function (a) { return [null, a.name, a.row, 0, a]; }), CHIPS.slice(3));
+  var isOn = function (t) { return t[4] ? t[4].keys.some(function (k) { return !!val('attributes[' + k + ']'); }) : chipOn(t[2]); };
+  // vehicles and homes: no buy-now and shipping chips in the app (they're kept while one is set)
+  var noShip = (attrs && attrs.noShip) || h.classList.contains('boltk-wide');
+  var set = list.filter(isOn), unset = list.filter(function (t) { return !isOn(t) && !t[3] && !(noShip && /^(Direkt kaufen|Versand|Paketdienst)$/.test(t[2])); });
   chips.textContent = '';
   set.concat(unset).forEach(function (t) {
     var on = isOn(t), c = d.createElement('button'); c.type = 'button';
-    c.textContent = (on && chipText(t, val, attrs)) || (t[0] && tx[t[0]]) || t[1];
+    c.textContent = (on && chipText(t, val, attrs)) || (t[2] === 'Preis' && val('categoryId') === '203' && tx.rent) || (t[0] && tx[t[0]]) || t[1];
     if (on) { c.className = 'on'; c.insertAdjacentHTML('beforeend', '<span class="x">' + CHIP_X + '</span>'); }
     c.onclick = function (e) {
       if (t[2] === 'Direkt kaufen') return refilter(c, { buyNowOnly: on ? 'false' : 'true' });
       if (on && e.target.closest('.x')) {
-        var off = {}; if (t[4]) off['attributes[' + t[4].key + ']'] = '';
+        var off = {}; if (t[4]) t[4].keys.forEach(function (k) { off['attributes[' + k + ']'] = ''; });
         return refilter(c, t[4] ? off : CHIP_OFF[t[2]]);
       }
       filters(t[2]);
@@ -206,6 +208,15 @@ function drawChips(chips, attrs) {
 // what a set chip says, as the app's: the place and radius, the category's name, the price, the choice
 function chipText(t, val, attrs) {
   var num = function (n) { var x = +n; return isNaN(x) ? n : x.toLocaleString(navigator.language || 'de'); };
+  if (t[4] && t[4].range) {
+    // a range as the app writes it: "10,000 – 50,000 km", "bis 3 Etage", "ab 2015" (a year as it is)
+    if (t[4].keys.length > 1) return '';
+    var rv = val('attributes[' + t[4].key + ']').split(','), u = t[4].unit, n = function (x) { return t[4].year ? x : num(x); };
+    if (rv[0] && rv[1]) return n(rv[0]) + ' – ' + n(rv[1]) + u;
+    if (rv[0]) return (tx.pricefrom || 'from %s').replace('%s', n(rv[0]) + u);
+    if (rv[1]) return (tx.priceto || 'up to %s').replace('%s', n(rv[1]) + u);
+    return '';
+  }
   if (t[4]) {
     var v = val('attributes[' + t[4].key + ']'), o = (t[4].options || []).filter(function (x) { return x.key === v; })[0];
     return o ? o.value : '';
@@ -245,9 +256,26 @@ function catAttrs(done) {
     if (app && app.treeFresh && app.keepTree && !app.treeFresh()) app.keepTree(t);
     var found = null;
     (function walk(l) { for (var i = 0; i < l.length && !found; i++) { if (l[i].id === id) found = l[i]; else if (l[i].children) walk(l[i].children); } })(JSON.parse(t));
-    var a = ((found && found.attr) || []).filter(function (x) {
-      return x.value && (x.type === 'ENUM' && x.options && x.options.length) && !/\.versand_s$/.test(x.key);
-    }).map(function (x) { return { key: x.key, name: x.value, options: x.options }; });
+    var all = (found && found.attr) || [], a = [], avail = null;
+    all.forEach(function (x) {
+      if (!x.value || /\.versand_s$/.test(x.key)) return;
+      if (x.type === 'ENUM' && x.options && x.options.length) a.push({ key: x.key, keys: [x.key], name: x.value, row: x.value, options: x.options });
+      else if (x.style === 'range' && /^(LONG|DECIMAL)$/.test(x.type)) {
+        // a month and a year to move in: one chip, as in the app (the filter page has two rows)
+        if (/\.verfuegbar[my]_i$/.test(x.key)) {
+          if (!avail) a.push(avail = { key: x.key, keys: [], name: 'Verfügbar ab', row: x.value, range: 1, unit: '' });
+          avail.keys.push(x.key);
+          return;
+        }
+        var yr = /jahr/i.test(x.value) || /\.ez_i$/.test(x.key);
+        var unit = /\.km_i$/.test(x.key) ? ' km' : /\.power_i$/.test(x.key) ? ' PS' : /fläche/i.test(x.value) || /\.qm_d$/.test(x.key) ? ' m²' : yr ? '' : ' ' + x.value;
+        a.push({ key: x.key, keys: [x.key], name: x.value, row: x.value, range: 1, unit: unit, year: yr });
+      }
+      // the yes-or-no features together, as the filter page has them
+      else if (x.type === 'ENUM_COPTS' && x.options && x.options.length)
+        a.push({ key: x.key, keys: all.filter(function (b) { return b.type === 'BOOLEAN'; }).map(function (b) { return b.key; }), name: x.value, row: x.value });
+    });
+    a.noShip = all.some(function (x) { return /\.km_i$/.test(x.key); });
     if (a.length) done(a);
   }).catch(function () { });
 }

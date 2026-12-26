@@ -11,8 +11,10 @@
   EZ 09/2020", "74 m² · 2 Zi.", a size in the category's words ("M (38)").
 - Highlighted listings on the app's purple, in rows and in the grid.
 - Results chips as in the app: a set chip says what it is set to ("Berlin +10 km", the category's
-  name, "up to 50 €", the chosen type), a category brings its own filters as chips (Type, Brand,
-  Size and so on), and changing a chip keeps the place, radius and other filters.
+  name, "up to 50 €", the chosen type, "10,000 – 50,000 km", "from 2015"), a category brings all
+  its own filters as chips (type, brand, size, mileage, floor area, features and so on), and
+  changing a chip keeps the place, radius and other filters. As in the app, vehicles and homes
+  have no buy-now and shipping chips, and flats to rent say "Kaltmiete" for the price.
 - Infinite scroll: results keep coming as you near the end of the list, as in the app, also when
   sorted; one page at a time, with a pause between, and a "Show more" button after 10 pages (a
   setting: 5, 10, 25 or never).
