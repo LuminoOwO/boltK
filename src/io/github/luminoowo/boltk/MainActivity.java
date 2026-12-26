@@ -387,7 +387,7 @@ public class MainActivity extends Activity {
                         + ",statfollowing:" + jsString(getString(R.string.t_statfollowing))
                         + ",fship:" + jsString(getString(R.string.t_fship))
                         + ",fcarrier:" + jsString(getString(R.string.t_fcarrier))
-                        + ",pricefrom:" + jsString(getString(R.string.t_pricefrom)) + ",rent:" + jsString(getString(R.string.t_rent))
+                        + ",pricefrom:" + jsString(getString(R.string.t_pricefrom)) + ",rent:" + jsString(getString(R.string.t_rent)) + ",moredetails:" + jsString(getString(R.string.t_moredetails))
                         + ",priceto:" + jsString(getString(R.string.t_priceto))
                         + ",fbuynow:" + jsString(getString(R.string.t_fbuynow))
                         + ",fseller:" + jsString(getString(R.string.t_fseller))

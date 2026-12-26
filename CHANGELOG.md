@@ -2,6 +2,8 @@
 
 ## 0.2.0 (not released yet)
 
+- A listing's details as in the app: rows of the app's height in its type size, eight of them and
+  "More details" for the rest, a car's in the app's order.
 - A listing's features (Ausstattung) in the app's groups, such as a car's exterior, interior and
   safety, each under its own title with the ticks in rows.
 - While a listing opens, its outline's card lies over the photo's lower edge, as the listing's

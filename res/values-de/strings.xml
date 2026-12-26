@@ -53,6 +53,7 @@
     <string name="t_fcarrier">Paketdienst</string>
     <string name="t_pricefrom">ab %s</string>
     <string name="t_rent">Kaltmiete</string>
+    <string name="t_moredetails">Weitere Details anzeigen</string>
     <string name="t_priceto">bis %s</string>
     <string name="t_fbuynow">Direkt kaufen</string>
     <string name="t_fseller">Anbieter</string>

@@ -10,6 +10,8 @@ if (boltk.page === 'item') (function () {
   var HEART = '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
   var HEART_ON = '<svg viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="2" d="M12 20.3 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></svg>';
   var SHARE = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.8-2.9z"/></svg>';
+  var CAR_ORDER = ['Marke', 'Modell', 'Kilometerstand', 'Kraftstoffart', 'Getriebe', 'Leistung', 'Erstzulassung', 'HU bis', 'Fahrzeugtyp',
+    'Anzahl Türen', 'Umweltplakette', 'Schadstoffklasse', 'Außenfarbe', 'Material Innenausstattung', 'Fahrzeugzustand'];
   function btn(cls, svg, label, fn) {
     var b = d.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = svg;
     b.setAttribute('aria-label', label); b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fn(); };
@@ -88,6 +90,26 @@ if (boltk.page === 'item') (function () {
         if (dd && dd.tagName === 'DD') dd.classList.add('boltk-cat');
       });
       if (!dl.querySelector('dt:not(.boltk-cat)')) d.getElementById('vip-ad-attributes').classList.add('boltk-empty');
+      // a car's in the app's order (the site has the condition fourth, the app last)
+      var cat = (location.pathname.match(/\/\d+-(\d+)-\d+\/?$/) || [])[1];
+      var pairs = [].filter.call(dl.querySelectorAll('dt:not(.boltk-cat)'), function (dt) { return dt.nextElementSibling && dt.nextElementSibling.tagName === 'DD'; })
+        .map(function (dt) { return [dt, dt.nextElementSibling]; });
+      if (cat === '216') {
+        var at = function (p) { var i = CAR_ORDER.indexOf(p[0].textContent.trim()); return i < 0 ? 99 : i; };
+        pairs.sort(function (x, y) { return at(x) - at(y); }).forEach(function (p) { dl.appendChild(p[0]); dl.appendChild(p[1]); });
+      }
+      // eight, then "More details", as in the app (it shows the rest in place)
+      if (pairs.length > 8 && !d.getElementById('boltk-moredetails') && !dl.hasAttribute('data-boltk-all')) { // (once shown, for good: mods run on every pass)
+        pairs.slice(8).forEach(function (p) { p[0].classList.add('boltk-later'); p[1].classList.add('boltk-later'); });
+        var allRows = d.createElement('button'); allRows.type = 'button'; allRows.id = 'boltk-moredetails';
+        allRows.textContent = tx.moredetails || 'More details';
+        allRows.onclick = function () {
+          dl.setAttribute('data-boltk-all', '');
+          [].forEach.call(dl.querySelectorAll('.boltk-later'), function (e) { e.classList.remove('boltk-later'); });
+          if (allRows.parentNode) allRows.parentNode.removeChild(allRows);
+        };
+        dl.parentNode.insertBefore(allRows, dl.nextSibling);
+      }
     }
     // the description: three lines and "Show more" (only when there is more)
     var desc = d.getElementById('viewad-description-text');
