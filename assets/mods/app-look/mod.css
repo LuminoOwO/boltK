@@ -109,10 +109,13 @@ html[data-boltk-page="mine"] #tab-panel-ADS :is(h1, h2):first-of-type { display:
 html.boltk-titled .bg-backgroundSubdued, html.boltk-titled #main, html.boltk-titled main { background: rgb(var(--kds-sema-color-surface-rgb)) !important; }
 
 /* Favourites: Saved ads | Saved searches under the bar, the chosen one underlined in the accent */
+/* both names in the text colour, 14 px; the app's line under them is its toolkit's grey, not one of the site's,
+   and the chosen one's bar lies over it */
 #boltk-subtabs { position: fixed; top: 64px; left: 0; right: 0; height: 48px; z-index: 2147482000; display: flex;
-  background: rgb(var(--kds-sema-color-surface-rgb)); border-bottom: 1px solid rgb(var(--kds-sema-color-utility-nonessential-rgb)); }
+  background: rgb(var(--kds-sema-color-surface-rgb)); box-shadow: inset 0 -1px 0 rgb(202, 196, 208); }
+@media (prefers-color-scheme: dark) { #boltk-subtabs { box-shadow: inset 0 -1px 0 rgb(73, 69, 79); } }
 #boltk-subtabs a { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none !important;
-  font: 500 15px system-ui, Roboto, sans-serif; color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)); border-bottom: 3px solid transparent; }
+  font: 500 14px system-ui, Roboto, sans-serif; color: rgb(var(--kds-sema-color-on-surface-rgb)); border-bottom: 3px solid transparent; padding-top: 3.33px; }
 #boltk-subtabs a.on { color: rgb(var(--kds-sema-color-on-surface-rgb)); font-weight: 600; border-bottom-color: rgb(var(--kds-sema-color-primary-rgb)); }
 html.boltk-subtabbed body { padding-top: 112px !important; }
 html.boltk-titled { background: rgb(rgb(var(--kds-sema-color-surface-rgb))) !important; }
@@ -316,7 +319,11 @@ html[data-boltk-page="searches"] #empty-list-message {
   box-sizing: border-box;
 }
 html[data-boltk-page="searches"] #empty-list-message > div:first-child { padding: 15px 0 18px !important; }
-html[data-boltk-page="searches"] #empty-list-message > div:first-child > svg { width: 138px !important; height: 120px !important; }
+/* the site's picture with its glass as large as the app's and where the app has it, without the shadow
+   under it (the app's has none) */
+html[data-boltk-page="searches"] #empty-list-message > div:first-child > svg { width: 155.25px !important; height: 135px !important; margin: 5.3px 0 -16.67px !important;
+  position: relative; left: 4.3px; }
+html[data-boltk-page="searches"] #empty-list-message > div:first-child > svg > path:first-child { display: none; }
 html[data-boltk-page="searches"] #empty-list-message > div.text-center { margin-bottom: 8px !important; padding: 0 20px !important; }
 html[data-boltk-page="searches"] #empty-list-message p.text-title4 { line-height: 19px !important; }
 html[data-boltk-page="searches"] #empty-list-message p.text-title4 + p { line-height: 16px !important; color: rgb(var(--kds-sema-color-on-surface-subdued-rgb)) !important; }

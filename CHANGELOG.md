@@ -86,8 +86,11 @@
 - The results bar as the app's: its outline lens, clear and filter icons, its back arrow (also on
   the other bars), and the field as wide as the app's, which keeps the room of its assistant
   button (not on the website) before the filter.
-- Favourites with nothing saved: the picture as large as the app's, in the middle and without the
-  shadow under it, so the heading, the text and the button sit where the app has them.
+- Favourites with nothing saved (saved ads and saved searches): the picture as large as the
+  app's, in the middle and without the shadow under it, so the heading, the text and the button
+  sit where the app has them.
+- Favourites' two tabs as the app's: both names in the text colour and its size, a little lower,
+  the chosen one's bar over the line under them, and that line in the app's grey.
 - The filter page as the app's sheet: a handle, the title in the middle and Reset at the right
   (lit once something is set); the order first, as in the app (it moved there from the results'
   chips); the rows in the app's groups and order as rounded cards, each name over its value with
