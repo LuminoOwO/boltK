@@ -137,7 +137,7 @@ function run() {
 // Home: the search pill's icon and the bell (saved searches, whose new results the site e-mails),
 // and the newest listings below the gallery, more as you scroll (the site's own results, /s-k0)
 var SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.4 15.4 20 20"/></svg>'; // the app's outline icons (since its new Home)
-var BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6.2 16.5V11a5.8 5.8 0 0 1 11.6 0v5.5l1.7 1.8h-15z"/><path d="M9.8 20.6a2.3 2.3 0 0 0 4.4 0"/></svg>';
+var BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6.2 17.4V11a5.8 5.8 0 0 1 11.6 0v6.4l1.7 1.8h-15z"/><path d="M9.7 20.3a2.3 2.3 0 0 0 4.6 0z" fill="currentColor" stroke="none"/></svg>';
 function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 var PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21.2s-6.6-6.3-6.6-11.6a6.6 6.6 0 0 1 13.2 0c0 5.3-6.6 11.6-6.6 11.6z"/><circle cx="12" cy="9.6" r="2.3"/></svg>';
 // The place Home searches in: the site keeps it (mw_up, set by any search with a place); its name
@@ -415,7 +415,11 @@ function home() {
   if (!d.getElementById('boltk-bell')) {
     var b = d.createElement('a'); b.id = 'boltk-bell'; b.href = '/m-meine-suchen.html'; b.innerHTML = BELL;
     b.setAttribute('aria-label', tx.favsearches || 'Saved searches');
+    var bn = d.createElement('span'); bn.className = 'n'; b.appendChild(bn);
     hb.appendChild(b);
+    // the site's new notifications on it, as the app's bell (MainActivity.showBadge sends the count)
+    window.__boltkBell = function (n) { n = +n || 0; bn.textContent = n > 99 ? '99+' : n ? String(n) : ''; };
+    try { window.__boltkBell(localStorage.getItem('boltk-bell')); } catch (e) { }
   }
   homeCats();
   var gal = d.getElementById('home-adgallery'), main = d.getElementById('page-content');

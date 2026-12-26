@@ -2346,10 +2346,15 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    /** Unread messages on the Messages tab; the site's notifications on Home's bell (as the app shows them). */
     void showBadge(int[] n) {
-        int total = n[0] + n[1];
-        inboxBadge.setText(total > 99 ? "99+" : String.valueOf(total));
-        inboxBadge.setVisibility(total > 0 ? View.VISIBLE : View.GONE);
+        int msgs = n[0];
+        inboxBadge.setText(msgs > 99 ? "99+" : String.valueOf(msgs));
+        inboxBadge.setVisibility(msgs > 0 ? View.VISIBLE : View.GONE);
+        final String js = "try{localStorage.setItem('boltk-bell','" + Math.max(0, n[1]) + "');window.__boltkBell&&__boltkBell(" + Math.max(0, n[1]) + ")}catch(e){}";
+        forEachWeb(new ValueCallback<WebView>() {
+            @Override public void onReceiveValue(WebView w) { if (isSite(Uri.parse(String.valueOf(w.getUrl())))) w.evaluateJavascript(js, null); }
+        });
     }
 
     static final String SCHEME = "scheme", ICON_FOLLOWS = "icon_follows";

@@ -141,6 +141,10 @@ html[data-theme="dark"][data-boltk-page="home"] #headerbar-search-query { backgr
 html[data-boltk-page="home"] #headerbar-search-query { padding-right: 44px !important; text-overflow: ellipsis; }
 #boltk-bell { width: 44px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; color: rgb(var(--kds-sema-color-interactive-rgb)); }
 #boltk-bell svg { width: 23.5px; height: 23.5px; position: relative; top: -1.5px; }
+#boltk-bell { position: relative; }
+#boltk-bell .n { position: absolute; left: 30.67px; top: -2px; min-width: 13px; height: 17.67px; padding: 0 3px; box-sizing: border-box; border-radius: 6.5px;
+  background: #FFB763; color: #1D1B16; font-size: 12px; font-weight: 700; line-height: 17.67px; text-align: center; }
+#boltk-bell .n:empty { display: none; }
 /* Home's search field in use: the app's search screen. The bar: Back, the field (16 px, no pill), the
    mic; under it "Recent searches" (14 px) with "Clear", and the last searches as 48 px rows */
 html.boltk-searching #modal, html.boltk-searching #boltk-pin, html.boltk-searching #boltk-bell, html.boltk-searching #boltk-search-icon { display: none !important; }
