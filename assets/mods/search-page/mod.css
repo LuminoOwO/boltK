@@ -195,7 +195,7 @@ html.boltk-sorting #srp-results li { visibility: hidden; }
   height: 40px; min-height: 0 !important; padding: 0 12px; border: 0; border-radius: 20px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; /* the app's pill (the site gives buttons 44 px) */
   background: rgb(var(--kds-sema-color-primary-rgb)); color: rgb(var(--kds-sema-color-on-primary-rgb)); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 #boltk-save svg { width: 20px; height: 20px; }
-#boltk-save.on { background: rgb(var(--kds-sema-color-surface-subdued-rgb)); color: rgb(var(--kds-sema-color-interactive-rgb)); }
+#boltk-save.on svg path[mask] { fill: currentColor; } /* saved: the same pill, its heart filled, as in the app */
 #boltk-save:disabled { opacity: .6; }
 
 /* paid listings, as in the app */

@@ -2,6 +2,7 @@
 
 ## 0.2.0 (not released yet)
 
+- "Search saved" as in the app: the button keeps its colour and its heart fills.
 - Home's top as the app's new one: a slimmer search field with outline icons and the place pin in
   a circle, and the categories as the app's row of tabs. "For you" (Home itself) comes first and
   is underlined, then the categories in the app's order with its line breaks, and a chevron at
