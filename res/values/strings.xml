@@ -180,6 +180,10 @@
     <string name="t_searchnonetext">We\'ll keep looking for you: tap “Save search” under your search results, and we\'ll tell you about new ones.</string>
     <string name="t_adsnone">Still got treasures in the basement?</string>
     <string name="t_adsnonetext">Post your ads for free now, and keep track of them right here.</string>
+    <string name="t_more">More options</string>
+    <string name="t_chatreport">Report user</string>
+    <string name="t_chatblock">Block user</string>
+    <string name="t_chatprofile">%s’s profile</string>
     <string name="t_favnonetext">Tap the heart on a listing to save it and hear when its price drops.</string>
     <string name="t_yesterday">Yesterday</string>
     <string name="t_statads">Listings</string>

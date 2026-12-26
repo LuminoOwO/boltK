@@ -11,7 +11,11 @@ html[data-boltk-page="chat"] .Revision, html[data-boltk-page="inbox"] .Revision 
 html[data-boltk-page="chat"] body { overflow: hidden !important; }
 /* the old site frame of this page keeps its computer width otherwise */
 html:is([data-boltk-page="inbox"], [data-boltk-page="chat"]) :is(.site-base--content, #site-content, #main, #messagebox-bundle) { width: auto !important; min-width: 0 !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
-html.boltk-chat-ready [data-testid="conversation-wrapper"] header { display: none !important; }
+/* the site's chat header goes (its title is in the bar), but stays drawn: the dialogs of its menu (block,
+   report) live in it, and a hidden parent would hide them too */
+html.boltk-chat-ready [data-testid="conversation-wrapper"] > div > div:first-child > header { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important;
+  clip-path: inset(50%); visibility: hidden; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+html.boltk-chat-ready [data-testid="conversation-wrapper"] > div > div:first-child > header dialog { visibility: visible; max-width: calc(100vw - 32px) !important; }
 html[data-boltk-page="chat"] #boltk-pagebar .t { display: flex; align-items: center; gap: 10px; }
 html[data-boltk-page="chat"] #boltk-pagebar .t img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; }
 html[data-boltk-page="chat"] #boltk-pagebar .t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -46,3 +50,66 @@ html[data-boltk-page="inbox"] .infinite-scroll-component:has(.ConversationListIt
 /* "Select" on the title's middle line */
 html[data-boltk-page="inbox"] #messagebox-bundle [class*="h-[32px]"] { display: flex !important; align-items: center !important; padding-top: 0 !important; padding-bottom: 0 !important; }
 html[data-boltk-page="inbox"] #messagebox-bundle [class*="h-[32px]"] button { margin: 0 !important; }
+
+/* ---- A chat as the app's (measured against it on the same conversation) ---- */
+/* the bar: Back and ⋮ in the accent, the listing's photo (40 px) 16 px after Back, its title (14.5 px)
+   over the other person's name (13.5 px) */
+html[data-boltk-page="chat"] #boltk-pagebar .back, html[data-boltk-page="chat"] #boltk-pagebar .more { color: rgb(var(--kds-sema-color-interactive-rgb)); }
+html[data-boltk-page="chat"] #boltk-pagebar .more { width: 44px; }
+html[data-boltk-page="chat"] #boltk-pagebar { box-shadow: 0 2px 6px rgba(0, 0, 0, .13); } /* its shadow on the band, as the app's */
+html[data-boltk-page="chat"] #boltk-pagebar .t { padding: 0 8px 0 16px !important; gap: 4px !important; }
+html[data-boltk-page="chat"] #boltk-pagebar .t img { width: 40px !important; height: 40px !important; }
+html[data-boltk-page="chat"] #boltk-pagebar .t .n { display: flex; flex-direction: column; min-width: 0; }
+html[data-boltk-page="chat"] #boltk-pagebar .t .n > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 16px; }
+html[data-boltk-page="chat"] #boltk-pagebar .t b { font-size: 14.5px; font-weight: 600; }
+html[data-boltk-page="chat"] #boltk-pagebar .t small { font-size: 13.5px; font-weight: 400; color: rgb(var(--kds-sema-color-on-surface-nonessential-rgb)); }
+html[data-boltk-page="chat"] #boltk-pagebar .t small:empty { display: none; }
+/* the ⋮ menu */
+#boltk-chatmenu { position: fixed; top: 54px; right: 4px; z-index: 2147482002; padding: 8px 0; min-width: 112px; border-radius: 4px;
+  background: rgb(var(--kds-sema-color-surface-rgb)); box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.25); }
+#boltk-chatmenu button { display: block; width: 100%; height: 48px; margin: 0 !important; padding: 0 12px; border: 0; background: none; text-align: left; white-space: nowrap;
+  font-size: 14px; font-weight: 400; color: rgb(var(--kds-sema-color-on-surface-rgb)); }
+/* the "Sicher bezahlen" band: the € shield in a light circle at the left, the text 14 px on 16 px lines,
+   (i) 8 px from the edge */
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .flex-none.text-onSurface.no-underline > div { position: relative; padding: 16px 0 16px 56px !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .flex-none.text-onSurface.no-underline > div::before { content: ""; position: absolute; left: 16px; top: 16px; width: 32px; height: 32px; border-radius: 50%; background: rgb(244, 242, 239); }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .flex-none.text-onSurface.no-underline > div::after { content: ""; position: absolute; left: 20px; top: 20px; width: 24px; height: 24px;
+  background: rgb(var(--kds-sema-color-on-primary-rgb)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 2.2 6 2.25V11c0 3.9-2.5 7.6-6 8.9-3.5-1.3-6-5-6-8.9V6.45l6-2.25Zm1.7 4.3c-1.9 0-3.3 1.1-3.8 2.7H9v1.3h.7v.5H9v1.3h.9c.5 1.6 1.9 2.7 3.8 2.7.7 0 1.3-.1 1.8-.4l-.4-1.3c-.4.2-.9.3-1.4.3-1 0-1.9-.5-2.3-1.3h2.6V13h-2.9v-.5h2.9v-1.3h-2.6c.4-.8 1.3-1.3 2.3-1.3.5 0 1 .1 1.4.3l.4-1.3c-.5-.3-1.1-.4-1.8-.4Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm0 2.2 6 2.25V11c0 3.9-2.5 7.6-6 8.9-3.5-1.3-6-5-6-8.9V6.45l6-2.25Zm1.7 4.3c-1.9 0-3.3 1.1-3.8 2.7H9v1.3h.7v.5H9v1.3h.9c.5 1.6 1.9 2.7 3.8 2.7.7 0 1.3-.1 1.8-.4l-.4-1.3c-.4.2-.9.3-1.4.3-1 0-1.9-.5-2.3-1.3h2.6V13h-2.9v-.5h2.9v-1.3h-2.6c.4-.8 1.3-1.3 2.3-1.3.5 0 1 .1 1.4.3l.4-1.3c-.5-.3-1.1-.4-1.8-.4Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .flex-none.text-onSurface.no-underline p { font-size: 14px !important; line-height: 16px !important; margin: 0 !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] [data-testid="PaymentMethodIconListTestId"] { margin-top: 8px !important; padding: 0 !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] [data-testid="PaymentMethodIconListTestId"] > * { margin-top: 0 !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .flex-none.text-onSurface.no-underline > div > .self-center { margin-right: 8px !important; }
+/* the safety note on top: 12 px in, 24 px under the band, the logo smaller, "Über <name>" as a link to
+   their profile, the app's "Privater Anbieter" row kept as space (the website doesn't say it) */
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .overflow-y-scroll > article { margin: 24px 12px 0 !important; padding-bottom: 7px !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .overflow-y-scroll > article img { height: 31px !important; width: auto !important; margin-top: -7px !important; display: block; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .overflow-y-scroll > article .text-bodyRegularStrong { line-height: 24px !important; margin: 4px 0 0 -1px !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .overflow-y-scroll > article .text-bodyRegularStrong.boltk-link { color: rgb(var(--kds-sema-color-interactive-rgb)); text-decoration: underline; text-underline-offset: 2px; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .overflow-y-scroll > article .text-bodyRegularStrong + div { margin: 24px 0 0 -5px !important; height: 24px; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .overflow-y-scroll > article .text-bodyRegularStrong + div span { color: rgb(var(--kds-sema-color-on-surface-rgb)) !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .overflow-y-scroll > article .rounded-medium { padding: 9px !important; margin-left: -1px !important; margin-right: -1px !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .overflow-y-scroll > article .rounded-medium p, html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .overflow-y-scroll > article .rounded-medium p * { font-size: 12.3px !important; line-height: 14px !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .overflow-y-scroll > div.text-right { margin: 4px 12px 3px !important; font-size: 12px !important; line-height: 14px !important; }
+/* messages: 14 px text on 16 px lines with 12 px around it, at most 220 px wide; 12 px between
+   groups, 4 px inside one; the time (10 px) 2 px under the last, the photo's foot on its bubble's */
+html[data-boltk-page="chat"] .MessageList :is([data-testid="INBOUND"], [data-testid="OUTBOUND"]) > div { padding: 12px !important; font-size: 14px !important; line-height: 16px !important; }
+html[data-boltk-page="chat"] .MessageList li .relative[class*="max-w-"] { max-width: calc(50vw - 4px) !important; }
+html[data-boltk-page="chat"] .MessageList > li > div { margin: 0 0 12px !important; }
+html[data-boltk-page="chat"] .MessageList > li.boltk-more > div { margin-bottom: 4px !important; }
+/* the site's "Achtung, Sicherheitsrisiko! Warum?" under a message: smaller, and on two lines if it must */
+html[data-boltk-page="chat"] .MessageList li .relative > .text-critical { flex-wrap: wrap; font-size: 12px !important; line-height: 16px !important; }
+html[data-boltk-page="chat"] .MessageList li .relative > div.leading-\[18px\] { margin-top: 2px !important; font-size: 10px !important; line-height: 12px !important; }
+html[data-boltk-page="chat"] .MessageList li .relative > div[data-boltk-time] { font-size: 0 !important; line-height: 0 !important; } /* the site's words take no room */
+html[data-boltk-page="chat"] .MessageList li [data-boltk-time]::after { content: attr(data-boltk-time); display: block; font-size: 10px; line-height: 12px; }
+html[data-boltk-page="chat"] .MessageList { padding-bottom: 0 !important; }
+html[data-boltk-page="chat"] .MessageList > li.boltk-more .relative > div.leading-\[18px\] { display: none !important; }
+html[data-boltk-page="chat"] .MessageList li .self-end:has(> a.rounded-full) { margin-bottom: 14px; }
+html[data-boltk-page="chat"] .MessageList > li.boltk-more .self-end:has(> a.rounded-full) { visibility: hidden; height: 0; margin-bottom: 0; }
+/* Direkt kaufen and Preis vorschlagen together in a pill, as wide as they are, 8 px over the field;
+   the field 60 px tall, 16 px from the edges */
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .z-base.flex-none > div { padding: 8px 16px 16px !important; gap: 8px !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] [data-testid="replybox-payment-button-container"] { width: max-content; max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 7px;
+  gap: 8px !important; border: 1px solid rgb(var(--kds-sema-color-utility-nonessential-rgb)); border-radius: 24px; background: rgb(var(--kds-sema-color-surface-rgb)); }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] [data-testid="replybox-payment-button-container"] > div { flex: none !important; }
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] [data-testid="replybox-payment-button-container"] :is(a, button) { height: 32px !important; min-height: 0 !important; padding: 0 14px !important; font-size: 14.5px !important; } /* + its 2 px border */
+html[data-boltk-page="chat"] [data-testid="conversation-wrapper"] .z-base.flex-none .relative.flex.flex-col.rounded-medium { padding: 7px !important; }

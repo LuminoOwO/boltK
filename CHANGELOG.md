@@ -34,6 +34,12 @@
   larger, and "Save search" as the app's smaller pill with its heart-and-magnifier icon.
 - A listing's similar listings: titles without the empty line under them, and "Direkt kaufen" as
   the app's chip there too.
+- Chats measured against the app: the listing's title over the other person's name in the bar,
+  with a ⋮ menu (report, block, their profile); the "Sicher bezahlen" band with its shield; a
+  sender's messages of the same minute in one group, with the time once under it, as the app
+  writes it (01:06, or 22:46, Dec 25, 2026); "Direkt kaufen" and "Preis vorschlagen" together
+  in a pill over the field; "Über <name>" in the safety note opens their profile, and the
+  navigation bar takes the chat's colour.
 - Home's Galerie as in the app: larger cards with 4:3 photos, two-line titles and the price
   under them, the row running from edge to edge.
 - Fast inbox (new mod, on): Messages and your chats show at once, as they looked when you last

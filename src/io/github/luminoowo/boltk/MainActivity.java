@@ -358,6 +358,10 @@ public class MainActivity extends Activity {
                         + ",searchnone:" + jsString(getString(R.string.t_searchnone))
                         + ",adsnone:" + jsString(getString(R.string.t_adsnone))
                         + ",adsnonetext:" + jsString(getString(R.string.t_adsnonetext))
+                        + ",more:" + jsString(getString(R.string.t_more))
+                        + ",chatreport:" + jsString(getString(R.string.t_chatreport))
+                        + ",chatblock:" + jsString(getString(R.string.t_chatblock))
+                        + ",chatprofile:" + jsString(getString(R.string.t_chatprofile))
                         + ",searchnonetext:" + jsString(getString(R.string.t_searchnonetext))
                         + ",statads:" + jsString(getString(R.string.t_statads))
                         + ",statfollowers:" + jsString(getString(R.string.t_statfollowers))
@@ -1227,9 +1231,11 @@ public class MainActivity extends Activity {
             if (l != null) { cur = l.url; p = Uri.parse(l.url).getPath(); }
             if (p == null) p = "";
         }
+        boolean chat = p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId=");
         boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/checkout.html") || p.startsWith("/s-suche-eingrenzen") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
-                || (p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId="));
+                || chat;
         statusFor(v, cur);
+        navFor(chat);
         int vis = full || imeOpen ? View.GONE : View.VISIBLE;
         if (navBar.getVisibility() != vis) {
             navBar.setVisibility(vis);
@@ -2354,6 +2360,17 @@ public class MainActivity extends Activity {
         if (!statusKnown) { normalStatus = getWindow().getStatusBarColor(); statusKnown = true; }
         if (oled) normalStatus = Color.BLACK;
         applyStatus();
+    }
+
+    int normalNav;
+    boolean navKnown;
+
+    /** A chat's navigation bar in the chat's own background, as in the app (elsewhere the bar's colour). */
+    void navFor(boolean chat) {
+        if (oled || (viewer != null && viewer.isOpen())) return;
+        if (!navKnown) { normalNav = getWindow().getNavigationBarColor(); navKnown = true; }
+        int c = chat ? getColor(R.color.gap) : normalNav;
+        if (getWindow().getNavigationBarColor() != c) getWindow().setNavigationBarColor(c);
     }
 
     void applyStatus() {

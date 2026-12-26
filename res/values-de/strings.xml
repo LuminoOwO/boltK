@@ -32,6 +32,10 @@
     <string name="t_searchnonetext">Wir bleiben für dich dran: Tippe unter deinen Suchergebnissen auf „Suche speichern“. Wir informieren dich dann über neue Ergebnisse.</string>
     <string name="t_adsnone">Noch Schätze im Keller?</string>
     <string name="t_adsnonetext">Jetzt einfach und kostenlos Anzeigen aufgeben - und hier ganz unkompliziert den Überblick behalten.</string>
+    <string name="t_more">Weitere Optionen</string>
+    <string name="t_chatreport">Nutzer melden</string>
+    <string name="t_chatblock">Nutzer blockieren</string>
+    <string name="t_chatprofile">Profil von %s</string>
     <string name="t_favnonetext">Einfach auf das Herz einer Anzeige tippen, Anzeige speichern und über Preissenkungen informiert werden.</string>
     <string name="t_yesterday">Gestern</string>
     <string name="t_statads">Anzeigen</string>
