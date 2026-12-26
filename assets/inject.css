@@ -55,3 +55,8 @@ svg [fill="#1D4B00" i] { fill: rgb(var(--kds-sema-color-on-primary-container-rgb
 svg [fill="#B5E941" i] { fill: rgb(var(--kds-sema-color-primary-rgb)) !important; }
 svg [fill="#E9F8C6" i] { fill: rgb(var(--kds-sema-color-primary-container-rgb)) !important; }
 svg [fill="#609F28" i] { fill: rgb(var(--kds-sema-color-interactive-container-rgb)) !important; }
+
+/* the site's text on its "container" colours uses the button-text colour (on-primary): in the
+   schemes that is the container colour itself, and the text would vanish ("Titelbild" on a photo) */
+.text-onPrimaryContainer { color: rgb(var(--kds-sema-color-on-primary-container-rgb)) !important; }
+.text-onSecondaryContainer { color: rgb(var(--kds-sema-color-on-secondary-container-rgb, var(--kds-sema-color-on-surface-rgb))) !important; }

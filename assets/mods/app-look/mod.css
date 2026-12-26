@@ -4,7 +4,9 @@
    headers, menus and footers go, and the computer layouts are fitted to the phone. */
 
 /* ---- No site chrome ---- */
-#site-header, #site-footer, .site-footer, #mobile-footer, #page-footer-nav, footer,
+/* a dialog of the site's (posting's AI step, ...) comes over boltK's title bar and chips */
+dialog[open]:not(#gdpr-banner) { z-index: 2147483600 !important; }
+#site-header, #site-footer, .site-footer, #mobile-footer, #page-footer-nav, footer:not(dialog footer, [role="dialog"] footer),
 header[class*="w-[970px]"], #header-navigation, #mobile-menu, .md\:hidden:has(> header), .md\:hidden:has(> #mobile-footer),
 .breadcrump, .breadcrumbs, [class*="breadcrumb"], .flyoutnav, .flyoutnav-veil,
 html.boltk-titled #headerbar { display: none !important; }

@@ -229,6 +229,13 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         Ui.apply(root);
+        // while the keyboard is up the tab bar goes (as in the app): it would ride on the keyboard
+        root.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override public void onGlobalLayout() {
+                boolean open = keyboardShown();
+                if (open != imeOpen) { imeOpen = open; updateChrome(); }
+            }
+        });
         for (int i = 0; i < 5; i++) stacks[i] = new ArrayList<Layer>();
         Notifier.schedule(this);
         Updates.check(this, false);
@@ -1147,6 +1154,19 @@ public class MainActivity extends Activity {
     }
 
     /** Like the official app, item pages and checkout have no bottom bar. */
+    boolean imeOpen;
+
+    boolean keyboardShown() {
+        View r = getWindow().getDecorView();
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsets in = r.getRootWindowInsets();
+            return in != null && in.isVisible(android.view.WindowInsets.Type.ime());
+        }
+        android.graphics.Rect f = new android.graphics.Rect();
+        r.getWindowVisibleDisplayFrame(f);
+        return r.getHeight() - f.bottom > r.getHeight() / 4;
+    }
+
     void updateChrome() {
         WebView v = visibleWeb();
         String p = "", cur = null;
@@ -1161,7 +1181,7 @@ public class MainActivity extends Activity {
         }
         boolean full = p.startsWith("/s-anzeige/") || p.startsWith("/checkout.html") || p.startsWith("/s-suche-eingrenzen") || p.startsWith("/nachrichten/s-anbieter-kontaktieren")
                 || (p.startsWith("/m-nachrichten") && cur != null && cur.contains("conversationId="));
-        int vis = full ? View.GONE : View.VISIBLE;
+        int vis = full || imeOpen ? View.GONE : View.VISIBLE;
         if (navBar.getVisibility() != vis) {
             navBar.setVisibility(vis);
             navLine.setVisibility(vis);
