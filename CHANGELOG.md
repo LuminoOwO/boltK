@@ -2,6 +2,8 @@
 
 ## 0.2.0 (not released yet)
 
+- Faster searches from Home: plain words go straight to their results page (the site's form went
+  through a redirect first), and a page replaces its loading outline at once instead of fading.
 - Home's "Recommended for you" ("Für dich empfohlen"), as the app's: the listings similar to the
   ones you looked at lately (the site's own "similar listings" of each), taken in turn, then more
   from those listings' categories. boltK picks them on the phone from what it keeps there (the

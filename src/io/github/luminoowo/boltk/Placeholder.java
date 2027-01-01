@@ -514,11 +514,9 @@ final class Placeholder {
         });
     }
 
+    /** The page is there: the cover goes at once (the app's pages replace their outline in one frame). */
     void fade(final int my) {
-        // the outline gives way a little slower than a photo: the page comes up through it
-        view.animate().alpha(0f).setDuration(skel.getVisibility() == View.VISIBLE && card.getVisibility() != View.VISIBLE ? 200 : 120).withEndAction(new Runnable() {
-            @Override public void run() { if (my == token) hide(); }
-        }).start();
+        if (my == token) hide();
     }
 
     void hide() {

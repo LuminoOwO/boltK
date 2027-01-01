@@ -443,6 +443,13 @@ function home() {
     // a suggestion with a category searches in it; anything else in all of them (boltK's page script
     // sends Home's search as soon as it is asked to: the category goes in first, and out again after)
     searchScreen({ q: d.getElementById('headerbar-search-query'), bar: hb, go: function (t, c) {
+      // plain words, no category and no place: straight to the results' own address (the form's
+      // goes through a redirect to it, a round trip more)
+      var w = String(t || '').trim().replace(/\s+/g, ' '), lo = f.querySelector('[name=locationId]');
+      if (!c && (!lo || !lo.value) && /^[\p{L}\p{N}][\p{L}\p{N} -]*$/u.test(w)) {
+        location.href = '/s-' + encodeURIComponent(w.toLowerCase().replace(/ /g, '-')) + '/k0';
+        return;
+      }
       var e = f.querySelector('[name=categoryId]');
       if (e) e.value = c || '';
       if (f.requestSubmit) f.requestSubmit(); else f.submit();
