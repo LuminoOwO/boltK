@@ -161,6 +161,7 @@
     <string name="t_searchall">Search all of Germany</string>
     <string name="t_searchin">Search in {place}</string>
     <string name="t_justin">Just in</string>
+    <string name="t_recs">Recommended for you</string>
     <string name="t_location">Location</string>
     <string name="t_category">Category</string>
     <string name="t_price">Price</string>

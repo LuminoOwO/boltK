@@ -13,6 +13,7 @@
     <string name="t_searchall">Suche in ganz Deutschland</string>
     <string name="t_searchin">Suche in {place}</string>
     <string name="t_justin">Gerade neu reingekommen</string>
+    <string name="t_recs">Für dich empfohlen</string>
     <string name="t_location">Ort</string>
     <string name="t_category">Kategorie</string>
     <string name="t_price">Preis</string>

@@ -2,6 +2,10 @@
 
 ## 0.2.0 (not released yet)
 
+- Home's "Recommended for you" ("Für dich empfohlen"), as the app's: the listings similar to the
+  ones you looked at lately (the site's own "similar listings" of each), taken in turn, then more
+  from those listings' categories. boltK picks them on the phone from what it keeps there (the
+  site has no such feed); with nothing looked at yet, Home shows the newest listings as before.
 - Notifications show what is new, as the app's do: each new entry of the notification list
   (new results for a saved search…) with its title, text and photo, opening it when tapped. No
   more "Notifications: N" counter.

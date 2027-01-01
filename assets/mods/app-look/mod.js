@@ -138,6 +138,43 @@ function run() {
 // and the newest listings below the gallery, more as you scroll (the site's own results, /s-k0)
 var SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.4 15.4 20 20"/></svg>'; // the app's outline icons (since its new Home)
 var BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6.2 17.4V11a5.8 5.8 0 0 1 11.6 0v6.4l1.7 1.8h-15z"/><path d="M9.7 20.3a2.3 2.3 0 0 0 4.6 0z" fill="currentColor" stroke="none"/></svg>';
+// A result card (li[data-adid], on result pages and a listing's similar ones) as Home's feed
+// shows it: its link, photo, place, title and price
+function cardOf(li) {
+  var id = li.getAttribute('data-adid'), href = li.getAttribute('data-href');
+  if (!id || !href) return null;
+  var im = li.querySelector('img'), src = im ? (im.getAttribute('src') || '').replace(/rule=\$_\d+\.AUTO/, 'rule=$_59.AUTO') : '';
+  var q = function (sel) { var e = li.querySelector(sel); return e ? e.textContent.trim().replace(/\s+/g, ' ') : ''; };
+  // free listings as the app says it (an empty price in the "Zu verschenken" category, 192)
+  var price = q('.adlist--item--price');
+  if (/^zu verschenken$/i.test(price) || (!price && /\/\d+-192-\d+\/?$/.test(href))) price = 'Zu verschenken';
+  return { id: id, href: href, src: src, loc: q('.adlist--item--info--location'), ti: q('.adlist--item--boldtitle') || q('.adlist--item--title'), pr: price };
+}
+// What "Für dich empfohlen" goes by, kept on the phone only (localStorage): v, the listings looked
+// at (left out of it); l, the latest twelve of them with their similar listings and category
+function fyLoad() {
+  try { var o = JSON.parse(localStorage.getItem('boltk-foryou')); if (o && o.v && o.l) return o; } catch (e) { }
+  return { v: [], l: [] };
+}
+if (boltk.page === 'item') boltk.once('foryou-note', function () {
+  // once the page is all there (the first pass can come while it is still arriving), and again at
+  // its load, in case its similar listings come late
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', fyNote); else fyNote();
+  addEventListener('load', fyNote);
+});
+function fyNote() {
+  var m = location.pathname.match(/^\/s-anzeige\/[^/]+\/(\d+)-/);
+  if (!m) return;
+  var id = m[1], o = fyLoad(), cat = '';
+  [].forEach.call(d.querySelectorAll('[class*="breadcrump"] a, [class*="breadcrumb"] a'), function (a) {
+    var u = a.getAttribute('href') || '';
+    if (/^\/s-[^/]+\/c\d+$/.test(u)) cat = u; // the deepest one
+  });
+  var k = [].map.call(d.querySelectorAll('#vip-ad-similar li[data-adid]'), cardOf).filter(Boolean).slice(0, 12);
+  o.v = [id].concat(o.v.filter(function (x) { return x !== id; })).slice(0, 300);
+  o.l = [{ id: id, c: cat, k: k }].concat(o.l.filter(function (x) { return x.id !== id; })).slice(0, 12);
+  try { localStorage.setItem('boltk-foryou', JSON.stringify(o)); } catch (e) { }
+}
 function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 var PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21.2s-6.6-6.3-6.6-11.6a6.6 6.6 0 0 1 13.2 0c0 5.3-6.6 11.6-6.6 11.6z"/><circle cx="12" cy="9.6" r="2.3"/></svg>';
 // The place Home searches in: the site keeps it (mw_up, set by any search with a place); its name
@@ -430,35 +467,52 @@ function home() {
   feed.innerHTML = '<h2></h2><div class="grid">' + sk + sk + sk + sk + '</div><div class="more"></div>';
   feed.querySelector('h2').textContent = tx.justin || 'Gerade neu reingekommen';
   if (gal && gal.nextSibling) main.insertBefore(feed, gal.nextSibling); else main.appendChild(feed);
-  var grid = feed.querySelector('.grid'), seen = {}, pageNo = 0, busy = false, done = false;
+  var grid = feed.querySelector('.grid'), seen = {}, busy = false, done = false;
+  // "Für dich empfohlen" as the app's, once there is something to go by (boltK picks it on the
+  // phone: the site has no such feed): the site's similar listings of the listings looked at
+  // lately, taken in turn, then those listings' categories; else the newest listings
+  var fy = fyLoad(), viewed = {};
+  fy.v.forEach(function (id) { viewed[id] = 1; });
+  var recs = fy.l.length > 0;
+  if (recs) feed.querySelector('h2').textContent = tx.recs || 'Recommended for you';
+  var first = [];
+  for (var r = 0; recs && r < 12; r++) fy.l.forEach(function (l) { if (l.k[r]) first.push(l.k[r]); });
+  var cats = [];
+  fy.l.forEach(function (l) { if (l.c && cats.indexOf(l.c) < 0 && cats.length < 4) cats.push(l.c); });
+  var urls = [];
+  for (var pg = 1; recs && pg <= 4; pg++) cats.forEach(function (c) { urls.push(pg === 1 ? c : c.replace(/\/(c\d+)$/, '/seite:' + pg + '/$1')); });
+  // the newest listings after those (as without any), in the place Home is set to (radius twice:
+  // in the path and as distance), with the session's cookies, as the site's own pages ask
+  var p = placeNow(f), at = p.id ? 'l' + p.id + (p.r ? 'r' + p.r : '') : '', dist = p.id && p.r ? '?distance=' + p.r : '';
+  for (var pn = 1; pn <= 20; pn++) urls.push((pn === 1 ? '/s-k0' : '/s-seite:' + pn + '/k0') + at + dist);
+  var show = function (list) {
+    var out = '', n = 0;
+    list.forEach(function (o) {
+      if (!o || seen[o.id] || viewed[o.id]) return;
+      seen[o.id] = 1; n++;
+      out += '<a href="' + esc(o.href) + '" data-adid="' + esc(o.id) + '"><div class="ph">' + (o.src ? '<img loading="lazy" src="' + esc(o.src) + '" alt="">' : '') + '</div>'
+        + '<div class="loc">' + esc(o.loc) + '</div><div class="ti">' + esc(o.ti) + '</div>'
+        + '<div class="pr">' + esc(o.pr) + '</div></a>';
+    });
+    [].forEach.call(grid.querySelectorAll('.sk'), function (e) { e.remove(); });
+    if (out) grid.insertAdjacentHTML('beforeend', out);
+    return n;
+  };
   var load = function () {
     if (busy || done) return;
-    busy = true; pageNo++;
-    // with the session's cookies, as the site's own pages ask; a search also becomes the place the
-    // site keeps, so it is sent in the place Home is set to (radius twice: in the path and as distance)
-    var p = placeNow(f), at = p.id ? 'l' + p.id + (p.r ? 'r' + p.r : '') : '', dist = p.id && p.r ? '?distance=' + p.r : '';
-    fetch((pageNo === 1 ? '/s-k0' : '/s-seite:' + pageNo + '/k0') + at + dist, { credentials: 'include' }).then(function (r) { return r.text(); }).then(function (t) {
-      var doc = new DOMParser().parseFromString(t, 'text/html'), out = '', n = 0;
-      [].forEach.call(doc.querySelectorAll('li[data-adid]'), function (li) {
-        var id = li.getAttribute('data-adid'), href = li.getAttribute('data-href');
-        if (!href || seen[id]) return;
-        seen[id] = 1; n++;
-        var im = li.querySelector('img'), src = im ? (im.getAttribute('src') || '').replace(/rule=\$_\d+\.AUTO/, 'rule=$_59.AUTO') : '';
-        var q = function (sel) { var e = li.querySelector(sel); return e ? e.textContent.trim().replace(/\s+/g, ' ') : ''; };
-        // free listings as the app says it (an empty price in the "Zu verschenken" category, 192)
-        var price = q('.adlist--item--price');
-        if (/^zu verschenken$/i.test(price) || (!price && /\/\d+-192-\d+\/?$/.test(href))) price = 'Zu verschenken';
-        out += '<a href="' + esc(href) + '" data-adid="' + esc(id) + '"><div class="ph">' + (src ? '<img loading="lazy" src="' + esc(src) + '" alt="">' : '') + '</div>'
-          + '<div class="loc">' + esc(q('.adlist--item--info--location')) + '</div><div class="ti">' + esc(q('.adlist--item--boldtitle')) + '</div>'
-          + '<div class="pr">' + esc(price) + '</div></a>';
-      });
-      [].forEach.call(grid.querySelectorAll('.sk'), function (e) { e.remove(); });
-      if (out) grid.insertAdjacentHTML('beforeend', out);
-      if (!n || pageNo >= 20) done = true;
+    var u = urls.shift();
+    if (!u) { done = true; return; }
+    busy = true;
+    fetch(u, { credentials: 'include' }).then(function (r) { return r.text(); }).then(function (t) {
+      var doc = new DOMParser().parseFromString(t, 'text/html');
+      var n = show([].map.call(doc.querySelectorAll('li[data-adid]'), cardOf));
       busy = false;
-    }).catch(function () { busy = false; done = true; [].forEach.call(grid.querySelectorAll('.sk'), function (e) { e.remove(); }); });
+      // a page with nothing new (all seen): the next one at once, so the end of the list moves on
+      if (!n && urls.length) load();
+    }).catch(function () { busy = false; });
   };
-  load();
+  if (first.length) show(first);
+  if (first.length < 8) load();
   if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting) load(); }, { rootMargin: '1200px' }).observe(feed.querySelector('.more'));
 }
 // the notifications' times as the app writes them: "Heute 00:16" (the site: "Heute, 00:16")

@@ -416,6 +416,7 @@ public class MainActivity extends Activity {
                         + ",price:" + jsString(getString(R.string.t_price))
                         + ",filters:" + jsString(getString(R.string.t_filters))
                         + ",justin:" + jsString(getString(R.string.t_justin))
+                        + ",recs:" + jsString(getString(R.string.t_recs))
                         + ",favsearches:" + jsString(getString(R.string.t_favsearches))
                         + ",settings:" + jsString(getString(R.string.t_settings))
                         + ",share:" + jsString(getString(R.string.it_share))
