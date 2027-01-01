@@ -243,16 +243,29 @@
   // the like 3:4, vehicles (Auto, Rad & Boot), homes and jobs 4:3, all else square (item-page, search-page)
   window.__boltkPhotoShape = function (ids) {
     var has = function (l) { return ids.some(function (i) { return l.indexOf(i) >= 0; }); };
-    return has(['153', '17']) ? 'tall' : has(['210', '195', '102']) ? 'wide' : 'square';
+    return has(TALL) ? 'tall' : has(WIDE) ? 'wide' : 'square';
   };
+  // (the top categories and their own, from the site's category list: a card knows only its own)
+  var TALL = ['153', '224', '154', '159', '160', '158', '156', '157', '155',
+    '17', '236', '22', '19', '258', '21', '237', '20', '25', '503', '526', '23', '18'];
+  var WIDE = ['210', '216', '223', '211', '217', '305', '306', '276', '280', '220', '241',
+    '195', '199', '402', '196', '275', '197', '277', '207', '208', '205', '203', '403', '238', '198',
+    '102', '118', '111', '114', '110', '105', '107', '125', '123', '247', '117', '109'];
   // A listing card's title and price (results, Home, a business's page): the app shows them over the
   // listing's outline at once, as the app does, until the listing is there
   var cardInfo = function (box) {
     var q = function (sel) { var e = box.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
-    var title = q('.adlist--item--boldtitle, [data-boltk-pro="ti"], #boltk-feed .ti');
+    var title = q('.adlist--item--boldtitle, [data-boltk-pro="ti"], #boltk-feed .ti, .adgallery--itemtitle');
     if (!title || title.length > 300) return null;
-    return { title: title, price: q('.adlist--item--price, [data-boltk-pro="pr"], #boltk-feed .pr'), top: !!box.querySelector('.boltk-top'),
-      shape: h.getAttribute('data-boltk-shape') || '' }; // (the listing photo's shape by category: search-page / item-page set it)
+    return { title: title, price: q('.adlist--item--price, [data-boltk-pro="pr"], #boltk-feed .pr, .adgallery--itemprice'), top: !!box.querySelector('.boltk-top'),
+      shape: h.getAttribute('data-boltk-shape') || cardShape(box) }; // (the listing photo's shape by category: search-page / item-page set it)
+  };
+  // else by the category in the card's own link (/s-anzeige/name/id-category-place)
+  var cardShape = function (box) {
+    var a = box.getAttribute('data-href') || box.getAttribute('href') || '';
+    if (!a) { var l = box.querySelector('a[href*="/s-anzeige/"]') || (box.closest && box.closest('a[href*="/s-anzeige/"], [data-href]')); a = l ? l.getAttribute('href') || l.getAttribute('data-href') || '' : ''; }
+    var m = /\/s-anzeige\/[^/]+\/\d+-(\d+)-/.exec(a);
+    return m ? window.__boltkPhotoShape([m[1]]) : '';
   };
   var flow = /^\/(gdpr|pur|p-|m-einloggen|m-abmelden|m-passwort|m-registrieren|m-zahlung|zahlung|liberty|sicher-bezahlen|kaufen|checkout)/;
   var pushable = function (u) {

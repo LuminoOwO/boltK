@@ -2,6 +2,9 @@
 
 ## 0.2.0 (not released yet)
 
+- A listing opened from Home's gallery or feed shows its photo in its final shape (4:3 for
+  vehicles, homes and jobs) and its title from the first frame, instead of a square that then
+  jumped.
 - Faster searches from Home: plain words go straight to their results page (the site's form went
   through a redirect first), and a page replaces its loading outline at once instead of fading.
 - Home's "Recommended for you" ("Für dich empfohlen"), as the app's: the listings similar to the
