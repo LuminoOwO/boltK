@@ -60,6 +60,23 @@ final class Notifier {
             + "return {id:x.id,at:x.receivedDate,who:x.role==='Buyer'?x.sellerName:x.buyerName,text:x.textShortTrimmed,ad:x.adTitle}});"
             + "return {m:b.numUnreadMessages||0,n:n,c:c}})()";
 
+    /**
+     * The unseen entries of the notification list (at most n, up to 5), read from its page as the
+     * site renders it: id, title, text, link and the photo (as a data URL, the list's small copy).
+     */
+    static String listJs(int n) {
+        return "(async function(){var h=await fetch('/m-benachrichtigungen.html',{credentials:'include'});"
+            + "if(!h.ok)return [];var d=new DOMParser().parseFromString(await h.text(),'text/html'),L=[];"
+            + "var rows=[].slice.call(d.querySelectorAll('[data-testid=notification]'),0," + Math.max(0, Math.min(n, 5)) + ");"
+            + "for(var k=0;k<rows.length;k++){var x=rows[k],a=x.querySelector('h2 a');if(!a)continue;"
+            + "var t=a.cloneNode(true);[].forEach.call(t.querySelectorAll('.sr-only'),function(s){s.remove()});"
+            + "var p=x.querySelector('p'),i=x.querySelector('img'),tm=x.querySelector('time'),q=x.querySelector('input[id^=select-]');"
+            + "var o={id:q?q.id.slice(7):a.getAttribute('href'),t:t.textContent.trim(),x:p?p.textContent.trim():'',u:a.getAttribute('href'),d:tm?tm.getAttribute('datetime'):''};"
+            + "if(i&&i.getAttribute('src')){try{var b=await (await fetch(i.getAttribute('src'))).blob();"
+            + "if(b.size<300000)o.pic=await new Promise(function(r){var f=new FileReader();f.onload=function(){r(f.result)};f.onerror=function(){r('')};f.readAsDataURL(b)})}catch(e){}}"
+            + "L.push(o)}return L})()";
+    }
+
     static final int JOB_ID = 1;
     static final int[] MINUTES = {15, 30, 60};
     static final int DEFAULT_MINUTES = 30;
@@ -168,7 +185,6 @@ final class Notifier {
         if (s >= 400 && s < 500) { meta.edit().putBoolean("paused", true).apply(); return false; }
         if (o.optBoolean("out")) { meta.edit().putBoolean("signed_in", false).apply(); return false; }
         if (!o.has("m")) return false;
-        int[] before = counts(c, m);
         int notifications = o.optInt("n");
         store(c, m, o.optInt("m"), notifications);
 
@@ -190,9 +206,25 @@ final class Notifier {
             post(c, CH_MESSAGES, key, who, ad.length() > 0 ? ad + "\n" + text : text,
                     www + "/m-nachrichten.html?conversationId=" + Uri.encode(cv.optString("id")));
         }
-        if (!first && notifications > before[1])
-            post(c, CH_NOTIFICATIONS, "n_" + m, c.getString(R.string.app_name),
-                    c.getString(R.string.ch_notifications) + ": " + notifications, www + "/m-benachrichtigungen.html");
+        // the notification list's new entries, each as the app shows it (title, text, photo); never a bare count
+        if (notifications > 0) {
+            JSONArray list = null;
+            try {
+                String v = f.call(listJs(notifications));
+                if (v != null) list = new JSONArray(v);
+            } catch (Exception ignored) { }
+            for (int i = 0; list != null && i < list.length(); i++) {
+                JSONObject e = list.optJSONObject(i);
+                if (e == null || e.optString("id").length() == 0 || e.optString("t").length() == 0) continue;
+                String key = "n_" + m + "_" + e.optString("id");
+                if (st.getBoolean(key, false)) continue;
+                ed.putBoolean(key, true);
+                if (first) continue;
+                String u = e.optString("u", "");
+                if (!u.startsWith("/")) u = "/m-benachrichtigungen.html";
+                post(c, CH_NOTIFICATIONS, key, e.optString("t"), e.optString("x", ""), www + u, picture(e.optString("pic", "")), 0);
+            }
+        }
         ed.putBoolean("init_" + m, true).apply();
         prune(st);
         return true;
@@ -223,6 +255,19 @@ final class Notifier {
                 .setCategory(CH_MESSAGES.equals(channel) ? Notification.CATEGORY_MESSAGE : Notification.CATEGORY_SOCIAL)
                 .build();
         ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(key, 0, n);
+    }
+
+    /** A data URL's picture, for the notification's large icon (null if there is none). */
+    static android.graphics.drawable.Icon picture(String dataUrl) {
+        int comma = dataUrl.indexOf(',');
+        if (!dataUrl.startsWith("data:image/") || comma < 0) return null;
+        try {
+            byte[] b = android.util.Base64.decode(dataUrl.substring(comma + 1), android.util.Base64.DEFAULT);
+            android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length);
+            return bm == null ? null : android.graphics.drawable.Icon.createWithBitmap(bm);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** Removes posted notifications of a kind (called when the user opens the inbox or notification list). */

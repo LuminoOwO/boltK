@@ -14,7 +14,6 @@ settings and can't be turned off. The others can.
 | `item-page` | *always on*: the listing with its photo from the top, Back, save and share over it, a title bar once scrolled, the key facts in a card and one bar for contacting the seller |
 | `post-page` | *always on*: the ad form laid out for the phone, each field under its name |
 | `privacy` | rejects the cookie banner for you (only what is needed), blocks ad and tracking requests, hides empty ad slots; each with its own switch |
-| `animations` | each part with its own switch: loading outlines (where the page's photos, text and buttons were last time, kept per kind of page) with a moving shine; photos fading in; pages sliding; tabs fading; the tab icon bouncing; press feedback on cards, buttons and chips; the heart popping |
 
 Turn mods on or off under **Profile → boltK settings → Mods** (or long-press the Profile
 tab). The page reloads with the new set.
@@ -50,7 +49,7 @@ by the app and handed to the mod as `boltk.settings` (an object keyed by `key`).
 | `folder` | a folder picked with Android's folder picker (`default_title` names the default, `info` explains it) | the folder's URI, `""` for the default |
 | `list` | a list of entries added with `add`; `source: "brands"` searches the site's brands (`search_hint`); each entry has its own `fields` (any of the types above) | list of objects |
 
-See `assets/mods/animations/mod.json` for an example.
+See `assets/mods/fast-inbox/mod.json` for an example.
 
 ## Adding your own
 

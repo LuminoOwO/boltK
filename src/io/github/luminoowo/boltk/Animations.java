@@ -4,25 +4,20 @@ package io.github.luminoowo.boltk;
 import org.json.JSONObject;
 
 /**
- * The "Animations" mod (assets/mods/animations): the app's own part. Each animation has its own
- * switch; the page's part (photos fading in, press feedback, the heart) is its mod.js and mod.css.
+ * Loading outlines (Skeleton): the one kind of motion kept. The other animations (slides,
+ * fades, bounces, press feedback) are gone: the app doesn't have them.
  */
 final class Animations {
     private Animations() { }
 
-    static final String MOD = "animations";
-
-    /** The mod's settings, or null while it is off. Outlines off: the ones measured are deleted. */
-    static JSONObject settings(MainActivity a) {
-        JSONObject o = Mods.ifOn(a, a.prefs, MOD);
-        if ((o == null || !o.optBoolean("outline", true)) && Skeleton.store(a).getAll().size() > 0)
-            Skeleton.store(a).edit().clear().apply();
-        return o;
+    static final JSONObject SET = new JSONObject();
+    static {
+        try { SET.put("outline", true).put("shine", true).put("pages", "40"); } catch (Exception ignored) { }
     }
 
-    /** Whether the animation with this key (mod.json) is wanted. */
-    static boolean on(MainActivity a, String key) {
-        JSONObject o = Mods.ifOn(a, a.prefs, MOD);
-        return o != null && o.optBoolean(key, true);
-    }
+    /** The outline settings (fixed). */
+    static JSONObject settings(MainActivity a) { return SET; }
+
+    /** Whether the motion with this key is wanted: only the outline and its shine. */
+    static boolean on(MainActivity a, String key) { return "outline".equals(key) || "shine".equals(key); }
 }

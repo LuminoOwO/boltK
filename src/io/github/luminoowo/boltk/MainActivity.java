@@ -552,14 +552,6 @@ public class MainActivity extends Activity {
 
     /** A tab tapped in the bottom bar. Tapping the open tab again goes back to its start. */
     void openTab(int i) {
-        // the tapped tab's icon gives a little bounce (Animations mod)
-        if (tabIcons[i] != null && Animations.on(this, "navicon")) {
-            View ic = tabIcons[i];
-            ic.animate().cancel();
-            ic.setScaleX(0.78f);
-            ic.setScaleY(0.78f);
-            ic.animate().scaleX(1f).scaleY(1f).setDuration(320).setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start();
-        }
         if (i != tab) PageShots.capture(this, visibleWeb());
         shotSoon();
         placeholder.hide();
@@ -583,14 +575,6 @@ public class MainActivity extends Activity {
             panelOf(i).show(); // may open a page (Browse without a category tree)
         }
         refresh();
-        // the new tab fades in, rising a little (Animations mod)
-        if (Animations.on(this, "tabs")) {
-            content.animate().cancel();
-            content.setAlpha(0.35f);
-            content.setTranslationY(dp(6));
-            content.animate().alpha(1f).translationY(0).setDuration(170)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
-        }
     }
 
     /** Window y where the bottom bar starts (swipes on it don't count). */
@@ -850,18 +834,28 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Once Home has loaded, the Inbox page loads hidden, so the first tap on Inbox shows it at once
-     * (instead of a blank page and a spinner). Signed in only: signed out, Inbox is the log-in page.
+     * Once Home has loaded, the Messages, Favourites and Meins pages load hidden, one after the other,
+     * so the first tap on those tabs shows them at once, as the app's do (instead of an outline for a
+     * second). Signed in only: signed out, they are the log-in page.
      */
+    static final int[] PRELOAD_TABS = {3, 1, 4};
+    int preloadNext;
     final Runnable preloadInbox = new Runnable() {
+        @Override public void run() { preloadNext = 0; preloadTabs.run(); }
+    };
+    final Runnable preloadTabs = new Runnable() {
         @Override public void run() {
-            if (!stacks[3].isEmpty() || tab == 3 || !foreground || SiteGuard.paused(MainActivity.this)) return;
+            if (preloadNext >= PRELOAD_TABS.length || !foreground || SiteGuard.paused(MainActivity.this)) return;
             if (prefs.getString("user_login_" + market, "").length() == 0) return;
-            Layer l = new Layer(base() + TAB_PATHS[3]);
-            stacks[3].add(l);
-            live(l);
-            l.web.setVisibility(View.GONE);
-            l.web.onPause();
+            int t = PRELOAD_TABS[preloadNext++];
+            if (stacks[t].isEmpty() && tab != t) {
+                Layer l = new Layer(base() + TAB_PATHS[t]);
+                stacks[t].add(l);
+                live(l);
+                l.web.setVisibility(View.GONE);
+                l.web.onPause();
+            }
+            ui.postDelayed(this, 1500);
         }
     };
 
@@ -1548,9 +1542,9 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public void outline(String url, String json) { Skeleton.save(MainActivity.this, url, json); }
 
-        /** Whether loading outlines are wanted (Animations mod): else the page isn't measured. */
+        /** Whether the page should be measured for its loading outline (always). */
         @android.webkit.JavascriptInterface
-        public boolean outlineOn() { return Animations.on(MainActivity.this, "outline"); }
+        public boolean outlineOn() { return true; }
 
         /** Whether a chat starts loading while the finger rests on it (Fast inbox mod). */
         @android.webkit.JavascriptInterface
@@ -2433,6 +2427,7 @@ public class MainActivity extends Activity {
         Uri u = Uri.parse(url);
         String p = u.getPath() == null ? "" : u.getPath();
         if (p.startsWith("/m-nachrichten")) Notifier.clear(this, "c_");
+        if (p.startsWith("/m-benachrichtigungen")) Notifier.clear(this, "n_");
     }
 
     @Override
