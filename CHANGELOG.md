@@ -16,8 +16,8 @@
   more "Notifications: N" counter.
 - No animations the app doesn't have: pages, the filters and tabs no longer slide or fade, tab
   icons don't bounce, cards and buttons don't shrink under the finger, photos don't fade in and
-  the heart doesn't pop. The Animations mod is gone; the loading outlines stay (the app shows
-  them too).
+  the heart doesn't pop, and there is no loading line at the top. The Animations mod is gone;
+  the loading outlines stay (the app shows them too).
 - Favourites and Meins load in the background after Home, as Messages did, so their first tap
   shows them at once.
 - The Messages tab counts unread messages only; the site's new notifications show on Home's bell

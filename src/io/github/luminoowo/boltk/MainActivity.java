@@ -222,6 +222,7 @@ public class MainActivity extends Activity {
         content.addView(placeholder.view, new FrameLayout.LayoutParams(-1, -1));
         settings = new SettingsPanel(this);
         content.addView(settings.view(), new FrameLayout.LayoutParams(-1, -1));
+        // (no loading line at the top: the app has none, a page's outline shows that it loads)
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
         progress.setIndeterminate(false);
@@ -1020,8 +1021,6 @@ public class MainActivity extends Activity {
         w.onResume();
         if (web != w) {
             web = w;
-            progress.setVisibility(w.getProgress() < 100 ? View.VISIBLE : View.GONE);
-            progress.setProgress(w.getProgress());
         }
         for (int k = 0; k < 5; k++) for (Layer l : stacks[k]) if (l.web == w) l.shown = System.currentTimeMillis();
     }
@@ -1867,7 +1866,6 @@ public class MainActivity extends Activity {
             // the page on screen goes to a new document of its own (not a tap: those are covered already)
             if (built(v) && v == visibleWeb() && v.getAlpha() >= 1f && isSite(Uri.parse(url))) placeholder.freeze(v);
             builtWebs.remove(v); // a new document: not built yet
-            if (v == visibleWeb()) progress.setVisibility(View.VISIBLE);
         }
 
         @Override
@@ -1946,7 +1944,6 @@ public class MainActivity extends Activity {
     class Chrome extends WebChromeClient {
         @Override
         public void onProgressChanged(WebView v, int p) {
-            if (v == visibleWeb()) progress.setProgress(p);
         }
 
         @Override
