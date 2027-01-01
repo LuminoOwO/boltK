@@ -151,11 +151,19 @@ function cardOf(li) {
   return { id: id, href: href, src: src, loc: q('.adlist--item--info--location'), ti: q('.adlist--item--boldtitle') || q('.adlist--item--title'), pr: price };
 }
 // What "Für dich empfohlen" goes by, kept on the phone only (localStorage): v, the listings looked
-// at (left out of it); l, the latest twelve of them with their similar listings and category
+// at (left out of it); l, the latest twelve of them with their similar listings and category; q,
+// the latest searches and categories looked through (their first page)
 function fyLoad() {
-  try { var o = JSON.parse(localStorage.getItem('boltk-foryou')); if (o && o.v && o.l) return o; } catch (e) { }
-  return { v: [], l: [] };
+  try { var o = JSON.parse(localStorage.getItem('boltk-foryou')); if (o && o.v && o.l) { o.q = o.q || []; return o; } } catch (e) { }
+  return { v: [], l: [], q: [] };
 }
+if (boltk.page === 'catalog') boltk.once('foryou-search', function () {
+  var u = location.pathname.replace(/^\/s-seite:\d+\//, '/s-').replace(/\/seite:\d+\//, '/') + location.search;
+  if (!/^\/s-/.test(u) || /^\/s-k0(\?|$)/.test(u) || /^\/s-(suchen|suche-|kategorien)/.test(u)) return;
+  var o = fyLoad();
+  o.q = [u].concat(o.q.filter(function (x) { return x !== u; })).slice(0, 6);
+  try { localStorage.setItem('boltk-foryou', JSON.stringify(o)); } catch (e) { }
+});
 if (boltk.page === 'item') boltk.once('foryou-note', function () {
   // once the page is all there (the first pass can come while it is still arriving), and again at
   // its load, in case its similar listings come late
@@ -480,18 +488,20 @@ function home() {
   // lately, taken in turn, then those listings' categories; else the newest listings
   var fy = fyLoad(), viewed = {};
   fy.v.forEach(function (id) { viewed[id] = 1; });
-  var recs = fy.l.length > 0;
+  var recs = fy.l.length > 0 || fy.q.length > 0;
   if (recs) feed.querySelector('h2').textContent = tx.recs || 'Recommended for you';
   var first = [];
-  for (var r = 0; recs && r < 12; r++) fy.l.forEach(function (l) { if (l.k[r]) first.push(l.k[r]); });
-  var cats = [];
-  fy.l.forEach(function (l) { if (l.c && cats.indexOf(l.c) < 0 && cats.length < 4) cats.push(l.c); });
-  var urls = [];
-  for (var pg = 1; recs && pg <= 4; pg++) cats.forEach(function (c) { urls.push(pg === 1 ? c : c.replace(/\/(c\d+)$/, '/seite:' + pg + '/$1')); });
-  // the newest listings after those (as without any), in the place Home is set to (radius twice:
+  for (var r = 0; r < 12; r++) fy.l.forEach(function (l) { if (l.k[r]) first.push(l.k[r]); });
+  // then, in turn, the latest searches and the categories of the listings looked at, page by page
+  // (each page's own link to the next)
+  var srcs = [];
+  fy.q.slice(0, 3).forEach(function (u) { srcs.push({ u: u, n: 1, max: 5 }); });
+  var cats = 0;
+  fy.l.forEach(function (l) { if (l.c && cats < 3 && !srcs.some(function (x) { return x.u === l.c; })) { cats++; srcs.push({ u: l.c, n: 1, max: 5 }); } });
+  // after those (or without any), the newest listings in the place Home is set to (radius twice:
   // in the path and as distance), with the session's cookies, as the site's own pages ask
   var p = placeNow(f), at = p.id ? 'l' + p.id + (p.r ? 'r' + p.r : '') : '', dist = p.id && p.r ? '?distance=' + p.r : '';
-  for (var pn = 1; pn <= 20; pn++) urls.push((pn === 1 ? '/s-k0' : '/s-seite:' + pn + '/k0') + at + dist);
+  var newest = { u: '/s-k0' + at + dist, n: 1, max: 20 }, turn = 0;
   var show = function (list) {
     var out = '', n = 0;
     list.forEach(function (o) {
@@ -507,16 +517,20 @@ function home() {
   };
   var load = function () {
     if (busy || done) return;
-    var u = urls.shift();
-    if (!u) { done = true; return; }
+    if (!srcs.length && newest) { srcs.push(newest); newest = null; }
+    if (!srcs.length) { done = true; return; }
+    var src = srcs[turn++ % srcs.length];
     busy = true;
-    fetch(u, { credentials: 'include' }).then(function (r) { return r.text(); }).then(function (t) {
+    fetch(src.u, { credentials: 'include' }).then(function (r) { return r.text(); }).then(function (t) {
       var doc = new DOMParser().parseFromString(t, 'text/html');
       var n = show([].map.call(doc.querySelectorAll('li[data-adid]'), cardOf));
+      var next = doc.querySelector('a[href*="seite:' + (src.n + 1) + '/"]');
+      if (next && src.n < src.max) { src.u = next.getAttribute('href'); src.n++; }
+      else srcs.splice(srcs.indexOf(src), 1);
       busy = false;
       // a page with nothing new (all seen): the next one at once, so the end of the list moves on
-      if (!n && urls.length) load();
-    }).catch(function () { busy = false; });
+      if (!n) load();
+    }).catch(function () { busy = false; srcs.splice(srcs.indexOf(src), 1); });
   };
   if (first.length) show(first);
   if (first.length < 8) load();
